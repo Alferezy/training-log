@@ -247,7 +247,7 @@
   .progress-entry-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .skill-artwork { aspect-ratio: 1.55 / 1; }
   .skill-artwork img { object-fit: cover; object-position: center 42%; }
-  .skill-artwork[data-skill="frogstand_crow"] img { object-position: center 65%; }
+  .skill-artwork[data-skill="frogstand_crow"] img { object-position: center 60%; }
   .skill-artwork[data-skill="wall_handstand"] img,
   .skill-artwork[data-skill="freestanding_handstand"] img,
   .skill-artwork[data-skill="press_to_handstand"] img,
@@ -255,7 +255,7 @@
   .skill-artwork[data-skill="adv_tuck_front_lever"] img,
   .skill-artwork[data-skill="muscle_up"] img { object-position: center 25%; }
   .skill-artwork[data-skill="pistol_squat"] img,
-  .skill-artwork[data-skill="straddle_lsit"] img { object-position: center 85%; }
+  .skill-artwork[data-skill="straddle_lsit"] img { object-position: center 80%; }
   .skill-artwork[data-skill="typewriter_pullups"] img { transform: scale(1.18); }
   .skill-artwork[data-skill="v_sit"] img { object-fit: contain; object-position: center; }
 }
