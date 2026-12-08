@@ -1,5 +1,6 @@
 "use strict";
 
+const appStartedAt = performance.now();
 const skillGrid = document.querySelector("#skill-grid");
 const searchInput = document.querySelector("#skill-search");
 const tierButtons = [...document.querySelectorAll(".tier-filter")];
@@ -20,6 +21,7 @@ const skillDialogPrerequisites = document.querySelector("#skill-dialog-prerequis
 const skillDialogPrerequisiteCount = document.querySelector("#skill-dialog-prerequisite-count");
 const skillProgressOverview = document.querySelector("#skill-progress-overview");
 const skillProgressStorageError = document.querySelector("#skill-progress-storage-error");
+const skillProgressJourney = document.querySelector("#skill-progress-journey");
 const skillProgressCanDo = document.querySelector("#skill-progress-can-do");
 const skillProgressAchievedOn = document.querySelector("#skill-progress-achieved-on");
 const skillProgressPrerequisiteCount = document.querySelector("#skill-progress-prerequisite-count");
@@ -137,6 +139,11 @@ let activeSkill = null;
 let skillProgressStorageAvailable = true;
 let skillProgressStorageMessage = "";
 
+function revealApp() {
+  const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
+  window.setTimeout(() => document.body.classList.add("app-ready"), delay);
+}
+
 function localProgressDate() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -158,6 +165,12 @@ function isValidSkillProgressRecord(record) {
     typeof record.prerequisites !== "object" ||
     Array.isArray(record.prerequisites) ||
     !Object.values(record.prerequisites).every((fulfilled) => typeof fulfilled === "boolean") ||
+    (record.progressions !== undefined && (
+      !record.progressions ||
+      typeof record.progressions !== "object" ||
+      Array.isArray(record.progressions) ||
+      !Object.values(record.progressions).every((completed) => typeof completed === "boolean")
+    )) ||
     !Array.isArray(record.entries)
   ) return false;
   return record.entries.every((entry) =>
@@ -322,11 +335,59 @@ function makeArtwork(pose, index) {
 }
 
 function getSkillProgress(skill) {
-  return skillProgress[skill.id] || {
+  const savedProgress = skillProgress[skill.id];
+  if (savedProgress) {
+    return { ...savedProgress, progressions: savedProgress.progressions || {} };
+  }
+  return {
     canDo: false,
     achievedOn: "",
     prerequisites: {},
+    progressions: {},
     entries: [],
+  };
+}
+
+function getSkillJourneyState(skill, progress = getSkillProgress(skill)) {
+  const prerequisiteCount = skill.prerequisites.length;
+  const fulfilledPrerequisites = getFulfilledPrerequisiteCount(skill, progress);
+  const progressionCount = skill.progressions.length;
+  const completedProgressions = skill.progressions.filter(
+    (progression) => progress.progressions[progression] === true
+  ).length;
+
+  if (progress.canDo) {
+    return { phase: "complete", label: "LORTUA", countText: "100%", percentage: 100 };
+  }
+  if (prerequisiteCount > 0 && fulfilledPrerequisites === 0) {
+    return {
+      phase: "not-started",
+      label: "HASI GABE",
+      countText: `0 / ${prerequisiteCount}`,
+      percentage: 0,
+    };
+  }
+  if (prerequisiteCount > 0 && fulfilledPrerequisites < prerequisiteCount) {
+    return {
+      phase: "prerequisites",
+      label: "AURREBALDINTZAK",
+      countText: `${fulfilledPrerequisites} / ${prerequisiteCount}`,
+      percentage: Math.round((fulfilledPrerequisites / prerequisiteCount) * 100),
+    };
+  }
+  if (progressionCount === 0 || (prerequisiteCount === 0 && completedProgressions === 0)) {
+    return {
+      phase: "not-started",
+      label: "HASI GABE",
+      countText: `0 / ${progressionCount}`,
+      percentage: 0,
+    };
+  }
+  return {
+    phase: "progressions",
+    label: "PROGRESIOAK",
+    countText: `${completedProgressions} / ${progressionCount}`,
+    percentage: Math.round((completedProgressions / progressionCount) * 100),
   };
 }
 
@@ -349,14 +410,59 @@ function getFulfilledPrerequisiteCount(skill, progress = getSkillProgress(skill)
 
 function getSkillProgressPreview(skill) {
   const progress = getSkillProgress(skill);
-  const fulfilled = getFulfilledPrerequisiteCount(skill, progress);
-  const prerequisites = skill.prerequisites.length;
-  const status = progress.canDo
-    ? `EGITEN DUT${progress.achievedOn ? ` · ${formatSkillProgressDate(progress.achievedOn)}` : ""}`
-    : prerequisites ? `${fulfilled}/${prerequisites} AURREBALDINTZA BETETA` : "HASI GABE";
   const best = getBestSkillMeasurements(progress)
     .map((entry) => `${entry.value}${entry.unit === "seconds" ? " s" : " errep."}`);
-  return best.length ? `${status} · MARKA ${best.join(" · ")}` : status;
+  if (best.length) return `MARKA ${best.join(" · ")}`;
+  if (progress.canDo && progress.achievedOn) {
+    return `LORTUA · ${formatSkillProgressDate(progress.achievedOn)}`;
+  }
+  return "";
+}
+
+function createSkillJourneyIndicator(skill, isCard = false) {
+  const indicator = document.createElement("div");
+  indicator.className = isCard ? "skill-journey skill-card-journey" : "skill-journey";
+  if (isCard) indicator.setAttribute("aria-hidden", "true");
+
+  const heading = document.createElement("div");
+  heading.className = "skill-journey-heading";
+  const phase = document.createElement("span");
+  phase.className = "skill-journey-phase";
+  phase.dataset.journeyPhase = "";
+  const count = document.createElement("span");
+  count.className = "skill-journey-count";
+  count.dataset.journeyCount = "";
+  heading.append(phase, count);
+
+  const track = document.createElement("div");
+  track.className = "skill-journey-track";
+  track.dataset.journeyTrack = "";
+  if (!isCard) {
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+  }
+  const fill = document.createElement("span");
+  fill.className = "skill-journey-fill";
+  fill.dataset.journeyFill = "";
+  track.append(fill);
+  indicator.append(heading, track);
+  updateSkillJourneyIndicator(indicator, skill);
+  return indicator;
+}
+
+function updateSkillJourneyIndicator(indicator, skill) {
+  const journey = getSkillJourneyState(skill);
+  indicator.dataset.phase = journey.phase;
+  indicator.querySelector("[data-journey-phase]").textContent = journey.label;
+  indicator.querySelector("[data-journey-count]").textContent = journey.countText;
+  indicator.querySelector("[data-journey-fill]").style.width = `${journey.percentage}%`;
+  const track = indicator.querySelector("[data-journey-track]");
+  if (track.getAttribute("role") === "progressbar") {
+    track.setAttribute("aria-label", `${skill.name} aurrerapena`);
+    track.setAttribute("aria-valuenow", String(journey.percentage));
+    track.setAttribute("aria-valuetext", `${journey.label}: ${journey.countText}`);
+  }
 }
 
 function updateSkillProgressOverview() {
@@ -373,8 +479,20 @@ function updateSkillProgressOverview() {
 function updateSkillCardProgress(skill) {
   const trigger = [...skillGrid.querySelectorAll("[data-open-skill]")]
     .find((button) => button.dataset.openSkill === skill.id);
+  const journey = trigger?.querySelector(".skill-card-journey");
+  if (journey) updateSkillJourneyIndicator(journey, skill);
   const preview = trigger?.querySelector(".skill-progress-preview");
-  if (preview) preview.textContent = getSkillProgressPreview(skill);
+  if (preview) {
+    preview.textContent = getSkillProgressPreview(skill);
+    preview.hidden = !preview.textContent;
+  }
+  if (trigger) {
+    const state = getSkillJourneyState(skill);
+    trigger.setAttribute(
+      "aria-label",
+      `Ireki ${skill.name} trebetasunaren profila · ${state.label}, ${state.countText}`
+    );
+  }
 }
 
 function updateSkillProgressSummary(skill) {
@@ -386,6 +504,11 @@ function updateSkillProgressSummary(skill) {
     : "EZ DU AURREBALDINTZARIK";
   skillProgressPrerequisiteCount.textContent = countText;
   skillDialogPrerequisiteCount.textContent = countText;
+  skillProgressJourney.replaceChildren(createSkillJourneyIndicator(skill));
+  const prerequisitesComplete = !prerequisiteCount || fulfilled === prerequisiteCount;
+  for (const checkbox of skillDialogProgressions.querySelectorAll("[data-progression-step]")) {
+    checkbox.disabled = !skillProgressStorageAvailable || !prerequisitesComplete;
+  }
 
   const best = getBestSkillMeasurements(progress)
     .map((entry) => `${entry.value} ${entry.unit === "seconds" ? "s" : "errep."}`);
@@ -418,6 +541,23 @@ function renderSkillProgress(skill) {
     checkbox.disabled = !skillProgressStorageAvailable;
     const text = document.createElement("span");
     text.textContent = prerequisite;
+    label.append(checkbox, text);
+    item.append(label);
+    return item;
+  }));
+
+  const prerequisitesComplete = getFulfilledPrerequisiteCount(skill, progress) === skill.prerequisites.length;
+  skillDialogProgressions.replaceChildren(...skill.progressions.map((progression) => {
+    const item = document.createElement("li");
+    const label = document.createElement("label");
+    label.className = "progression-check";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.dataset.progressionStep = progression;
+    checkbox.checked = progress.progressions[progression] === true;
+    checkbox.disabled = !skillProgressStorageAvailable || !prerequisitesComplete;
+    const text = document.createElement("span");
+    text.textContent = progression;
     label.append(checkbox, text);
     item.append(label);
     return item;
@@ -488,11 +628,16 @@ function createSkillCard(skill, index) {
   trigger.dataset.openSkill = skill.id;
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-controls", "skill-dialog");
-  trigger.setAttribute("aria-label", `Ireki ${skill.name} trebetasunaren profila`);
+  const journeyState = getSkillJourneyState(skill);
+  trigger.setAttribute(
+    "aria-label",
+    `Ireki ${skill.name} trebetasunaren profila · ${journeyState.label}, ${journeyState.countText}`
+  );
 
   const photo = skillPhotos[skill.id];
   const artwork = document.createElement("div");
   artwork.className = "skill-artwork";
+  artwork.dataset.skill = skill.id;
   artwork.setAttribute("role", "img");
   if (photo) {
     artwork.setAttribute("aria-label", photo.alt);
@@ -527,11 +672,13 @@ function createSkillCard(skill, index) {
   muscles.className = "skill-muscle-preview";
   muscles.textContent = skill.muscles.join(" · ");
 
+  const journey = createSkillJourneyIndicator(skill, true);
   const progressPreview = document.createElement("p");
   progressPreview.className = "skill-progress-preview";
   progressPreview.textContent = getSkillProgressPreview(skill);
+  progressPreview.hidden = !progressPreview.textContent;
 
-  body.append(titleRow, muscles, progressPreview);
+  body.append(titleRow, muscles, journey, progressPreview);
   if (photo?.artist && photo.license && photo.sourceUrl && photo.licenseUrl) {
     const credit = document.createElement("p");
     credit.className = "photo-credit";
@@ -584,14 +731,6 @@ function getPreviousSkills(skill) {
     );
 }
 
-function appendItems(list, items) {
-  list.replaceChildren(...items.map((value) => {
-    const item = document.createElement("li");
-    item.textContent = value;
-    return item;
-  }));
-}
-
 function renderSkillProfile(skill) {
   activeSkill = skill;
   skillDialogTitle.textContent = skill.name;
@@ -638,7 +777,6 @@ function renderSkillProfile(skill) {
     return item;
   }));
   skillDialogRelatedEmpty.hidden = previousSkills.length > 0;
-  appendItems(skillDialogProgressions, skill.progressions);
   renderSkillProgress(skill);
 }
 
@@ -718,6 +856,8 @@ async function loadSkills() {
     noResults.querySelector("p").textContent = "Egiaztatu Interneteko konexioa eta saiatu berriro.";
     noResults.hidden = false;
     skillGrid.hidden = true;
+  } finally {
+    revealApp();
   }
 }
 
@@ -737,6 +877,13 @@ skillDialog.addEventListener("change", (event) => {
       [target.dataset.prerequisite]: target.checked,
     };
     saveSkillProgress(activeSkill, { prerequisites }, false);
+  } else if (target.matches("[data-progression-step]")) {
+    const progress = getSkillProgress(activeSkill);
+    const progressions = {
+      ...progress.progressions,
+      [target.dataset.progressionStep]: target.checked,
+    };
+    saveSkillProgress(activeSkill, { progressions }, false);
   } else if (target === skillProgressCanDo) {
     const progress = getSkillProgress(activeSkill);
     saveSkillProgress(activeSkill, {

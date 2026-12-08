@@ -1,5 +1,6 @@
 "use strict";
 
+const appStartedAt = performance.now();
 const STORAGE_KEY = "training-log-workouts-v1";
 const typeDetails = {
   mma: { label: "LANDUTAKOA", placeholder: "adib. lurreko borroka, kolpeak, sparring-a", name: "focus" },
@@ -19,6 +20,11 @@ const list = document.querySelector("#workout-list");
 const emptyState = document.querySelector("#empty-state");
 const filter = document.querySelector("#history-filter");
 const storageError = document.querySelector("#storage-error");
+
+function revealApp() {
+  const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
+  window.setTimeout(() => document.body.classList.add("app-ready"), delay);
+}
 
 function localDateString(date = new Date()) {
   const year = date.getFullYear();
@@ -240,6 +246,7 @@ filter.addEventListener("change", renderHistory);
 document.querySelector("#workout-date").value = localDateString();
 renderTypeDetail();
 render();
+revealApp();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

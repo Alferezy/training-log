@@ -12,6 +12,13 @@
     <title>TREBETASUNEN IBILBIDEAK — ENTRENAMENDU EGUNKARIA</title>
   </head>
   <body>
+    <div class="loading-screen" role="status" aria-label="Aplikazioa kargatzen">
+      <div class="loading-content">
+        <span class="loading-mark" aria-hidden="true">E</span>
+        <span class="loading-label">PRESTATZEN</span>
+        <span class="loading-bar" aria-hidden="true"><span></span></span>
+      </div>
+    </div>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="./index.html" aria-label="Entrenamendu-egunkariaren hasiera">
@@ -201,6 +208,7 @@
                   <h3 id="skill-progress-heading">NIRE AURRERAPENA</h3>
                   <span id="skill-progress-prerequisite-count" class="progress-count"></span>
                 </div>
+                <div id="skill-progress-journey" class="skill-journey"></div>
                 <label class="skill-progress-toggle">
                   <input id="skill-progress-can-do" type="checkbox">
                   <span>Trebetasun hau egin dezaket</span>
@@ -240,6 +248,7 @@
               </section>
               <section class="dialog-info-section">
                 <h3>HURRENGO URRATSAK</h3>
+                <p class="dialog-section-note progression-note">Markatu dagoeneko egiten dituzun ariketak; aurrebaldintzak bete ondoren progresioak aktibatuko dira.</p>
                 <ol id="skill-dialog-progressions" class="progression-list"></ol>
               </section>
               <section class="dialog-info-section">
