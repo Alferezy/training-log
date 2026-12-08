@@ -108,7 +108,7 @@
 .tier-S { color: #e53a4c; }
 .skill-card-body { padding: 14px; }
 .skill-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.skill-title { margin: 0; font-size: 15px; line-height: 1.3; letter-spacing: -.035em; }
+.skill-title { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -.035em; }
 .skill-tier-label { flex: 0 0 auto; margin-top: 2px; color: var(--dim); font-family: var(--mono); font-size: 7px; letter-spacing: .07em; text-align: right; }
 .skill-muscle-preview { display: -webkit-box; min-height: 30px; overflow: hidden; margin: 0 0 11px; color: var(--muted); font-size: 10px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .skill-progress-preview { display: -webkit-box; min-height: 24px; overflow: hidden; margin: 0 0 10px; color: var(--accent); font-family: var(--mono); font-size: 8px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -215,7 +215,7 @@
   .tier-filter span { font-size: 6px; }
   .skill-grid { gap: 8px; }
   .skill-card-body { padding: 10px; }
-  .skill-title { font-size: 13px; }
+  .skill-title { font-size: 15px; }
   .skill-tier-label { font-size: 6px; }
   .skill-muscle-preview { font-size: 9px; }
   .skill-progress-preview { font-size: 7px; }
@@ -227,11 +227,12 @@
   .body-map-svg { grid-row: auto; width: min(100%, 340px); max-height: 260px; }
   .muscle-tags { grid-row: auto; }
   .progress-entry-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .skill-artwork { aspect-ratio: 1.58 / 1; }
+  .skill-artwork { aspect-ratio: 1.55 / 1; }
+  .skill-artwork img { object-fit: cover; object-position: center 42%; }
 }
 @media (max-width: 380px) {
   .skill-grid { grid-template-columns: 1fr; }
-  .skill-artwork { aspect-ratio: 2.15 / 1; }
+  .skill-artwork { aspect-ratio: 1.7 / 1; }
   .topbar { gap: 8px; }
   .top-link { font-size: 7px; }
   .privacy-badge { font-size: 0; }
