@@ -1,0 +1,18 @@
+{
+  "name": "Entrenamendu-egunkaria",
+  "short_name": "Entrenamenduak",
+  "description": "MMA, kalistenia eta korrika egiteko entrenamendu-egunkari pribatua.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101311",
+  "theme_color": "#101311",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

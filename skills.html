@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="eu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101311">
+    <meta name="description" content="Ezagutu kalistenian aurrera egiteko 37 trebetasun-ibilbideak.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./skills.css">
+    <title>TREBETASUNEN IBILBIDEAK — ENTRENAMENDU EGUNKARIA</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Entrenamendu-egunkariaren hasiera">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>ENTRENAMENDU</span>
+        </a>
+        <a class="top-link" href="./index.html"><span aria-hidden="true">↙</span> ENTRENAMENDU EGUNKARIA</a>
+        <span class="privacy-badge"><span aria-hidden="true"></span> PAUSOZ PAUSO</span>
+      </header>
+
+      <main>
+        <section class="skills-hero">
+          <div class="skills-hero-copy">
+            <p class="eyebrow">TREBETASUNEN LIBURUTEGIA / 01—37</p>
+            <h1>Aurrera,<br><span>mailaz maila.</span></h1>
+            <p class="hero-copy">Lehen eusteetatik urteetako lana eskatzen duten trebetasunetara: hemen duzu bidea.</p>
+          </div>
+          <div class="skills-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 180 180" role="presentation">
+              <path d="M37 143h106" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/>
+              <rect x="48" y="106" width="20" height="37" rx="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="80" y="79" width="20" height="64" rx="2" fill="currentColor" fill-opacity=".68"/>
+              <rect x="112" y="49" width="20" height="94" rx="2" fill="currentColor"/>
+              <path d="m43 87 34-28 25 9 40-39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+              <path d="m128 28 15-1-1 15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+            </svg>
+          </div>
+        </section>
+
+        <section class="library-intro" aria-label="Trebetasunen ibilbideak">
+          <div class="intro-mark" aria-hidden="true">↗</div>
+          <p>Hasi oinarrietatik, eta irabazi indarra eta kontrola urratsez urrats. <strong>Egin hurrengo urratsa ariketa bi astez jarraian ondo eta kontrolpean ateratzen zaizunean.</strong> Mailak eta aurrebaldintzak orientagarriak dira, ez arauak. Entzun gorputzari eta hartu zure denbora trebetasun zailak lantzeko.</p>
+        </section>
+        <div id="skill-progress-storage-error" class="notice notice-error" role="alert" hidden></div>
+
+        <section class="library-controls" aria-label="Bilatu trebetasuna">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="visually-hidden">Bilatu trebetasunak, giharrak edo ariketak</span>
+            <input id="skill-search" type="search" placeholder="Bilatu trebetasuna, giharra edo ariketa…" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div class="tier-filters" role="group" aria-label="Iragazi esperientzia-mailaren arabera">
+            <button type="button" class="tier-filter is-active" data-tier="all" aria-pressed="true">GUZTIAK <small>37</small></button>
+            <button type="button" class="tier-filter" data-tier="D" aria-pressed="false">D <span class="tier-name">OINARRIAK</span><small class="tier-count">7</small></button>
+            <button type="button" class="tier-filter" data-tier="C" aria-pressed="false">C <span class="tier-name">TARTEKOA</span><small class="tier-count">10</small></button>
+            <button type="button" class="tier-filter" data-tier="B" aria-pressed="false">B <span class="tier-name">AURRERATUA</span><small class="tier-count">7</small></button>
+            <button type="button" class="tier-filter" data-tier="A" aria-pressed="false">A <span class="tier-name">OSO AURRERATUA</span><small class="tier-count">6</small></button>
+            <button type="button" class="tier-filter" data-tier="S" aria-pressed="false">S <span class="tier-name">ELITEA</span><small class="tier-count">7</small></button>
+          </div>
+        </section>
+
+        <div class="results-heading">
+          <h2>Aukeratu hurrengo trebetasuna<span class="heading-dot">.</span></h2>
+          <div class="results-heading-meta">
+            <p id="skill-progress-overview" aria-live="polite">0 / 37 TREBETASUN MENPERATUTA</p>
+            <p id="results-count" aria-live="polite">37 TREBETASUN</p>
+          </div>
+        </div>
+        <section id="skill-grid" class="skill-grid" aria-label="Kalistenia-trebetasunak"></section>
+        <div id="no-results" class="no-results" hidden>
+          <span aria-hidden="true">⌕</span>
+          <h2>Ez dugu trebetasunik aurkitu</h2>
+          <p>Aldatu bilaketa edo maila.</p>
+        </div>
+      </main>
+
+      <dialog id="skill-dialog" class="skill-dialog" aria-labelledby="skill-dialog-title">
+        <div class="skill-dialog-panel">
+          <button id="skill-dialog-close" class="skill-dialog-close" type="button" aria-label="Itxi trebetasunaren profila">×</button>
+          <header class="skill-dialog-header">
+            <p id="skill-dialog-tier" class="eyebrow"></p>
+            <h2 id="skill-dialog-title" tabindex="-1"></h2>
+          </header>
+          <div class="skill-dialog-layout">
+            <section class="skill-dialog-anatomy" aria-labelledby="skill-dialog-muscles-heading">
+              <div class="dialog-section-heading">
+                <h3 id="skill-dialog-muscles-heading">LANTZEN DIREN GIHARRAK</h3>
+                <span class="body-map-key"><span></span> AKTIBOAK</span>
+              </div>
+              <p class="dialog-section-note">Kolorez agertzen diren guneak dira ariketa honetan gehien erabiltzen diren giharrak.</p>
+              <svg id="skill-body-map" class="body-map-svg" viewBox="0 0 320 270" role="img" aria-labelledby="body-map-title body-map-description">
+                <title id="body-map-title">Trebetasun honetan lantzen diren gihar-taldeak</title>
+                <desc id="body-map-description"></desc>
+                <text class="body-view-label" x="84" y="17">AURREALDEA</text>
+                <text class="body-view-label" x="244" y="17">ATZEALDEA</text>
+
+                <g class="body-figure" transform="translate(34 27)">
+                  <circle class="body-base" cx="50" cy="15" r="10"/>
+                  <path class="body-base" d="M44 25h12v10H44z"/>
+                  <path class="body-base" d="M38 35c-8 1-11 7-11 16l4 37c1 11 6 18 10 22l-2 18h22l-2-18c4-4 9-11 10-22l4-37c0-9-3-15-11-16-6 4-18 4-24 0z"/>
+                  <path class="body-base" d="M30 43c-6-1-9 2-11 9l-8 27c-3 13-6 24-8 35l3 5 5-4 8-19 7-16 9-23z"/>
+                  <path class="body-base" d="M70 43c6-1 9 2 11 9l8 27c3 13 6 24 8 35l-3 5-5-4-8-19-7-16-9-23z"/>
+                  <path class="body-base" d="M42 126c-6 6-7 14-6 24l-5 26-4 28-2 27c3 4 8 3 10-1l9-26 5-27 2-24 3-23z"/>
+                  <path class="body-base" d="M58 126c6 6 7 14 6 24l5 26 4 28 2 27c-3 4-8 3-10-1l-9-26-5-27-2-24-3-23z"/>
+
+                  <g class="body-region" data-region="shoulders">
+                    <ellipse cx="30" cy="47" rx="8" ry="9"/><ellipse cx="70" cy="47" rx="8" ry="9"/>
+                  </g>
+                  <g class="body-region" data-region="chest">
+                    <path d="M37 48c4-4 10-4 13 0v17c-5 2-10 0-13-3z"/><path d="M63 48c-4-4-10-4-13 0v17c5 2 10 0 13-3z"/>
+                  </g>
+                  <g class="body-region" data-region="biceps">
+                    <path d="M22 54c4-3 8-2 10 2l-5 20-7 4-3-5z"/><path d="M78 54c-4-3-8-2-10 2l5 20 7 4 3-5z"/>
+                  </g>
+                  <g class="body-region" data-region="forearms">
+                    <path d="M12 82l8 2-7 27-7 7-3-4z"/><path d="M88 82l-8 2 7 27 7 7 3-4z"/>
+                  </g>
+                  <g class="body-region" data-region="serratus">
+                    <path d="M32 68l7 3-2 16-6 1-4-8z"/><path d="M68 68l-7 3 2 16 6 1 4-8z"/>
+                  </g>
+                  <g class="body-region" data-region="core">
+                    <path d="M43 68h14l2 38-9 6-9-6z"/>
+                  </g>
+                  <g class="body-region" data-region="obliques">
+                    <path d="M33 87l8-5 1 25-7 6-4-9z"/><path d="M67 87l-8-5-1 25 7 6 4-9z"/>
+                  </g>
+                  <g class="body-region" data-region="hip-flexors">
+                    <path d="M42 108h8l-1 17-8 3-3-7z"/><path d="M58 108h-8l1 17 8 3 3-7z"/>
+                  </g>
+                  <g class="body-region" data-region="quads">
+                    <path d="M39 132l10 2-3 34-8 10-5-5 4-26z"/><path d="M61 132l-10 2 3 34 8 10 5-5-4-26z"/>
+                  </g>
+                  <g class="body-region" data-region="adductors">
+                    <path d="M49 138l4 2-2 30-4 6-3-7z"/><path d="M51 138l-4 2 2 30 4 6 3-7z"/>
+                  </g>
+                  <g class="body-region" data-region="calves">
+                    <path d="M33 183l10 2-5 25-5 17-6-2 2-20z"/><path d="M67 183l-10 2 5 25 5 17 6-2-2-20z"/>
+                  </g>
+                </g>
+
+                <g class="body-figure" transform="translate(194 27)">
+                  <circle class="body-base" cx="50" cy="15" r="10"/>
+                  <path class="body-base" d="M44 25h12v10H44z"/>
+                  <path class="body-base" d="M38 35c-8 1-11 7-11 16l4 37c1 11 6 18 10 22l-2 18h22l-2-18c4-4 9-11 10-22l4-37c0-9-3-15-11-16-6 4-18 4-24 0z"/>
+                  <path class="body-base" d="M30 43c-6-1-9 2-11 9l-8 27c-3 13-6 24-8 35l3 5 5-4 8-19 7-16 9-23z"/>
+                  <path class="body-base" d="M70 43c6-1 9 2 11 9l8 27c3 13 6 24 8 35l-3 5-5-4-8-19-7-16-9-23z"/>
+                  <path class="body-base" d="M42 126c-6 6-7 14-6 24l-5 26-4 28-2 27c3 4 8 3 10-1l9-26 5-27 2-24 3-23z"/>
+                  <path class="body-base" d="M58 126c6 6 7 14 6 24l5 26 4 28 2 27c-3 4-8 3-10-1l-9-26-5-27-2-24-3-23z"/>
+
+                  <g class="body-region" data-region="shoulders">
+                    <ellipse cx="30" cy="47" rx="8" ry="9"/><ellipse cx="70" cy="47" rx="8" ry="9"/>
+                  </g>
+                  <g class="body-region" data-region="triceps">
+                    <path d="M22 54c4-3 8-2 10 2l-5 20-7 4-3-5z"/><path d="M78 54c-4-3-8-2-10 2l5 20 7 4 3-5z"/>
+                  </g>
+                  <g class="body-region" data-region="forearms">
+                    <path d="M12 82l8 2-7 27-7 7-3-4z"/><path d="M88 82l-8 2 7 27 7 7 3-4z"/>
+                  </g>
+                  <g class="body-region" data-region="upper-back">
+                    <path d="M39 40c5 5 17 5 22 0l8 18-11 15H42L31 58z"/>
+                  </g>
+                  <g class="body-region" data-region="lats">
+                    <path d="M33 61l9 4-1 28-7 13-5-13z"/><path d="M67 61l-9 4 1 28 7 13 5-13z"/>
+                  </g>
+                  <g class="body-region" data-region="lower-back">
+                    <path d="M43 88h14l2 34-9 8-9-8z"/>
+                  </g>
+                  <g class="body-region" data-region="glutes">
+                    <path d="M40 125h10v20l-8 5-5-8z"/><path d="M60 125H50v20l8 5 5-8z"/>
+                  </g>
+                  <g class="body-region" data-region="hamstrings">
+                    <path d="M38 150l11 1-4 30-8 15-5-4 4-22z"/><path d="M62 150l-11 1 4 30 8 15 5-4-4-22z"/>
+                  </g>
+                  <g class="body-region" data-region="calves">
+                    <path d="M33 183l10 2-5 25-5 17-6-2 2-20z"/><path d="M67 183l-10 2 5 25 5 17 6-2-2-20z"/>
+                  </g>
+                </g>
+              </svg>
+              <p id="skill-dialog-muscles" class="muscle-tags"></p>
+            </section>
+
+            <div class="skill-dialog-details">
+              <section class="dialog-info-card">
+                <h3>ENTRENAMENDUAREN ARDATZA</h3>
+                <span id="skill-dialog-focus" class="focus-badge"></span>
+                <p id="skill-dialog-focus-note"></p>
+              </section>
+              <section class="dialog-info-section" aria-labelledby="previous-skills-heading">
+                <h3 id="previous-skills-heading">LOTUTAKO OINARRIZKO TREBETASUNAK</h3>
+                <p class="dialog-section-note">Aurrebaldintzetan edo ibilbide honetan aipatzen diren beste trebetasunak.</p>
+                <ul id="skill-dialog-related" class="related-skill-list"></ul>
+                <p id="skill-dialog-related-empty" class="dialog-empty" hidden>Ez dago lotutako beste trebetasunik. Begiratu beheko aurrebaldintzak eta hurrengo ariketak.</p>
+              </section>
+              <section class="dialog-info-section skill-progress-section" aria-labelledby="skill-progress-heading">
+                <div class="dialog-section-heading">
+                  <h3 id="skill-progress-heading">NIRE AURRERAPENA</h3>
+                  <span id="skill-progress-prerequisite-count" class="progress-count"></span>
+                </div>
+                <label class="skill-progress-toggle">
+                  <input id="skill-progress-can-do" type="checkbox">
+                  <span>Trebetasun hau egin dezaket</span>
+                </label>
+                <label class="field skill-achievement-field">
+                  <span class="field-label">NOIZ LORTUA <span class="field-hint">(AUKERAKOA)</span></span>
+                  <input id="skill-progress-achieved-on" type="date">
+                </label>
+                <p id="skill-progress-best" class="progress-best"></p>
+                <p id="skill-progress-status" class="progress-status" role="status" aria-live="polite"></p>
+                <form id="skill-progress-form" class="skill-progress-form">
+                  <h4>GEHITU NEURKETA</h4>
+                  <div class="progress-entry-fields">
+                    <label class="field">
+                      <span class="field-label">DATA</span>
+                      <input name="date" type="date" required>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">ZENBATEKOA</span>
+                      <input name="value" type="number" min="1" step="1" required>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">UNITATEA</span>
+                      <select name="unit">
+                        <option value="seconds">segundo</option>
+                        <option value="reps">errepikapen</option>
+                      </select>
+                    </label>
+                  </div>
+                  <button class="submit-button" type="submit"><span>GEHITU ERREGISTROA</span><span aria-hidden="true">↗</span></button>
+                </form>
+                <div class="progress-history-block">
+                  <h4>AURREKO NEURKETAK</h4>
+                  <ol id="skill-progress-history" class="progress-history-list"></ol>
+                  <p id="skill-progress-history-empty" class="dialog-empty">Ez duzu oraindik neurketarik gehitu.</p>
+                </div>
+              </section>
+              <section class="dialog-info-section">
+                <h3>HURRENGO URRATSAK</h3>
+                <ol id="skill-dialog-progressions" class="progression-list"></ol>
+              </section>
+              <section class="dialog-info-section">
+                <div class="dialog-section-heading">
+                  <h3>AURREZ BETE BEHARREKOAK</h3>
+                  <span id="skill-dialog-prerequisite-count" class="progress-count"></span>
+                </div>
+                <ul id="skill-dialog-prerequisites" class="prerequisite-checklist"></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <footer class="footer">
+        <span>EGUNEZ EGUN, AURRERA.</span>
+        <span>HOBETZEA EGUNEROKO OHITURA DA.</span>
+      </footer>
+    </div>
+    <script src="./skills.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "version": 1,
+    "note": "Mailak eta aurrebaldintzak orientagarriak dira. Ariketak errazenetik zailenera doaz; pasa hurrengo urratsera oraingoa bi astez jarraian ondo eta kontrolpean egiten duzunean.",
+    "tiers": ["S", "A", "B", "C", "D"],
+    "tier_labels": {
+      "S": "Elitea (urte askoko lana)",
+      "A": "Oso aurreratua (3-6 urte edo gehiago)",
+      "B": "Aurreratua (2-4 urte)",
+      "C": "Tartekoa (1-2 urte)",
+      "D": "Oinarrizkoa (hilabeteak)"
+    }
+  },
+  "skills": [
+    {
+      "id": "90_degree_hold", "name": "90° hold", "tier": "S",
+      "muscles": ["aurreko deltoideak", "trizepsa", "pektoralak", "aurreko zerratua", "bizepsaren tendoia", "dortsalak (egonkortzaileak)", "gorputz-enborra", "eskumuturraren flexoreak"],
+      "prerequisites": ["Full planche push-up (3+ reps)", "Freestanding HSPU (3+ strict, deep)", "Strong wrists and elbow tendons"],
+      "progressions": [
+        "Full planche push-up: 5 reps",
+        "Deep planche push-up with 2 s pause at the bottom: 3 x 3",
+        "Slow handstand-to-planche lowering, partial range (3-5 s): 4 x 2",
+        "Slow lowering to the full horizontal bottom position (negative): 4 x 1-2",
+        "Band-assisted 90° hold: 5 x 3 s",
+        "90° hold: 1-2 s, then 5 s"
+      ]
+    },
+    {
+      "id": "90_degree_pushup", "name": "90° push-up", "tier": "S",
+      "muscles": ["aurreko deltoideak", "trizepsa", "pektoralak", "aurreko zerratua", "goiko trapezioak", "bizepsaren tendoia", "gorputz-enborra", "eskumuturrak"],
+      "prerequisites": ["90° hold (5 s)", "Full planche push-up (5+ reps)", "Freestanding HSPU (5+ strict, deep)"],
+      "progressions": [
+        "Planche push-up (full) x 5 plus freestanding HSPU x 5",
+        "90° negatives: handstand down to the bottom hold, 5 s",
+        "Band-assisted 90° push-up: 3 x 2",
+        "Partial-range 90° push-up (lower, press back before the full bottom)",
+        "Full 90° push-up: single reps",
+        "90° push-ups: 3 reps, then sets"
+      ]
+    },
+    {
+      "id": "maltese", "name": "Maltese", "tier": "S",
+      "muscles": ["pektoralak", "aurreko deltoideak", "bizepsaren tendoia", "dortsalak", "aurreko zerratua", "gorputz-enborra"],
+      "prerequisites": ["Full planche (10+ s)", "Weighted ring support and ring dips", "Ring cross experience"],
+      "progressions": [
+        "Ring support turned out: 3 x 20 s",
+        "Maltese lean on parallettes or floor",
+        "Band-assisted tuck maltese: 5 x 5 s",
+        "Tuck maltese: 5 x 3-5 s",
+        "Straddle maltese: 5 x 3 s",
+        "Full maltese: 1-3 s, then longer"
+      ]
+    },
+    {
+      "id": "iron_cross", "name": "Iron cross", "tier": "S",
+      "muscles": ["dortsalak", "pektoralak", "biribil handia", "bizepsa", "sorbalda-egonkortzaileak"],
+      "prerequisites": ["Weighted ring dips and ring support", "Assisted cross with bands", "1+ year of ring tendon conditioning"],
+      "progressions": [
+        "Ring support: 3 x 30 s",
+        "Ring support turned out: 3 x 20 s",
+        "Cross pulls: band-assisted, 5 x 5 s",
+        "Foot-supported cross: 5 x 5 s",
+        "Reduced band assistance or counterweight cross: 5 x 5 s",
+        "Full cross: 1-3 s, then longer"
+      ]
+    },
+    {
+      "id": "victorian", "name": "Victorian", "tier": "S",
+      "muscles": ["pektoralak", "aurreko deltoideak", "bizepsaren tendoia", "dortsalak", "bizkarraldea", "gorputz-enborra"],
+      "prerequisites": ["Solid maltese", "Full front lever"],
+      "progressions": [
+        "Full planche 10 s plus full front lever 10 s",
+        "Victorian lean on parallettes",
+        "Band-assisted tuck victorian: 5 x 3-5 s",
+        "Tuck victorian: 5 x 3 s",
+        "Straddle victorian: 3 x 2 s",
+        "Full victorian: 1-3 s"
+      ]
+    },
+    {
+      "id": "one_arm_planche", "name": "One-arm planche", "tier": "S",
+      "muscles": ["aurreko deltoideak", "pektoralak", "trizepsa", "zeiharrak", "eskumuturraren flexoreak"],
+      "prerequisites": ["Full planche (10+ s)", "Strong one-arm leans", "Years of tendon conditioning"],
+      "progressions": [
+        "Full planche: 10 s",
+        "One-arm planche lean: 3 x 10 s",
+        "Straddle planche with one hand supported by a finger or small support: 5 x 5 s",
+        "Wide-leg straddle one-arm planche: 5 x 3 s",
+        "Narrow-leg one-arm planche: 5 x 2 s",
+        "Full one-arm planche: 1-3 s"
+      ]
+    },
+    {
+      "id": "one_arm_hspu", "name": "One-arm handstand push-up", "tier": "S",
+      "muscles": ["deltoideak", "trizepsa", "trapezioak", "gorputz-enborra", "eskumuturra"],
+      "prerequisites": ["One-arm handstand hold (10+ s)", "Strong freestanding HSPU"],
+      "progressions": [
+        "One-arm handstand: 10 s holds",
+        "One-arm handstand shifts (weight to one arm, 3 x 5 s)",
+        "Wall-assisted one-arm HSPU negatives: 3 x 2",
+        "Partial-range one-arm HSPU against a wall",
+        "Freestanding one-arm HSPU: partial range",
+        "Full one-arm HSPU: single reps"
+      ]
+    },
+    {
+      "id": "full_planche", "name": "Full planche", "tier": "A",
+      "muscles": ["aurreko deltoideak", "aurreko zerratua", "pektoralak", "bizepsaren tendoia", "trizepsa", "gorputz-enborra", "gluteoak", "eskumuturraren flexoreak"],
+      "prerequisites": ["Straddle planche (10 s)", "15+ clean dips", "Strong hollow body"],
+      "progressions": [
+        "Tuck planche: 5 x 10 s",
+        "Advanced tuck planche: 5 x 8-10 s",
+        "Straddle planche: 5 x 5-10 s",
+        "Half-lay planche: 5 x 5 s",
+        "Full planche with band assistance",
+        "Full planche: 3 s, then longer"
+      ]
+    },
+    {
+      "id": "planche_pushup", "name": "Planche push-up", "tier": "A",
+      "muscles": ["aurreko deltoideak", "aurreko zerratua", "pektoralak", "trizepsa", "bizepsaren tendoia", "gorputz-enborra"],
+      "prerequisites": ["Full planche (5+ s)", "10+ pseudo-planche push-ups"],
+      "progressions": [
+        "Pseudo-planche push-ups: 4 x 10",
+        "Tuck planche push-ups: 4 x 5",
+        "Advanced tuck planche push-ups: 4 x 3-5",
+        "Straddle planche push-ups: 3 x 3",
+        "Full planche push-up (band-assisted): 3 x 3",
+        "Full planche push-up: 1-5 reps"
+      ]
+    },
+    {
+      "id": "one_arm_pullup", "name": "One-arm pull-up", "tier": "A",
+      "muscles": ["dortsalak", "bizepsa", "brakiala", "besaurreak", "gorputz-enborra", "atzeko deltoideak"],
+      "prerequisites": ["15+ strict pull-ups", "About +40-50% bodyweight for a few reps", "Archer pull-ups"],
+      "progressions": [
+        "Archer pull-ups: 4 x 5 per side",
+        "Typewriter pull-ups: 4 x 5",
+        "One-arm negatives: 5 x 3 (5-8 s)",
+        "Band-assisted one-arm pull-up: 4 x 3",
+        "One-arm chin-up: 3 x 1",
+        "One-arm pull-up: single reps"
+      ]
+    },
+    {
+      "id": "human_flag", "name": "Full human flag", "tier": "A",
+      "muscles": ["zeiharrak", "dortsalak (beheko besoa)", "deltoideak (goiko besoa)", "aurreko zerratua", "gluteoak", "gerri karratua (QL)"],
+      "prerequisites": ["Vertical flag (10 s)", "Tuck flag", "Strong side plank", "10+ pull-ups"],
+      "progressions": [
+        "Side plank: 3 x 45 s",
+        "Vertical flag: 5 x 10 s",
+        "Tuck flag: 5 x 5-8 s",
+        "Straddle flag: 5 x 5 s",
+        "One-leg bent flag: 4 x 3-5 s",
+        "Full flag: 3 s, then longer"
+      ]
+    },
+    {
+      "id": "pull_360", "name": "360 pull", "tier": "A",
+      "muscles": ["dortsalak", "bizepsa", "gorputz-enborra eta biratzaileak", "heldulekua"],
+      "prerequisites": ["15+ explosive chest-to-bar pull-ups", "10+ strict pull-ups"],
+      "progressions": [
+        "Chest-to-bar pull-ups: 5 x 5",
+        "High explosive pull-ups to the belt: 5 x 3",
+        "90° rotation pull-ups (two hands, pulling past the bar)",
+        "180° pull-up with a clean release and regrab",
+        "270° rotation attempts, controlled landing",
+        "360 pull: single reps"
+      ]
+    },
+    {
+      "id": "freestanding_hspu", "name": "Freestanding HSPU", "tier": "A",
+      "muscles": ["deltoideak", "trizepsa", "trapezioak", "aurreko zerratua", "gorputz-enborra", "oreka"],
+      "prerequisites": ["60 s freestanding handstand", "5+ wall HSPU", "Deficit work"],
+      "progressions": [
+        "Freestanding handstand: 60 s holds",
+        "Wall HSPU with deficit: 4 x 5",
+        "Freestanding negatives: 4 x 2-3 (4-5 s)",
+        "Partial-range freestanding HSPU: 4 x 3",
+        "Full-range freestanding HSPU: single reps",
+        "Freestanding HSPU: 3-5 reps"
+      ]
+    },
+    {
+      "id": "full_front_lever", "name": "Full front lever", "tier": "B",
+      "muscles": ["dortsalak", "biribil handia", "atzeko deltoideak", "beheko trapezioak", "abdominalak", "gluteoak"],
+      "prerequisites": ["Advanced tuck FL (10 s)", "12+ strict pull-ups"],
+      "progressions": [
+        "Tuck front lever: 3 x 10 s",
+        "Advanced tuck front lever: 5 x 8-10 s",
+        "One-leg front lever: 5 x 5 s",
+        "Straddle front lever: 5 x 5 s",
+        "Half-lay front lever: 4 x 5 s",
+        "Full front lever: 3 s, then longer"
+      ]
+    },
+    {
+      "id": "straddle_planche", "name": "Straddle planche", "tier": "B",
+      "muscles": ["aurreko deltoideak", "aurreko zerratua", "pektoralak", "bizepsaren tendoia", "trizepsa", "gorputz-enborra"],
+      "prerequisites": ["Advanced tuck planche (10 s)", "Planche leans and pseudo push-ups"],
+      "progressions": [
+        "Planche leans: 3 x 15 s",
+        "Tuck planche: 5 x 8-10 s",
+        "Advanced tuck planche: 5 x 8-10 s",
+        "Band-assisted straddle planche: 5 x 5 s",
+        "One-leg planche: 5 x 5 s",
+        "Straddle planche: 3-5 s, then longer"
+      ]
+    },
+    {
+      "id": "press_to_handstand", "name": "Press to handstand", "tier": "B",
+      "muscles": ["sorbaldak", "gorputz-enborra", "aldaka-flexoreak", "gluteoak", "konpresioa"],
+      "prerequisites": ["60 s handstand", "Pike compression", "Straddle L-sit"],
+      "progressions": [
+        "Pike compression lifts: 3 x 8",
+        "Straddle L-sit: 3 x 10-15 s",
+        "Elevated pike press (feet on a box): 4 x 3",
+        "Frogstand to handstand press",
+        "Straddle press with a wall: 4 x 3",
+        "Freestanding straddle press: reps"
+      ]
+    },
+    {
+      "id": "one_arm_chinup_negatives", "name": "One-arm chin-up negatives", "tier": "B",
+      "muscles": ["dortsalak", "bizepsa", "brakiala", "besaurreak"],
+      "prerequisites": ["12+ strict pull-ups", "+20-30 kg pull-ups"],
+      "progressions": [
+        "Weighted pull-ups: +20-30 kg for 3-5",
+        "Archer pull-ups: 4 x 5",
+        "Assisted one-arm hang: 3 x 10-15 s",
+        "Band-assisted one-arm negatives: 5 x 3",
+        "One-arm negatives: 5 x 3 (5-8 s)",
+        "One-arm negatives: 5 x 5 (10 s)"
+      ]
+    },
+    {
+      "id": "dragon_flag", "name": "Dragon flag", "tier": "B",
+      "muscles": ["abdominalak", "aldaka-flexoreak", "gluteoak", "dortsalak eta sorbaldak (egonkortzaileak)"],
+      "prerequisites": ["10+ hanging leg raises", "Hollow body (45 s)", "Tuck dragon flag"],
+      "progressions": [
+        "Hollow body: 3 x 45 s",
+        "Tuck dragon flag: 4 x 5",
+        "Advanced tuck dragon flag: 4 x 5",
+        "Straddle dragon flag negatives: 4 x 3",
+        "One-leg dragon flag: 4 x 3",
+        "Full dragon flag: 3 x 3-5"
+      ]
+    },
+    {
+      "id": "v_sit", "name": "V-sit", "tier": "B",
+      "muscles": ["aldaka-flexoreak", "kuadrizepsa", "abdominalak", "trizepsa", "sorbalda-depresoreak"],
+      "prerequisites": ["Straddle L-sit (15 s)", "Good pike flexibility"],
+      "progressions": [
+        "L-sit: 3 x 20 s",
+        "Straddle L-sit: 3 x 15 s",
+        "L-sit with a lean-back and raised legs: 4 x 5 s",
+        "Parallette V-sit attempts with a foot slide",
+        "Partial V-sit: 5 x 5 s",
+        "V-sit: 3-5 s, then longer"
+      ]
+    },
+    {
+      "id": "bl_to_fl_raises", "name": "Back lever to front lever raises", "tier": "B",
+      "muscles": ["dortsalak", "bizkarraldea", "abdominalak", "bizepsa"],
+      "prerequisites": ["Straddle back lever", "Advanced tuck front lever"],
+      "progressions": [
+        "Skin the cat: 4 x 5 slow",
+        "Tuck back lever: 4 x 10 s",
+        "Straddle back lever: 4 x 8 s",
+        "Tuck back lever to tuck front lever raises: 4 x 3",
+        "Straddle raises: 4 x 3",
+        "Full BL to FL raises: single reps"
+      ]
+    },
+    {
+      "id": "muscle_up", "name": "Muscle-up", "tier": "C",
+      "muscles": ["dortsalak", "bizepsa", "pektoralak", "trizepsa", "deltoideak", "heldulekua"],
+      "prerequisites": ["12 strict pull-ups", "Chest-to-bar pull-ups", "15 clean dips", "False grip hang (20 s)"],
+      "progressions": [
+        "Chest-to-bar pull-ups: 5 x 3",
+        "False grip hangs: 3 x 15-20 s",
+        "Straight-bar dips: 3 x 8",
+        "Band-assisted muscle-ups: 5 x 3",
+        "Muscle-up negatives: 4 x 3",
+        "Strict muscle-up: single reps"
+      ]
+    },
+    {
+      "id": "adv_tuck_planche", "name": "Advanced tuck planche", "tier": "C",
+      "muscles": ["aurreko deltoideak", "aurreko zerratua", "pektoralak", "bizepsaren tendoia", "gorputz-enborra"],
+      "prerequisites": ["Tuck planche (8-10 s)", "Planche leans"],
+      "progressions": [
+        "Planche leans: 3 x 15 s",
+        "Tuck planche: 5 x 8 s",
+        "Tuck planche with hips higher: 4 x 6 s",
+        "Advanced tuck planche: 5 x 3-4 s",
+        "Advanced tuck planche: 5 x 6 s",
+        "Advanced tuck planche: 5 x 8-10 s"
+      ]
+    },
+    {
+      "id": "adv_tuck_front_lever", "name": "Advanced tuck front lever", "tier": "C",
+      "muscles": ["dortsalak", "atzeko deltoideak", "beheko trapezioak", "abdominalak"],
+      "prerequisites": ["Tuck front lever (10 s)", "10+ pull-ups"],
+      "progressions": [
+        "Inverted hang and tuck raises: 3 x 5",
+        "Tuck front lever: 3 x 10 s",
+        "Advanced tuck front lever: 5 x 3-4 s",
+        "Advanced tuck front lever: 5 x 6 s",
+        "Advanced tuck front lever: 5 x 8-10 s"
+      ]
+    },
+    {
+      "id": "freestanding_handstand", "name": "Freestanding handstand", "tier": "C",
+      "muscles": ["deltoideak", "trizepsa", "besaurreak", "trapezioak", "gorputz-enborra"],
+      "prerequisites": ["30-60 s wall handstand", "Kick-up practice"],
+      "progressions": [
+        "Chest-to-wall handstand: 3 x 30-60 s",
+        "Kick-ups with shoulder taps",
+        "Back-to-wall balancing with controlled steps away",
+        "Freestanding handstand: 5-10 s",
+        "Freestanding handstand: 30 s",
+        "Freestanding handstand: 60 s"
+      ]
+    },
+    {
+      "id": "hspu_wall", "name": "HSPU (wall-facing)", "tier": "C",
+      "muscles": ["deltoideak", "trizepsa", "trapezioak", "aurreko zerratua", "bularraren goialdea"],
+      "prerequisites": ["30 s wall handstand", "10 deep pike push-ups"],
+      "progressions": [
+        "Pike push-ups with elevated feet: 4 x 8-10",
+        "Wall HSPU negatives: 3 x 3 (4-5 s)",
+        "Wall HSPU: 4 x 3-5",
+        "Wall HSPU: 3 x 8",
+        "Wall HSPU with deficit: 4 x 3-5"
+      ]
+    },
+    {
+      "id": "straddle_lsit", "name": "Straddle L-sit", "tier": "C",
+      "muscles": ["aldaka-flexoreak", "kuadrizepsa", "abdominalak", "trizepsa", "adduktoreak"],
+      "prerequisites": ["L-sit (15 s)", "Straddle flexibility"],
+      "progressions": [
+        "L-sit: 3 x 15-20 s",
+        "Pancake and frog stretches (flexibility)",
+        "Straddle compression lifts: 3 x 8",
+        "Straddle L-sit with feet on a low support: 3 x 10 s",
+        "Straddle L-sit: 4 x 10-15 s"
+      ]
+    },
+    {
+      "id": "tucked_human_flag", "name": "Tucked human flag", "tier": "C",
+      "muscles": ["zeiharrak", "dortsalak", "deltoideak", "aurreko zerratua"],
+      "prerequisites": ["8-10 pull-ups", "Side plank (45 s)"],
+      "progressions": [
+        "Side plank: 3 x 45 s",
+        "Vertical flag on a pole or bar: 4 x 5-10 s",
+        "Tuck flag with a leg anchor: 4 x 5 s",
+        "Tucked human flag: 5 x 5 s",
+        "Tucked human flag: 5 x 8-10 s"
+      ]
+    },
+    {
+      "id": "pistol_squat", "name": "Pistol squat", "tier": "C",
+      "muscles": ["kuadrizepsa", "gluteoak", "adduktoreak", "txahalak", "gorputz-enborra"],
+      "prerequisites": ["Bulgarian split squats (bodyweight)", "Ankle mobility"],
+      "progressions": [
+        "Bulgarian split squats: 3 x 8 per leg",
+        "Box pistol (high box): 3 x 5",
+        "Box pistol (lower box): 3 x 5",
+        "Assisted pistol with a band or support: 3 x 5",
+        "Pistol squat: 3 x 3-5 per leg"
+      ]
+    },
+    {
+      "id": "archer_pullup", "name": "Archer pull-up", "tier": "C",
+      "muscles": ["dortsalak", "bizepsa", "besaurreak"],
+      "prerequisites": ["8-10 strict pull-ups"],
+      "progressions": [
+        "Wide-grip pull-ups: 4 x 6-8",
+        "Assisted archer pull-ups with a band: 4 x 5",
+        "Archer negatives: 4 x 3 (5 s)",
+        "Archer pull-up: 4 x 3-5 per side",
+        "Archer pull-up with a straighter side arm: 4 x 5 per side"
+      ]
+    },
+    {
+      "id": "jump_360", "name": "360 jump", "tier": "C",
+      "muscles": ["kuadrizepsa", "gluteoak", "txahalak", "gorputz-enborra"],
+      "prerequisites": ["Box jumps", "Basic jump control"],
+      "progressions": [
+        "Box jumps: 4 x 5",
+        "90° jumps: 4 x 5 per side",
+        "180° jumps: 4 x 5",
+        "270° jumps: 4 x 3",
+        "360 jump: 4 x 3 per direction"
+      ]
+    },
+    {
+      "id": "l_sit_floor", "name": "L-sit (floor)", "tier": "D",
+      "muscles": ["aldaka-flexoreak", "kuadrizepsa", "abdominalak", "trizepsa", "sorbalda-depresoreak"],
+      "prerequisites": ["Hollow body (30 s)", "Pike flexibility", "Wrist strength"],
+      "progressions": [
+        "Support hold on parallettes: 3 x 20 s",
+        "Tuck L-sit: 3 x 15 s",
+        "One-leg L-sit: 3 x 10 s per leg",
+        "L-sit on parallettes: 3 x 10-15 s",
+        "L-sit on the floor: 3 x 10-15 s"
+      ]
+    },
+    {
+      "id": "tuck_front_lever", "name": "Tuck front lever", "tier": "D",
+      "muscles": ["dortsalak", "atzeko deltoideak", "abdominalak"],
+      "prerequisites": ["5+ pull-ups", "Scapular pull-ups"],
+      "progressions": [
+        "Scapular pull-ups: 3 x 8",
+        "Inverted hang: 3 x 20 s",
+        "Tuck front lever raises: 3 x 5",
+        "Tuck front lever: 3 x 5-8 s",
+        "Tuck front lever: 3 x 10 s"
+      ]
+    },
+    {
+      "id": "tuck_planche", "name": "Tuck planche", "tier": "D",
+      "muscles": ["aurreko deltoideak", "aurreko zerratua", "gorputz-enborra", "eskumuturrak"],
+      "prerequisites": ["10+ push-ups", "Planche leans"],
+      "progressions": [
+        "Planche leans: 3 x 15 s",
+        "Frogstand: 3 x 20 s",
+        "Pseudo-planche push-ups: 3 x 8",
+        "Tuck planche: 5 x 3-5 s",
+        "Tuck planche: 5 x 8-10 s"
+      ]
+    },
+    {
+      "id": "wall_handstand", "name": "Wall handstand", "tier": "D",
+      "muscles": ["deltoideak", "trizepsa", "besaurreak", "gorputz-enborra"],
+      "prerequisites": ["Wrist mobility", "Plank (60 s)"],
+      "progressions": [
+        "Wrist conditioning and plank: 60 s",
+        "Pike holds with feet on a box: 3 x 20 s",
+        "Back-to-wall handstand: 3 x 20-30 s",
+        "Chest-to-wall handstand: 3 x 30 s",
+        "Chest-to-wall handstand: 3 x 60 s"
+      ]
+    },
+    {
+      "id": "frogstand_crow", "name": "Frogstand / crow", "tier": "D",
+      "muscles": ["eskumuturrak", "trizepsa", "gorputz-enborra", "aldaka-flexoreak"],
+      "prerequisites": ["Deep squat", "Wrist extension"],
+      "progressions": [
+        "Deep squat hold: 1 min",
+        "Wrist rocks: 2 x 10",
+        "Crow with feet on a block: 3 x 10 s",
+        "Crow: 3 x 15-20 s",
+        "Frogstand: 3 x 20-30 s"
+      ]
+    },
+    {
+      "id": "back_lever_tuck", "name": "Back lever (tuck)", "tier": "D",
+      "muscles": ["dortsalak", "bizepsa", "sorbalda-hedatzaileak"],
+      "prerequisites": ["Skin the cat", "Shoulder flexibility"],
+      "progressions": [
+        "German hang: 3 x 15-20 s",
+        "Skin the cat: 3 x 5 slow",
+        "Tuck back lever negatives: 3 x 3",
+        "Tuck back lever: 3 x 8 s",
+        "Tuck back lever: 3 x 10-15 s"
+      ]
+    },
+    {
+      "id": "typewriter_pullups", "name": "Typewriter pull-ups", "tier": "D",
+      "muscles": ["dortsalak", "bizepsa", "zeiharrak"],
+      "prerequisites": ["8-10 strict pull-ups"],
+      "progressions": [
+        "Wide-grip pull-ups: 4 x 6-8",
+        "Archer pull-ups (assisted)",
+        "Half-range typewriter: 3 x 4 per side",
+        "Typewriter pull-ups: 3 x 4-5 per side",
+        "Typewriter pull-ups: 4 x 6 per side"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Training Log
+
+A mobile-first, installable PWA for logging workouts and exploring calisthenics skill progressions. It stores workouts and skill progress locally in this browser; there is no account, server-side database, or cross-device sync.
+
+The **Skill Progressions** page is based on `skills-data.json`, a copy of the supplied skill guide. It includes all 37 skills, their prerequisites, muscles, and ordered progression steps, plus original vector movement illustrations. Search by exercise, muscle, or prerequisite, or filter by tier.
+
+The skill cards use the supplied photos where they show the skill or a related progression. The uploaded files are stored locally, optimized for the web, and precached for offline use; unmatched skills retain their original vector illustration.
+
+Open any skill card for its profile: a front-and-back muscle map, estimated strength/flexibility focus, related prerequisite skills, the full progression path, and your own progress tracker. Check off prerequisites, mark skills you can perform, record when you achieved them, and keep a dated history of seconds or reps.
+
+## Run locally
+
+From this directory, start a local web server:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000` in a browser. A web server is required for offline support; opening `index.html` directly will not register the service worker.
+
+## Install on a phone
+
+Deploy these files to a static host over HTTPS, then open the site in the phone's browser and use its **Add to Home Screen** / **Install** action. The service worker caches the app shell for offline use after the first visit.
+
+Workouts and skill progress are private to the browser profile and device where they were entered. Clearing browser site data removes them.
+
+## Publish with GitHub Pages
+
+The `.github/workflows/deploy.yml` workflow deploys the site over HTTPS whenever you push to the `main` branch.
+
+1. Create a **public** GitHub repository with the default branch named `main`.
+2. In the repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+3. Push the contents of this folder to the repository root, including the `.github/workflows/deploy.yml` file.
+4. When the workflow finishes successfully, GitHub shows the site URL in the workflow run and in **Settings → Pages**.
+5. Open that HTTPS URL on your phone and choose **Add to Home Screen** / **Install**.
+
+The app and its bundled images will be publicly accessible. Workout entries and skill progress remain in each browser's local storage; hosting does not sync them between devices.

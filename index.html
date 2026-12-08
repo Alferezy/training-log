@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="eu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101311">
+    <meta name="description" content="Kalistenia eta korrika egiteko entrenamendu-egunkari pribatu eta erraza.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>ENTRENAMENDU EGUNKARIA</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Entrenamendu-egunkariaren hasiera">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>ENTRENAMENDU</span>
+        </a>
+        <a class="top-link" href="./skills.html">TREBETASUNEN IBILBIDEAK <span aria-hidden="true">↗</span></a>
+        <span class="privacy-badge"><span aria-hidden="true"></span> ZURE DATUAK PRIBATUAK DIRA</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">ZURE ERRITMOAN, ZURE BIDEAN.</p>
+            <h1 id="page-title">Entrenatu gaur.<br><span>Gorde aurrerapena.</span></h1>
+            <p class="hero-copy">Saioz saio, gero eta hobeto.</p>
+          </div>
+          <div class="hero-stamp" aria-hidden="true">
+            <span>ENTRENATU</span>
+            <span>HELBURU</span>
+            <span>BATEKIN<span class="stamp-dot">.</span></span>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Entrenamenduaren laburpena">
+          <article class="stat-card stat-card-primary">
+            <span class="stat-label">ASTE HONETAN</span>
+            <strong id="week-count">0</strong>
+            <span class="stat-caption">saio egin dira</span>
+            <span class="stat-icon" aria-hidden="true">↗</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">ENTRENAMENDU-DENBORA</span>
+            <strong id="week-minutes">0<span class="stat-unit">min</span></strong>
+            <span class="stat-caption">aste honetan guztira</span>
+            <span class="stat-icon" aria-hidden="true">◷</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">KORRIKAKO DISTANTZIA</span>
+            <strong id="week-distance">0.0<span class="stat-unit">km</span></strong>
+            <span class="stat-caption">km aste honetan</span>
+            <span class="stat-icon" aria-hidden="true">⌁</span>
+          </article>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel log-panel" aria-labelledby="log-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">APROBETXATU SAIOA</p>
+                <h2 id="log-title">Gehitu entrenamendua</h2>
+              </div>
+              <span class="heading-mark" aria-hidden="true">+</span>
+            </div>
+
+            <div id="storage-error" class="notice notice-error" role="alert" hidden>
+              Ezin izan dugu saioa gorde. Egiaztatu nabigatzailearen biltegiratze-ezarpenak eta saiatu berriro.
+            </div>
+
+            <form id="workout-form">
+              <fieldset class="type-picker">
+                <legend>Zer egin duzu gaur?</legend>
+                <div class="type-options">
+                  <label class="type-option">
+                    <input type="radio" name="type" value="mma" checked>
+                    <span class="type-card"><span class="type-icon" aria-hidden="true">◈</span><span>MMA</span></span>
+                  </label>
+                  <label class="type-option">
+                    <input type="radio" name="type" value="calisthenics">
+                    <span class="type-card"><span class="type-icon" aria-hidden="true">↗</span><span>KALISTENIA</span></span>
+                  </label>
+                  <label class="type-option">
+                    <input type="radio" name="type" value="running">
+                    <span class="type-card"><span class="type-icon" aria-hidden="true">⌁</span><span>KORRIKA</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-row">
+                <label class="field">
+                  <span class="field-label">DATA</span>
+                  <input id="workout-date" name="date" type="date" required>
+                </label>
+                <label class="field">
+                  <span class="field-label">IRAUPENA <span class="field-hint">(MIN)</span></span>
+                  <input name="duration" type="number" min="1" max="1440" step="1" placeholder="60" required>
+                </label>
+              </div>
+
+              <div id="type-detail"></div>
+
+              <label class="field">
+                <span class="field-label">OHARRAK <span class="field-hint">(AUKERAKOA)</span></span>
+                <textarea name="notes" rows="3" maxlength="500" placeholder="Zer moduz joan da? Zer gogoratu nahi duzu?"></textarea>
+              </label>
+
+              <button class="submit-button" type="submit">
+                <span>GORDE ENTRENAMENDUA</span><span aria-hidden="true">↗</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="panel history-panel" aria-labelledby="history-title">
+            <div class="section-heading history-heading">
+              <div>
+                <p class="eyebrow">JARRAITU HORRELA</p>
+                <h2 id="history-title">Azken entrenamenduak</h2>
+              </div>
+              <label class="filter-label">
+                <span class="visually-hidden">Iragazi entrenamenduak</span>
+                <select id="history-filter" aria-label="Iragazi entrenamenduak">
+                  <option value="all">MOTA GUZTIAK</option>
+                  <option value="mma">MMA</option>
+                  <option value="calisthenics">KALISTENIA</option>
+                  <option value="running">KORRIKA</option>
+                </select>
+              </label>
+            </div>
+            <div id="empty-state" class="empty-state">
+              <span class="empty-symbol" aria-hidden="true">✳</span>
+              <h3>Hasi hemen hurrengo saioa.</h3>
+              <p>Gehitu entrenamendua, eta hemen gordeko ditugu zure saioak.</p>
+            </div>
+            <ul id="workout-list" class="workout-list" aria-live="polite"></ul>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>LUZAROKO HELBURUAK, EGUNEZ EGUN.</span>
+        <span>ZURE ENTRENAMENDU-DATUAK EZ DIRA GAILU HONETATIK IRTETEN.</span>
+      </footer>
+    </div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
