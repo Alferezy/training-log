@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "training-log-v23";
+const CACHE_NAME = "training-log-v28";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -9,6 +9,9 @@ const APP_FILES = [
   "./skills.css",
   "./skills.js",
   "./skills-data.json",
+  "./training-plan.json",
+  "./calisthenics_skills.json",
+  "./skill-progression-seed.json",
   ...Array.from({ length: 29 }, (_, index) =>
     `./images/skills/user/attachment-${String(index + 1).padStart(2, "0")}.jpg`
   ),

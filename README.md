@@ -2,7 +2,11 @@
 
 A mobile-first, installable PWA for logging workouts and exploring calisthenics skill progressions. It stores workouts and skill progress locally in this browser; there is no account, server-side database, or cross-device sync.
 
-The **Skill Progressions** page is based on `skills-data.json`, a copy of the supplied skill guide. It includes all 37 skills, their prerequisites, muscles, and ordered progression steps, plus original vector movement illustrations. Search by exercise, muscle, or prerequisite, or filter by tier.
+Choose a planned home, park, mobility, or running session to see its targets. Calisthenics sessions let you record reps or hold time for each set and mark an exercise goal as achieved; marking it fills the prescribed values. Saved workout history shows targets, logged sets, progression information, and recommendations based on your results. Plan-defined progressions are shown as written; skill-linked exercises without a plan progression use the next step from `calisthenics_skills.json`, labeled as a suggestion. Exercises without either source get no invented next step.
+
+On first launch, the app asks you to confirm or adjust the seeded starting levels for front lever, handstand, and L-sit. Progression-step confirmations and workout records are stored in this browser. The app-specific `skill-progression-seed.json` contains only skill IDs, starting step indexes, and confirmation flags; because the app is static, those initial values are publicly readable when deployed. It excludes profile and benchmark data.
+
+The **Skill Progressions** page is based on `skills-data.json`, a copy of the supplied skill guide. It includes all 37 skills, their prerequisites, muscles, and ordered progression steps, plus original vector movement illustrations. Search by exercise, muscle, or prerequisite, or filter by tier. The workout suggestions use the separate `calisthenics_skills.json` ladder data and do not replace the skill guide.
 
 The skill cards use the supplied photos where they show the skill or a related progression. The uploaded files are stored locally, optimized for the web, and precached for offline use; unmatched skills retain their original vector illustration.
 

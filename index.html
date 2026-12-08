@@ -25,7 +25,7 @@
           <span>ENTRENAMENDU</span>
         </a>
         <a class="top-link" href="./skills.html">TREBETASUNEN IBILBIDEAK <span aria-hidden="true">↗</span></a>
-        <span class="privacy-badge"><span aria-hidden="true"></span> ZURE DATUAK PRIBATUAK DIRA</span>
+        <span class="privacy-badge"><span aria-hidden="true"></span> SAIOAK LOKALAK DIRA</span>
       </header>
 
       <main>
@@ -76,6 +76,8 @@
             <div id="storage-error" class="notice notice-error" role="alert" hidden>
               Ezin izan dugu saioa gorde. Egiaztatu nabigatzailearen biltegiratze-ezarpenak eta saiatu berriro.
             </div>
+            <div id="progression-data-error" class="notice notice-error" role="alert" hidden></div>
+            <div id="progression-storage-error" class="notice notice-error" role="alert" hidden></div>
 
             <form id="workout-form">
               <fieldset class="type-picker">
@@ -148,9 +150,24 @@
 
       <footer class="footer">
         <span>LUZAROKO HELBURUAK, EGUNEZ EGUN.</span>
-        <span>ZURE ENTRENAMENDU-DATUAK EZ DIRA GAILU HONETATIK IRTETEN.</span>
+        <span>ENTRENAMENDU-SAIOAK GAILU HONETAN GORDETZEN DIRA.</span>
       </footer>
     </div>
+    <dialog id="progression-confirmation-dialog" class="progression-confirmation-dialog" aria-labelledby="progression-confirmation-title" aria-describedby="progression-confirmation-description">
+      <form id="progression-confirmation-form">
+        <p class="eyebrow">HASIERAKO MAILAK</p>
+        <h2 id="progression-confirmation-title">Baieztatu zure abiapuntuak</h2>
+        <p id="progression-confirmation-description" class="progression-dialog-copy">
+          Hauek iradokitako mailak dira, ez estandar egiaztatuak. Hautatu ariketa bakoitzean gaur egun dagokizun urratsa.
+        </p>
+        <div id="progression-confirmation-fields" class="progression-confirmation-fields"></div>
+        <p id="progression-dialog-error" class="notice notice-error" role="alert" hidden></p>
+        <div class="progression-dialog-actions">
+          <button id="progression-confirmation-later" class="progression-later-button" type="button">GEROAGO</button>
+          <button class="submit-button" type="submit"><span>GORDE ETA BAIEZTATU</span><span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </dialog>
     <script src="./app.js" defer></script>
   </body>
 </html>

@@ -2,10 +2,10 @@
 
 const appStartedAt = performance.now();
 const STORAGE_KEY = "training-log-workouts-v1";
+const PROGRESSION_STORAGE_KEY = "training-log-progression-steps-v1";
+const PROGRESSION_SOURCES = ["plan", "skills_file", "none"];
 const typeDetails = {
   mma: { label: "LANDUTAKOA", placeholder: "adib. lurreko borroka, kolpeak, sparring-a", name: "focus" },
-  calisthenics: { label: "LANDUTAKO ARIKETAK", placeholder: "adib. dominadak, barrako flexioak, eskuko zutikakoa", name: "movements" },
-  running: { label: "DISTANTZIA (KM)", placeholder: "5.0", name: "distance", inputType: "number" },
 };
 const typeLabels = { mma: "MMA", calisthenics: "KALISTENIA", running: "KORRIKA" };
 const typeSymbols = { mma: "◈", calisthenics: "↗", running: "⌁" };
@@ -20,6 +20,23 @@ const list = document.querySelector("#workout-list");
 const emptyState = document.querySelector("#empty-state");
 const filter = document.querySelector("#history-filter");
 const storageError = document.querySelector("#storage-error");
+const progressionStorageError = document.querySelector("#progression-storage-error");
+const progressionDialog = document.querySelector("#progression-confirmation-dialog");
+const progressionDialogForm = document.querySelector("#progression-confirmation-form");
+const progressionDialogFields = document.querySelector("#progression-confirmation-fields");
+const progressionDialogError = document.querySelector("#progression-dialog-error");
+let trainingPlan = null;
+let skillsLibrary = null;
+let progressionSeed = null;
+let progressionState = null;
+let progressionStateAvailable = true;
+let progressionStateLoadedFromStorage = false;
+let selectedCalisthenicsSession = "home_a";
+let selectedRunOption = "threshold";
+let runningDistanceDraft = "";
+let expandedWorkoutId = null;
+const exerciseDrafts = new Map();
+const exerciseGoalDrafts = new Map();
 
 function revealApp() {
   const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
@@ -31,6 +48,117 @@ function localDateString(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function isValidPlanExercise(exercise) {
+  if (!exercise || typeof exercise.name !== "string" || typeof exercise.prescription !== "string") return false;
+  if (exercise.source === undefined) return true;
+  if (!PROGRESSION_SOURCES.includes(exercise.source)) return false;
+  if (exercise.source === "plan") return typeof exercise.progression === "string" && Boolean(exercise.progression.trim());
+  if (exercise.source === "skills_file") return typeof exercise.skill === "string";
+  return !exercise.progression && !exercise.skill;
+}
+
+function isValidSkillsLibrary(data) {
+  if (!Array.isArray(data?.skills)) return false;
+  const ids = new Set();
+  return data.skills.every((skill) => {
+    if (
+      !skill ||
+      typeof skill.id !== "string" ||
+      typeof skill.name !== "string" ||
+      ids.has(skill.id) ||
+      !Array.isArray(skill.progressions) ||
+      !skill.progressions.length ||
+      !skill.progressions.every((step) => typeof step === "string" && step.trim())
+    ) return false;
+    ids.add(skill.id);
+    return true;
+  });
+}
+
+function isValidProgressionSeed(data) {
+  if (data?.version !== 1 || !Array.isArray(data.skills)) return false;
+  const ids = new Set();
+  return data.skills.every((skill) => {
+    if (
+      !skill ||
+      typeof skill.skill_id !== "string" ||
+      ids.has(skill.skill_id) ||
+      !Number.isInteger(skill.current_step_index) ||
+      skill.current_step_index < 0 ||
+      typeof skill.confirmed !== "boolean"
+    ) return false;
+    ids.add(skill.skill_id);
+    return true;
+  });
+}
+
+function isValidProgressionState(data) {
+  return data?.version === 1 &&
+    data.skills &&
+    typeof data.skills === "object" &&
+    !Array.isArray(data.skills) &&
+    Object.values(data.skills).every((skill) =>
+      skill &&
+      Number.isInteger(skill.currentStepIndex) &&
+      skill.currentStepIndex >= 0 &&
+      typeof skill.confirmed === "boolean"
+    );
+}
+
+function isValidTrainingPlan(plan) {
+  const sessions = plan?.sessions;
+  if (!sessions || typeof sessions !== "object" || Array.isArray(sessions)) return false;
+  return Object.values(sessions).every((session) => {
+    if (!session || typeof session.name !== "string") return false;
+    if (session.blocks && !(
+      Array.isArray(session.blocks) &&
+      session.blocks.every((block) =>
+        block &&
+        typeof block.name === "string" &&
+        Array.isArray(block.exercises) &&
+        block.exercises.every(isValidPlanExercise)
+      )
+    )) return false;
+    if (session.exercises && !(
+      Array.isArray(session.exercises) && session.exercises.every(isValidPlanExercise)
+    )) return false;
+    if (session.options && !(
+      Array.isArray(session.options) &&
+      session.options.every((option) =>
+        option &&
+        typeof option.id === "string" &&
+        typeof option.name === "string" &&
+        typeof option.prescription === "string"
+      )
+    )) return false;
+    return Boolean(session.blocks || session.exercises || session.options);
+  });
+}
+
+function isValidExerciseLog(exercise) {
+  if (
+    !exercise ||
+    typeof exercise.exerciseKey !== "string" ||
+    typeof exercise.exerciseName !== "string" ||
+    typeof exercise.prescription !== "string" ||
+    !Array.isArray(exercise.sets) ||
+    (exercise.progression !== undefined && typeof exercise.progression !== "string") ||
+    (exercise.progressionSource !== undefined && !PROGRESSION_SOURCES.includes(exercise.progressionSource)) ||
+    (exercise.progressionCurrent !== undefined && typeof exercise.progressionCurrent !== "string") ||
+    (exercise.progressionStepIndex !== undefined && (!Number.isInteger(exercise.progressionStepIndex) || exercise.progressionStepIndex < 0)) ||
+    (exercise.progressionConfirmed !== undefined && typeof exercise.progressionConfirmed !== "boolean") ||
+    (exercise.goalAchieved !== undefined && typeof exercise.goalAchieved !== "boolean") ||
+    (exercise.sets.length === 0 && exercise.goalAchieved !== true)
+  ) return false;
+  return exercise.sets.every((set) => {
+    if (!set || !Number.isInteger(set.setIndex) || set.setIndex < 1) return false;
+    const values = ["reps", "holdS", "distanceM"].filter((key) => set[key] !== undefined);
+    if (values.length !== 1) return false;
+    const value = set[values[0]];
+    return Number.isFinite(value) && value >= 0 && (values[0] !== "reps" || Number.isInteger(value));
+  });
 }
 
 function loadWorkouts() {
@@ -48,7 +176,16 @@ function loadWorkouts() {
         !Number.isFinite(workout.duration) ||
         workout.duration <= 0
       ) return false;
-      if (workout.type === "running") return Number.isFinite(workout.distance) && workout.distance > 0;
+      if (workout.exercises !== undefined && (
+        !Array.isArray(workout.exercises) ||
+        !workout.exercises.every(isValidExerciseLog)
+      )) return false;
+      if (workout.type === "running") {
+        if (workout.runOptionId === "padel") {
+          return workout.distance === undefined || (Number.isFinite(workout.distance) && workout.distance > 0);
+        }
+        return Number.isFinite(workout.distance) && workout.distance > 0;
+      }
       return true;
     });
   } catch (error) {
@@ -72,19 +209,697 @@ function saveWorkouts() {
   }
 }
 
+function getSeedProgressionState() {
+  return Object.fromEntries(progressionSeed.skills.map((skill) => [
+    skill.skill_id,
+    {
+      currentStepIndex: skill.current_step_index,
+      confirmed: skill.confirmed,
+    },
+  ]));
+}
+
+function showProgressionStorageError(error, message) {
+  console.error("Could not access skill progression state.", error);
+  progressionStateAvailable = false;
+  progressionStorageError.textContent = message;
+  progressionStorageError.hidden = false;
+  progressionDialogError.textContent = message;
+  progressionDialogError.hidden = false;
+}
+
+function validateProgressionIndexes(state) {
+  return Object.entries(state).every(([skillId, entry]) => {
+    const skill = skillsLibrary.get(skillId);
+    return skill && entry.currentStepIndex < skill.progressions.length;
+  });
+}
+
+function loadProgressionState() {
+  const seedState = getSeedProgressionState();
+  try {
+    const saved = localStorage.getItem(PROGRESSION_STORAGE_KEY);
+    if (saved === null) {
+      progressionState = seedState;
+      return;
+    }
+
+    const parsed = JSON.parse(saved);
+    if (!isValidProgressionState(parsed) || !validateProgressionIndexes(parsed.skills)) {
+      throw new Error("Stored skill progression state has an unsupported or invalid format.");
+    }
+    progressionState = { ...seedState, ...parsed.skills };
+    progressionStateLoadedFromStorage = true;
+  } catch (error) {
+    progressionState = seedState;
+    showProgressionStorageError(
+      error,
+      "Ezin izan dira trebetasunen mailak kargatu edo gorde. Aldaketak ez dira gordeko biltegiratzea erabilgarri egon arte."
+    );
+  }
+}
+
+function saveProgressionState(nextState) {
+  if (!progressionStateAvailable) return false;
+  try {
+    localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      skills: nextState,
+    }));
+    progressionState = nextState;
+    progressionStateLoadedFromStorage = true;
+    progressionStorageError.hidden = true;
+    return true;
+  } catch (error) {
+    showProgressionStorageError(
+      error,
+      "Ezin izan dira trebetasunen mailak gorde. Egiaztatu nabigatzailearen biltegiratze-ezarpenak eta saiatu berriro."
+    );
+    return false;
+  }
+}
+
+function resolveExerciseProgression(exercise, state = progressionState) {
+  const source = PROGRESSION_SOURCES.includes(exercise.source)
+    ? exercise.source
+    : (exercise.progression ? "plan" : (exercise.skill ? "skills_file" : "none"));
+  if (source === "plan" && typeof exercise.progression === "string" && exercise.progression.trim()) {
+    return {
+      source: "plan",
+      text: exercise.progression,
+      currentStepText: "",
+      nextStepText: exercise.progression,
+      currentStepIndex: null,
+      confirmed: true,
+    };
+  }
+
+  if (source === "none" || !exercise.skill) {
+    return {
+      source: "none",
+      text: "",
+      currentStepText: "",
+      nextStepText: "",
+      currentStepIndex: null,
+      confirmed: true,
+    };
+  }
+
+  const skill = skillsLibrary?.get(exercise.skill);
+  const skillState = state?.[exercise.skill];
+  if (!skill || !skillState) {
+    return {
+      source: "skills_file",
+      text: "",
+      currentStepText: "",
+      nextStepText: "",
+      currentStepIndex: null,
+      confirmed: false,
+    };
+  }
+
+  const currentStep = skill.progressions[skillState.currentStepIndex];
+  const nextStep = skill.progressions[skillState.currentStepIndex + 1];
+  return {
+    source: nextStep?.source || currentStep?.source || "skills_file",
+    text: nextStep?.text || "",
+    currentStepText: currentStep?.text || "",
+    nextStepText: nextStep?.text || "",
+    currentStepIndex: skillState.currentStepIndex,
+    confirmed: skillState.confirmed,
+  };
+}
+
+function renderProgressionConfirmation() {
+  const unconfirmed = progressionSeed.skills.filter((skill) => !skill.confirmed);
+  if (progressionStateLoadedFromStorage || !unconfirmed.length) return;
+
+  progressionDialogFields.replaceChildren(...unconfirmed.map((seed) => {
+    const skill = skillsLibrary.get(seed.skill_id);
+    const label = document.createElement("label");
+    label.className = "field progression-confirmation-field";
+    const caption = document.createElement("span");
+    caption.className = "field-label";
+    caption.textContent = skill.name;
+    const select = document.createElement("select");
+    select.dataset.skillId = seed.skill_id;
+    select.setAttribute("aria-label", `${skill.name} hasierako maila`);
+    skill.progressions.forEach((step, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = `${index + 1}. ${step.text}`;
+      option.selected = index === seed.current_step_index;
+      select.append(option);
+    });
+    label.append(caption, select);
+    return label;
+  }));
+  progressionDialogError.hidden = true;
+  if (typeof progressionDialog.showModal === "function") progressionDialog.showModal();
+  else progressionDialog.setAttribute("open", "");
+}
+
+function closeProgressionConfirmation() {
+  if (typeof progressionDialog.close === "function") progressionDialog.close();
+  else progressionDialog.removeAttribute("open");
+}
+
+async function loadProgressionAssets() {
+  const [skillsResponse, seedResponse] = await Promise.all([
+    fetch("./calisthenics_skills.json"),
+    fetch("./skill-progression-seed.json"),
+  ]);
+  if (!skillsResponse.ok) throw new Error(`Could not load skill progressions (${skillsResponse.status}).`);
+  if (!seedResponse.ok) throw new Error(`Could not load skill progression seed (${seedResponse.status}).`);
+
+  const [skillsData, seedData] = await Promise.all([
+    skillsResponse.json(),
+    seedResponse.json(),
+  ]);
+  if (!isValidSkillsLibrary(skillsData)) throw new Error("Skill progression data has an invalid shape.");
+  if (!isValidProgressionSeed(seedData)) throw new Error("Skill progression seed has an invalid shape.");
+
+  const skillMap = new Map(skillsData.skills.map((skill) => [skill.id, {
+    ...skill,
+    progressions: skill.progressions.map((text) => ({ source: "skills_file", text })),
+  }]));
+  const seedIndexesValid = seedData.skills.every((seed) =>
+    skillMap.has(seed.skill_id) &&
+    seed.current_step_index < skillMap.get(seed.skill_id).progressions.length
+  );
+  const planSkillIds = trainingPlan
+    ? Object.values(trainingPlan.sessions)
+      .flatMap(getSessionExerciseEntries)
+      .map(({ exercise }) => exercise.skill)
+      .filter(Boolean)
+    : [];
+  if (!seedIndexesValid || planSkillIds.some((skillId) => !skillMap.has(skillId))) {
+    throw new Error("Skill progression data does not match the training plan or seed.");
+  }
+
+  skillsLibrary = skillMap;
+  progressionSeed = seedData;
+  loadProgressionState();
+  renderProgressionConfirmation();
+}
+
 function selectedType() {
   return form.elements.type.value;
 }
 
+function createField(labelText, input, optional = false) {
+  const field = document.createElement("label");
+  field.className = "field";
+  const label = document.createElement("span");
+  label.className = "field-label";
+  label.textContent = labelText;
+  if (optional) {
+    const hint = document.createElement("span");
+    hint.className = "field-hint";
+    hint.textContent = " (AUKERAKOA)";
+    label.append(hint);
+  }
+  field.append(label, input);
+  return field;
+}
+
+function showPlanLoadError() {
+  if (detailContainer.querySelector(".plan-load-error")) return;
+  const notice = document.createElement("div");
+  notice.className = "notice notice-error plan-load-error";
+  notice.setAttribute("role", "alert");
+  notice.textContent = "Ezin izan da entrenamendu-plana kargatu. Saiatu berriro Interneteko konexioa egiaztatu ondoren.";
+  detailContainer.append(notice);
+}
+
+function getSessionBlocks(session) {
+  if (Array.isArray(session.blocks)) return session.blocks;
+  if (Array.isArray(session.exercises)) return [{ name: "Mobility", exercises: session.exercises }];
+  return [];
+}
+
+function getSessionExerciseEntries(session) {
+  return getSessionBlocks(session).flatMap((block) =>
+    (block.exercises || []).map((exercise) => ({ block, exercise }))
+  );
+}
+
+function getExerciseVariants(exercise) {
+  const prescriptions = String(exercise.prescription || "").split(/\s+or\s+/i);
+  if (prescriptions.length === 1) return [{ label: "", prescription: prescriptions[0] }];
+
+  const names = exercise.name.split(/\s+or\s+/i);
+  return prescriptions.map((prescription, index) => {
+    const firstWords = prescription.match(/^[a-z][a-z -]*/i);
+    return {
+      label: names.length === prescriptions.length
+        ? names[index].trim()
+        : (firstWords?.[0].trim() || `Option ${index + 1}`),
+      prescription: prescription.trim(),
+    };
+  });
+}
+
+function getSetTargets(prescription) {
+  const matches = [...prescription.matchAll(
+    /(\d+(?:-\d+)?)\s*x\s*(\d+(?:-\d+)?)(?:\s*(min(?:utes?)?|sec(?:onds?)?|s|m))?(?!\d)(?!\s*kg\b)/gi
+  )];
+  if (matches.length) {
+    return matches.flatMap((match) => {
+      const setCountRange = match[1].split("-");
+      const setCount = Number.parseInt(setCountRange[setCountRange.length - 1], 10);
+      const unit = (match[3] || "").toLowerCase();
+      const normalizedUnit = unit.startsWith("min")
+        ? "min"
+        : (unit === "s" || unit.startsWith("sec") ? "s" : unit);
+      const metric = normalizedUnit === "min" || normalizedUnit === "s"
+        ? "holdS"
+        : (normalizedUnit === "m" ? "distanceM" : "reps");
+      return Array.from({ length: setCount }, () => ({
+        metric,
+        target: match[2],
+        unit: normalizedUnit || "reps",
+        scale: normalizedUnit === "min" ? 60 : 1,
+      }));
+    });
+  }
+
+  const repsMatch = /(\d+(?:-\d+)?)\s*reps?\b/i.exec(prescription);
+  if (repsMatch) {
+    return [{ metric: "reps", target: repsMatch[1], unit: "reps", scale: 1 }];
+  }
+  const timeMatch = /(\d+(?:-\d+)?)\s*(min(?:utes?)?|sec(?:onds?)?|s)\b/i.exec(prescription);
+  if (timeMatch) {
+    const unit = timeMatch[2].toLowerCase().startsWith("min") ? "min" : "s";
+    return [{ metric: "holdS", target: timeMatch[1], unit, scale: unit === "min" ? 60 : 1 }];
+  }
+  const distanceMatch = /(\d+(?:-\d+)?)\s*m\b/i.exec(prescription);
+  if (distanceMatch) {
+    return [{ metric: "distanceM", target: distanceMatch[1], unit: "m", scale: 1 }];
+  }
+  return [{ metric: "reps", target: "", unit: "reps", scale: 1 }];
+}
+
+function getTargetValue(target) {
+  if (!target.target) return null;
+  const value = Number(target.target.split("-").pop());
+  return Number.isFinite(value) ? value * target.scale : null;
+}
+
+function isExerciseGoalMet(exercise) {
+  if (exercise.goalAchieved) return true;
+  const targets = getSetTargets(exercise.prescription);
+  return targets.length > 0 && targets.every((target, index) => {
+    const targetValue = getTargetValue(target);
+    const set = exercise.sets.find((entry) => entry.setIndex === index + 1);
+    return targetValue !== null && set && Number.isFinite(set[target.metric]) &&
+      set[target.metric] >= targetValue;
+  });
+}
+
+function getExerciseRecommendation(exercise, progression) {
+  if (isExerciseGoalMet(exercise)) {
+    if (progression.source === "plan" && progression.text) {
+      return "Helburua bete duzu. Ikusi planeko hurrengo progresioa eta bete bertan zehaztutako baldintzak.";
+    }
+    if (progression.source === "skills_file") {
+      if (!progression.confirmed) {
+        return "Helburua bete duzu. Baieztatu hasierako maila iradokitako hurrengo urratsa erabili aurretik.";
+      }
+      if (progression.nextStepText) {
+        return "Helburua bete duzu. Mantendu egungo maila garbi bi astez, eta ondoren baloratu hurrengo urrats iradokitzailea.";
+      }
+    }
+    return "Helburua bete duzu. Ez dago hurrengo progresio zehatzik emandako datuetan.";
+  }
+  return "Helburua ez da bete. Hurrengo saioan errepikatu gaurko helburua.";
+}
+
+function findPlanExerciseForLog(workout, exercise) {
+  const session = trainingPlan?.sessions?.[workout.sessionId];
+  if (!session) return null;
+  const entries = getSessionExerciseEntries(session);
+  const index = entries.findIndex((entry, entryIndex) =>
+    exerciseKey(entry.exercise.name, entryIndex) === exercise.exerciseKey
+  );
+  return index < 0 ? null : entries[index].exercise;
+}
+
+function getExerciseProgression(workout, exercise) {
+  if (exercise.progressionSource) {
+    return {
+      source: exercise.progressionSource,
+      text: exercise.progression || "",
+      currentStepText: exercise.progressionCurrent || "",
+      nextStepText: exercise.progression || "",
+      currentStepIndex: exercise.progressionStepIndex ?? null,
+      confirmed: exercise.progressionConfirmed ?? exercise.progressionSource !== "skills_file",
+    };
+  }
+  if (exercise.progression) {
+    return {
+      source: "plan",
+      text: exercise.progression,
+      currentStepText: "",
+      nextStepText: exercise.progression,
+      currentStepIndex: null,
+      confirmed: true,
+    };
+  }
+  const planExercise = findPlanExerciseForLog(workout, exercise);
+  return planExercise
+    ? resolveExerciseProgression(planExercise)
+    : { source: "none", text: "", currentStepText: "", nextStepText: "", currentStepIndex: null, confirmed: true };
+}
+
+function formatProgressionDetails(progression) {
+  if (progression.source === "plan" && progression.text) {
+    return `AURRERAPENA · ${progression.text}`;
+  }
+  if (progression.source !== "skills_file") return "";
+
+  const steps = [];
+  if (progression.currentStepText) steps.push(`UNEKO MAILA · ${progression.currentStepText}`);
+  if (progression.nextStepText) steps.push(`HURRENGOA · ${progression.nextStepText}`);
+  if (!steps.length) return "";
+  const label = progression.confirmed
+    ? "PROGRESIO IRADOKITUA"
+    : "PROGRESIO IRADOKITUA · ABIAPUNTUA BAIEZTATU GABE";
+  return `${label} · ${steps.join(" → ")}`;
+}
+
+function fillGoalTargets(container) {
+  for (const input of container.querySelectorAll(".exercise-set-input")) {
+    if (!input.dataset.target) continue;
+    const value = Number(input.dataset.target.split("-").pop());
+    if (!Number.isFinite(value)) continue;
+    input.value = String(value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
+function exerciseKey(name, index) {
+  const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${slug}-${index + 1}`;
+}
+
+function renderExerciseSetInputs(container, sessionId, exercise, index, variantSelect) {
+  const variants = getExerciseVariants(exercise);
+  const variantIndex = variantSelect ? Number(variantSelect.value) : 0;
+  const variant = variants[variantIndex];
+  const targets = getSetTargets(variant.prescription);
+  const grid = document.createElement("div");
+  grid.className = "exercise-set-grid";
+
+  targets.forEach((target, setIndex) => {
+    const field = document.createElement("label");
+    field.className = "exercise-set-field";
+    const caption = document.createElement("span");
+    caption.className = "exercise-set-caption";
+    const targetText = target.target ? ` · HELBURUA ${target.target} ${target.unit}` : "";
+    caption.textContent = `${setIndex + 1}. MULTZOA${targetText}`;
+
+    const input = document.createElement("input");
+    input.className = "exercise-set-input";
+    input.type = "number";
+    input.min = "0";
+    input.max = "9999";
+    input.step = target.metric === "holdS" && target.unit === "min" ? "0.1" : "1";
+    input.inputMode = target.metric === "holdS" && target.unit === "min" ? "decimal" : "numeric";
+    const targetDescription = target.target ? `, helburua ${target.target} ${target.unit}` : "";
+    input.setAttribute("aria-label", `${exercise.name}, ${setIndex + 1}. multzoa${targetDescription}`);
+    input.placeholder = target.metric === "holdS" && target.unit === "min" ? "min" : (
+      target.metric === "holdS" ? "s" : (target.metric === "distanceM" ? "m" : "errep.")
+    );
+    input.dataset.exerciseDraftKey = `${sessionId}:${index}:${variantIndex}:${setIndex}`;
+    input.dataset.exerciseIndex = String(index);
+    input.dataset.variantIndex = String(variantIndex);
+    input.dataset.setIndex = String(setIndex + 1);
+    input.dataset.metric = target.metric;
+    input.dataset.scale = String(target.scale);
+    input.dataset.target = target.target;
+    input.value = exerciseDrafts.get(input.dataset.exerciseDraftKey) || "";
+    field.append(caption, input);
+    grid.append(field);
+  });
+
+  container.replaceChildren(grid);
+}
+
+function createExerciseCard(entry, sessionId, index) {
+  const { block, exercise } = entry;
+  const card = document.createElement("article");
+  card.className = "exercise-card";
+  const heading = document.createElement("div");
+  heading.className = "exercise-card-heading";
+  const name = document.createElement("h4");
+  name.textContent = exercise.name;
+  heading.append(name);
+  if (exercise.optional || block.name.toLowerCase() === "optional") {
+    const optional = document.createElement("span");
+    optional.className = "exercise-optional";
+    optional.textContent = "AUKERAKOA";
+    heading.append(optional);
+  }
+
+  const prescription = document.createElement("p");
+  prescription.className = "exercise-prescription";
+  prescription.textContent = `HELBURUA · ${exercise.prescription || "Ez dago zenbakizko helbururik"}`;
+  card.append(heading, prescription);
+
+  for (const [label, value] of [
+    ["OHARRA", exercise.note],
+    ["EZ EGIN BALDIN", exercise.skip_if],
+  ]) {
+    if (!value) continue;
+    const note = document.createElement("p");
+    note.className = "exercise-note";
+    note.textContent = `${label} · ${value}`;
+    card.append(note);
+  }
+  const progressionText = formatProgressionDetails(resolveExerciseProgression(exercise));
+  if (progressionText) {
+    const progression = document.createElement("p");
+    progression.className = "exercise-note exercise-progression-note";
+    progression.textContent = progressionText;
+    card.append(progression);
+  }
+
+  const variants = getExerciseVariants(exercise);
+  let variantSelect = null;
+  if (variants.length > 1) {
+    variantSelect = document.createElement("select");
+    variantSelect.className = "exercise-variant-select";
+    variantSelect.setAttribute("aria-label", `${exercise.name} variation`);
+    variants.forEach((variant, variantIndex) => {
+      const option = document.createElement("option");
+      option.value = String(variantIndex);
+      option.textContent = variant.label;
+      variantSelect.append(option);
+    });
+    const variantField = createField("ALDAERA", variantSelect);
+    card.append(variantField);
+  }
+
+  const setContainer = document.createElement("div");
+  setContainer.className = "exercise-set-inputs";
+  renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect);
+  const goalToggle = document.createElement("button");
+  goalToggle.className = "exercise-goal-toggle";
+  goalToggle.type = "button";
+  goalToggle.dataset.exerciseIndex = String(index);
+  goalToggle.dataset.variantIndex = variantSelect?.value || "0";
+  const checkmark = document.createElement("span");
+  checkmark.setAttribute("aria-hidden", "true");
+  checkmark.textContent = "✓";
+  const goalLabel = document.createElement("span");
+  goalToggle.append(checkmark, goalLabel);
+  const goalKey = `${sessionId}:${index}`;
+  const updateGoalToggle = () => {
+    const achieved = exerciseGoalDrafts.get(goalKey) === true;
+    goalToggle.setAttribute("aria-pressed", String(achieved));
+    goalToggle.classList.toggle("is-achieved", achieved);
+    goalToggle.setAttribute(
+      "aria-label",
+      `${exercise.name}: ${achieved ? "desmarkatu" : "markatu"} helburua beteta`
+    );
+    goalLabel.textContent = achieved ? "HELBURUA BETETA" : "HELBURUA BETE DUT";
+  };
+  updateGoalToggle();
+  goalToggle.addEventListener("click", () => {
+    if (goalToggle.getAttribute("aria-pressed") === "true") {
+      exerciseGoalDrafts.delete(goalKey);
+    } else {
+      exerciseGoalDrafts.set(goalKey, true);
+      fillGoalTargets(setContainer);
+    }
+    updateGoalToggle();
+  });
+  if (variantSelect) {
+    variantSelect.addEventListener("change", () => {
+      goalToggle.dataset.variantIndex = variantSelect.value;
+      renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect);
+      if (goalToggle.getAttribute("aria-pressed") === "true") fillGoalTargets(setContainer);
+    });
+  }
+  card.append(setContainer, goalToggle);
+  return card;
+}
+
+function renderCalisthenicsSession(sessionId) {
+  const session = trainingPlan.sessions[sessionId];
+  if (!session) return;
+
+  const overview = document.createElement("div");
+  overview.className = "session-overview";
+  const title = document.createElement("strong");
+  title.textContent = `${session.location || "Training"} · ${session.duration_min || "—"} min`;
+  overview.append(title);
+  if (session.focus?.length) {
+    const focus = document.createElement("p");
+    focus.textContent = session.focus.join(" · ");
+    overview.append(focus);
+  }
+  if (session.role) {
+    const role = document.createElement("p");
+    role.textContent = session.role;
+    overview.append(role);
+  }
+  detailContainer.append(overview);
+
+  let exerciseIndex = 0;
+  for (const block of getSessionBlocks(session)) {
+    const section = document.createElement("section");
+    section.className = "exercise-block";
+    const heading = document.createElement("h3");
+    heading.textContent = block.name;
+    section.append(heading);
+    const entries = (block.exercises || []).map((exercise) => ({ block, exercise }));
+    for (const entry of entries) {
+      section.append(createExerciseCard(entry, sessionId, exerciseIndex));
+      exerciseIndex += 1;
+    }
+    detailContainer.append(section);
+  }
+  if (session.rules?.length) {
+    const rules = document.createElement("p");
+    rules.className = "session-rules";
+    rules.textContent = session.rules.join(" · ");
+    detailContainer.append(rules);
+  }
+  if (session.optional_addon) {
+    const addon = document.createElement("p");
+    addon.className = "session-rules";
+    addon.textContent = `OPTIONAL · ${session.optional_addon}`;
+    detailContainer.append(addon);
+  }
+}
+
+function updateRunningOptionDisplay() {
+  const runSession = trainingPlan?.sessions?.saturday_run;
+  const option = runSession?.options.find((entry) => entry.id === selectedRunOption);
+  const target = detailContainer.querySelector(".run-target");
+  const distanceField = detailContainer.querySelector("[data-running-distance-field]");
+  const distanceInput = distanceField?.querySelector("input");
+  if (!option || !target || !distanceField || !distanceInput) return;
+  target.textContent = `${option.name} · ${option.prescription}`;
+  const isPadel = option.id === "padel";
+  distanceField.hidden = isPadel;
+  distanceInput.required = !isPadel;
+  distanceInput.disabled = isPadel;
+}
+
 function renderTypeDetail() {
-  const config = typeDetails[selectedType()];
-  const inputType = config.inputType || "text";
-  const constraints = inputType === "number" ? 'min="0.01" max="9999" step="0.01" required' : 'maxlength="100"';
-  detailContainer.innerHTML = `
-    <label class="field">
-      <span class="field-label">${config.label}${selectedType() === "running" ? "" : ' <span class="field-hint">(AUKERAKOA)</span>'}</span>
-      <input name="${config.name}" type="${inputType}" ${constraints} placeholder="${config.placeholder}" ${selectedType() === "running" ? "" : "autocomplete=\"off\""}>
-    </label>`;
+  detailContainer.replaceChildren();
+  const type = selectedType();
+  if (type === "mma") {
+    const input = document.createElement("input");
+    input.name = typeDetails.mma.name;
+    input.maxLength = 100;
+    input.autocomplete = "off";
+    input.placeholder = typeDetails.mma.placeholder;
+    detailContainer.append(createField(typeDetails.mma.label, input, true));
+    return;
+  }
+  if (!trainingPlan) {
+    showPlanLoadError();
+    return;
+  }
+
+  if (type === "calisthenics") {
+    const sessions = Object.entries(trainingPlan.sessions)
+      .filter(([id, session]) => id !== "saturday_run" && (session.blocks || session.exercises));
+    const select = document.createElement("select");
+    select.id = "calisthenics-session";
+    select.name = "sessionId";
+    select.required = true;
+    for (const [id, session] of sessions) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = session.name;
+      select.append(option);
+    }
+    const customOption = document.createElement("option");
+    customOption.value = "custom";
+    customOption.textContent = "Saio pertsonalizatua";
+    select.append(customOption);
+    if (selectedCalisthenicsSession !== "custom" && !sessions.some(([id]) => id === selectedCalisthenicsSession)) {
+      selectedCalisthenicsSession = sessions[0]?.[0] || "";
+    }
+    select.value = selectedCalisthenicsSession;
+    detailContainer.append(createField("PLAN SAIOA", select));
+    if (selectedCalisthenicsSession === "custom") {
+      const input = document.createElement("input");
+      input.name = "movements";
+      input.maxLength = 100;
+      input.autocomplete = "off";
+      input.placeholder = "adib. dominadak, barrako flexioak";
+      detailContainer.append(createField("LANDUTAKO ARIKETAK", input, true));
+      return;
+    }
+    renderCalisthenicsSession(selectedCalisthenicsSession);
+    return;
+  }
+
+  const runSession = trainingPlan.sessions.saturday_run;
+  if (!runSession?.options?.length) {
+    showPlanLoadError();
+    return;
+  }
+  const select = document.createElement("select");
+  select.id = "run-option";
+  select.name = "runOptionId";
+  select.required = true;
+  for (const option of runSession.options) {
+    const item = document.createElement("option");
+    item.value = option.id;
+    item.textContent = option.name;
+    select.append(item);
+  }
+  if (!runSession.options.some((option) => option.id === selectedRunOption)) {
+    selectedRunOption = runSession.options[0].id;
+  }
+  select.value = selectedRunOption;
+  detailContainer.append(createField("KORRIKA MOTA", select));
+
+  const target = document.createElement("p");
+  target.className = "run-target";
+  detailContainer.append(target);
+
+  const distance = document.createElement("input");
+  distance.name = "distance";
+  distance.type = "number";
+  distance.min = "0.01";
+  distance.max = "9999";
+  distance.step = "0.01";
+  distance.required = true;
+  distance.placeholder = "5.0";
+  distance.value = runningDistanceDraft;
+  const distanceField = createField("DISTANTZIA (KM)", distance);
+  distanceField.dataset.runningDistanceField = "";
+  detailContainer.append(distanceField);
+  updateRunningOptionDisplay();
 }
 
 function getWeekStart(date) {
@@ -115,6 +930,70 @@ function renderStats() {
   document.querySelector("#week-distance").innerHTML = `${distance.toFixed(1).replace(".", ",")}<span class="stat-unit">km</span>`;
 }
 
+function formatLoggedSet(set) {
+  if (Number.isFinite(set.reps)) return `${set.reps} errep.`;
+  if (Number.isFinite(set.holdS)) {
+    return set.holdS >= 60 && set.holdS % 60 === 0
+      ? `${set.holdS / 60} min`
+      : `${set.holdS} s`;
+  }
+  if (Number.isFinite(set.distanceM)) return `${set.distanceM} m`;
+  return "";
+}
+
+function createExerciseHistory(workout) {
+  if (!Array.isArray(workout.exercises) || !workout.exercises.length) return null;
+  const details = document.createElement("details");
+  details.className = "workout-exercise-details";
+  const summary = document.createElement("summary");
+  const setCount = workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0);
+  const achievedCount = workout.exercises.filter(isExerciseGoalMet).length;
+  summary.textContent = setCount
+    ? `ARIKETAK ETA EMAITZAK · ${setCount} MULTZO`
+    : `ARIKETAK · ${workout.exercises.length}`;
+  if (achievedCount) summary.textContent += ` · ${achievedCount} HELBURU BETE`;
+  details.append(summary);
+
+  const exerciseList = document.createElement("ul");
+  exerciseList.className = "workout-exercise-list";
+  for (const exercise of workout.exercises) {
+    const progressionDetails = getExerciseProgression(workout, exercise);
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = `${exercise.exerciseName}${exercise.variation ? ` · ${exercise.variation}` : ""}`;
+    const target = document.createElement("span");
+    target.textContent = `HELBURUA · ${exercise.prescription}`;
+    item.append(name, target);
+    if (isExerciseGoalMet(exercise)) {
+      const achieved = document.createElement("span");
+      achieved.className = "exercise-goal-achieved";
+      achieved.textContent = "✓ HELBURUA BETETA";
+      item.append(achieved);
+    }
+    const progressionText = formatProgressionDetails(progressionDetails);
+    if (progressionText) {
+      const progression = document.createElement("span");
+      progression.className = "exercise-next-progression";
+      progression.textContent = progressionText;
+      item.append(progression);
+    }
+    const recommendation = document.createElement("span");
+    recommendation.className = "exercise-recommendation";
+    recommendation.textContent = `GOMENDIOA · ${getExerciseRecommendation(exercise, progressionDetails)}`;
+    item.append(recommendation);
+    const loggedSets = exercise.sets.map(formatLoggedSet).filter(Boolean);
+    if (loggedSets.length) {
+      const actual = document.createElement("span");
+      actual.textContent = `EGINDA · ${loggedSets.join(" · ")}`;
+      item.append(actual);
+    }
+    exerciseList.append(item);
+  }
+  details.append(exerciseList);
+  details.open = workout.id === expandedWorkoutId;
+  return details;
+}
+
 function makeWorkoutItem(workout) {
   const item = document.createElement("li");
   item.className = "workout-item";
@@ -141,6 +1020,19 @@ function makeWorkoutItem(workout) {
   const duration = document.createElement("span");
   duration.textContent = `${workout.duration} MIN`;
   meta.append(duration);
+  if (workout.sessionName) {
+    const sessionName = document.createElement("span");
+    sessionName.className = "workout-detail";
+    sessionName.textContent = workout.sessionName;
+    meta.append(sessionName);
+  } else if (workout.runOptionName) {
+    const runOptionName = document.createElement("span");
+    runOptionName.className = "workout-detail";
+    runOptionName.textContent = workout.targetPrescription
+      ? `${workout.runOptionName} · ${workout.targetPrescription}`
+      : workout.runOptionName;
+    meta.append(runOptionName);
+  }
   if (workout.type === "running" && Number.isFinite(workout.distance)) {
     const distance = document.createElement("span");
     distance.textContent = `${workout.distance.toFixed(2).replace(".", ",")} KM`;
@@ -153,7 +1045,7 @@ function makeWorkoutItem(workout) {
       pace.textContent = `${wholeMinutes}:${String(seconds).padStart(2, "0")} /KM`;
       meta.append(pace);
     }
-  } else if (workout.detail) {
+  } else if (!workout.sessionName && !workout.runOptionName && workout.detail) {
     const detail = document.createElement("span");
     detail.className = "workout-detail";
     detail.textContent = workout.detail;
@@ -167,6 +1059,8 @@ function makeWorkoutItem(workout) {
     notes.textContent = workout.notes;
     main.append(notes);
   }
+  const exerciseHistory = createExerciseHistory(workout);
+  if (exerciseHistory) main.append(exerciseHistory);
 
   const remove = document.createElement("button");
   remove.className = "delete-button";
@@ -205,8 +1099,88 @@ function render() {
   renderHistory();
 }
 
+function collectExerciseLogs(sessionId) {
+  const session = trainingPlan.sessions[sessionId];
+  const entries = getSessionExerciseEntries(session);
+  const grouped = new Map();
+  const getExerciseLog = (exerciseIndex, variantIndex) => {
+    const entry = entries[exerciseIndex];
+    if (!entry) throw new Error("The selected exercise is no longer in the training plan.");
+    const variants = getExerciseVariants(entry.exercise);
+    const variant = variants[variantIndex];
+    if (!variant) throw new Error("The selected exercise variation is no longer available.");
+    const key = `${exerciseIndex}:${variantIndex}`;
+    if (!grouped.has(key)) {
+      const progression = resolveExerciseProgression(entry.exercise);
+      grouped.set(key, {
+        exerciseKey: exerciseKey(entry.exercise.name, exerciseIndex),
+        exerciseName: entry.exercise.name,
+        skillId: entry.exercise.skill || null,
+        prescription: variant.prescription,
+        progression: progression.source === "plan" ? progression.text : progression.nextStepText,
+        progressionSource: progression.source,
+        progressionCurrent: progression.currentStepText,
+        progressionStepIndex: progression.currentStepIndex ?? undefined,
+        progressionConfirmed: progression.confirmed,
+        variation: variant.label || null,
+        sets: [],
+      });
+    }
+    return grouped.get(key);
+  };
+
+  for (const input of detailContainer.querySelectorAll(".exercise-set-input")) {
+    if (input.value === "") continue;
+    const exerciseIndex = Number(input.dataset.exerciseIndex);
+    const variantIndex = Number(input.dataset.variantIndex);
+    const metric = input.dataset.metric;
+    if (!["reps", "holdS", "distanceM"].includes(metric)) {
+      throw new Error("The selected exercise has an unsupported measurement.");
+    }
+    const enteredValue = Number(input.value);
+    if (!Number.isFinite(enteredValue) || enteredValue < 0 || (metric === "reps" && !Number.isInteger(enteredValue))) {
+      throw new Error("Exercise values must be valid non-negative numbers.");
+    }
+    const value = enteredValue * Number(input.dataset.scale);
+    if (!Number.isFinite(value)) throw new Error("Exercise values must be valid non-negative numbers.");
+    getExerciseLog(exerciseIndex, variantIndex).sets.push({
+      setIndex: Number(input.dataset.setIndex),
+      [metric]: value,
+    });
+  }
+
+  for (const toggle of detailContainer.querySelectorAll(".exercise-goal-toggle[aria-pressed='true']")) {
+    const exerciseLog = getExerciseLog(
+      Number(toggle.dataset.exerciseIndex),
+      Number(toggle.dataset.variantIndex)
+    );
+    exerciseLog.goalAchieved = true;
+  }
+
+  return [...grouped.values()].map((exercise) => ({
+    ...exercise,
+    sets: exercise.sets.sort((a, b) => a.setIndex - b.setIndex),
+  }));
+}
+
+form.addEventListener("input", (event) => {
+  if (event.target.matches(".exercise-set-input")) {
+    exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+  } else if (event.target.name === "distance") {
+    runningDistanceDraft = event.target.value;
+  }
+});
+
 form.addEventListener("change", (event) => {
-  if (event.target.name === "type") renderTypeDetail();
+  if (event.target.name === "type") {
+    renderTypeDetail();
+  } else if (event.target.id === "calisthenics-session") {
+    selectedCalisthenicsSession = event.target.value;
+    renderTypeDetail();
+  } else if (event.target.id === "run-option") {
+    selectedRunOption = event.target.value;
+    updateRunningOptionDisplay();
+  }
 });
 
 form.addEventListener("submit", (event) => {
@@ -222,8 +1196,34 @@ form.addEventListener("submit", (event) => {
     duration: Number(data.get("duration")),
     notes: String(data.get("notes") || "").trim(),
   };
-  if (type === "running") {
-    workout.distance = Number(data.get("distance"));
+  if (type === "calisthenics") {
+    const sessionId = String(data.get("sessionId") || "");
+    if (sessionId === "custom") {
+      workout.sessionId = "custom";
+      workout.detail = String(data.get("movements") || "").trim();
+    } else {
+      const session = trainingPlan?.sessions?.[sessionId];
+      if (!session) {
+        showPlanLoadError();
+        return;
+      }
+      workout.sessionId = sessionId;
+      workout.sessionName = session.name;
+      workout.exercises = collectExerciseLogs(sessionId);
+    }
+  } else if (type === "running") {
+    const optionId = String(data.get("runOptionId") || "");
+    const option = trainingPlan?.sessions?.saturday_run?.options
+      .find((entry) => entry.id === optionId);
+    if (!option) {
+      showPlanLoadError();
+      return;
+    }
+    workout.runOptionId = option.id;
+    workout.runOptionName = option.name;
+    workout.targetPrescription = option.prescription;
+    const distance = String(data.get("distance") || "").trim();
+    if (distance && option.id !== "padel") workout.distance = Number(distance);
   } else {
     workout.detail = String(data.get(typeDetails[type].name) || "").trim();
   }
@@ -231,8 +1231,12 @@ form.addEventListener("submit", (event) => {
   const previousWorkouts = workouts;
   workouts = [...workouts, workout];
   if (saveWorkouts()) {
+    expandedWorkoutId = workout.id;
     form.reset();
     form.elements.type.value = type;
+    exerciseDrafts.clear();
+    exerciseGoalDrafts.clear();
+    runningDistanceDraft = "";
     document.querySelector("#workout-date").value = localDateString();
     renderTypeDetail();
     render();
@@ -243,10 +1247,54 @@ form.addEventListener("submit", (event) => {
 
 filter.addEventListener("change", renderHistory);
 
-document.querySelector("#workout-date").value = localDateString();
-renderTypeDetail();
-render();
-revealApp();
+document.querySelector("#progression-confirmation-later").addEventListener("click", closeProgressionConfirmation);
+
+progressionDialogForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const nextState = { ...progressionState };
+  for (const select of progressionDialogFields.querySelectorAll("select")) {
+    const skillId = select.dataset.skillId;
+    const currentStepIndex = Number(select.value);
+    const skill = skillsLibrary.get(skillId);
+    if (!skill || !Number.isInteger(currentStepIndex) || currentStepIndex >= skill.progressions.length) {
+      progressionDialogError.textContent = "Aukeratutako maila ez da baliozkoa. Aukeratu urrats bat trebetasun bakoitzerako.";
+      progressionDialogError.hidden = false;
+      return;
+    }
+    nextState[skillId] = { currentStepIndex, confirmed: true };
+  }
+  if (!saveProgressionState(nextState)) return;
+  progressionDialogError.hidden = true;
+  closeProgressionConfirmation();
+  renderTypeDetail();
+  render();
+});
+
+async function initializeApp() {
+  try {
+    const response = await fetch("./training-plan.json");
+    if (!response.ok) throw new Error(`Could not load training plan (${response.status}).`);
+    const plan = await response.json();
+    if (!isValidTrainingPlan(plan)) throw new Error("Training plan data has an invalid shape.");
+    trainingPlan = plan;
+  } catch (error) {
+    console.error("Could not load the training plan.", error);
+  }
+  try {
+    await loadProgressionAssets();
+  } catch (error) {
+    console.error("Could not load skill progressions.", error);
+    const notice = document.querySelector("#progression-data-error");
+    notice.textContent = "Ezin izan dira skill fitxategiko progresioak kargatu. Planeko progresio esplizituak erabilgarri daude.";
+    notice.hidden = false;
+  }
+  document.querySelector("#workout-date").value = localDateString();
+  renderTypeDetail();
+  render();
+  revealApp();
+}
+
+initializeApp();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

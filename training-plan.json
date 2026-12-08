@@ -1,0 +1,617 @@
+{
+  "sessions": {
+    "home_a": {
+      "name": "Home A: planche + weighted strength",
+      "location": "home",
+      "duration_min": 70,
+      "focus": [
+        "planche",
+        "weighted pulling and dips",
+        "quad-focus legs"
+      ],
+      "blocks": [
+        {
+          "name": "Warm-up",
+          "duration_min": 8,
+          "exercises": [
+            {
+              "name": "Wrist prep",
+              "prescription": "2 min",
+              "source": "none"
+            },
+            {
+              "name": "Band pull-aparts",
+              "prescription": "2 x 15",
+              "source": "none"
+            },
+            {
+              "name": "Band external rotations",
+              "prescription": "2 x 12",
+              "source": "none"
+            },
+            {
+              "name": "Planche leans",
+              "prescription": "2 x 15 s",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Tuck planche (parallettes)",
+              "prescription": "5 x 6 s",
+              "rest": "2 min",
+              "progression": "At 5 x 8 s add 2-3 sets of advanced tuck at 3-4 s",
+              "skill": "tuck_planche",
+              "source": "plan"
+            },
+            {
+              "name": "Weighted dips",
+              "prescription": "3 x 5 @ +15-20 kg",
+              "rest": "2-3 min",
+              "progression": "Add 1-2.5 kg when all reps are done",
+              "source": "plan"
+            },
+            {
+              "name": "Weighted pull-ups",
+              "prescription": "4 x 4-5 @ +10 kg",
+              "rest": "2-3 min",
+              "progression": "Up to +20 kg",
+              "source": "plan"
+            },
+            {
+              "name": "Tuck front lever",
+              "prescription": "3 x 10 s",
+              "rest": "90 s",
+              "skill": "tuck_front_lever",
+              "source": "skills_file"
+            },
+            {
+              "name": "Bulgarian split squats",
+              "prescription": "3 x 8 per leg, 2 x 20 kg, 3 s lowering",
+              "rest": "90 s",
+              "source": "none"
+            },
+            {
+              "name": "Single-leg RDL (dumbbells)",
+              "prescription": "3 x 8 per leg, slow",
+              "rest": "90 s",
+              "note": "Used in two-session weeks",
+              "source": "none"
+            },
+            {
+              "name": "Single-leg calf raises",
+              "prescription": "2 x 12-15 per leg",
+              "source": "none"
+            },
+            {
+              "name": "L-sit on parallettes",
+              "prescription": "3 x 10-15 s",
+              "skill": "l_sit_floor",
+              "source": "skills_file"
+            }
+          ]
+        }
+      ]
+    },
+    "home_b": {
+      "name": "Home B: pike push-ups, pulling, posterior legs",
+      "location": "home",
+      "duration_min": 65,
+      "focus": [
+        "pressing (pike)",
+        "explosive-ish pulling",
+        "posterior chain"
+      ],
+      "blocks": [
+        {
+          "name": "Warm-up",
+          "duration_min": 8,
+          "exercises": [
+            {
+              "name": "Wrist prep",
+              "prescription": "2 min",
+              "source": "none"
+            },
+            {
+              "name": "Band pull-aparts",
+              "prescription": "2 x 15",
+              "source": "none"
+            },
+            {
+              "name": "Band external rotations",
+              "prescription": "2 x 12",
+              "source": "none"
+            },
+            {
+              "name": "Planche leans (warm-up only)",
+              "prescription": "2 x 15 s",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Deep pike push-ups, feet elevated, on parallettes",
+              "prescription": "4 x 6-8",
+              "rest": "2 min",
+              "note": "Replaces wall HSPU at home",
+              "source": "none"
+            },
+            {
+              "name": "Chest-to-bar pull-ups",
+              "prescription": "5 x 3, explosive",
+              "rest": "2-3 min",
+              "note": "As high as the balcony bar allows",
+              "skill": "muscle_up",
+              "source": "skills_file"
+            },
+            {
+              "name": "Archer pull-ups",
+              "prescription": "3 x 4 per side",
+              "source": "none"
+            },
+            {
+              "name": "Rows (ring, bar or dumbbell)",
+              "prescription": "3 x 10",
+              "source": "none"
+            },
+            {
+              "name": "False grip hangs",
+              "prescription": "3 x 15 s",
+              "source": "none"
+            },
+            {
+              "name": "Tuck front lever",
+              "prescription": "3 x 10 s",
+              "skill": "tuck_front_lever",
+              "source": "skills_file"
+            },
+            {
+              "name": "Single-leg hip thrust",
+              "prescription": "3 x 8-10 per leg",
+              "source": "none"
+            },
+            {
+              "name": "Nordic curls",
+              "prescription": "2-3 x 5-8",
+              "note": "2 sets on weeks with a Saturday threshold run",
+              "source": "none"
+            },
+            {
+              "name": "Pistol squat progression",
+              "prescription": "3 x 3-5 per leg",
+              "skill": "pistol_squat",
+              "source": "skills_file"
+            },
+            {
+              "name": "Pallof press (band)",
+              "prescription": "2 x 10 per side",
+              "source": "none"
+            },
+            {
+              "name": "Hollow body",
+              "prescription": "3 x 30 s",
+              "source": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "home_c": {
+      "name": "Home C: planche + posterior legs (three-session weeks, Friday)",
+      "location": "home",
+      "duration_min": 55,
+      "focus": [
+        "planche (reduced)",
+        "posterior chain",
+        "rows and core"
+      ],
+      "blocks": [
+        {
+          "name": "Warm-up",
+          "duration_min": 8,
+          "exercises": [
+            {
+              "name": "Wrist prep",
+              "prescription": "2 min",
+              "source": "none"
+            },
+            {
+              "name": "Band external rotations",
+              "prescription": "2 x 12",
+              "source": "none"
+            },
+            {
+              "name": "Planche leans",
+              "prescription": "2 x 15 s",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Tuck planche",
+              "prescription": "3 x 6 s",
+              "rest": "2 min",
+              "note": "Reduced to 3 sets to protect Saturday's run and the shoulders",
+              "skill": "tuck_planche",
+              "source": "skills_file"
+            },
+            {
+              "name": "Single-leg RDL (dumbbells)",
+              "prescription": "3 x 8 per leg, slow",
+              "source": "none"
+            },
+            {
+              "name": "Single-leg hip thrust",
+              "prescription": "3 x 8-10 per leg",
+              "source": "none"
+            },
+            {
+              "name": "Nordic curls",
+              "prescription": "2 x 5-8",
+              "source": "none"
+            },
+            {
+              "name": "Rows (ring, bar or dumbbell)",
+              "prescription": "3 x 10",
+              "source": "none"
+            },
+            {
+              "name": "Pallof press (band)",
+              "prescription": "2 x 10 per side",
+              "source": "none"
+            },
+            {
+              "name": "Hollow body",
+              "prescription": "3 x 30 s",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Optional",
+          "exercises": [
+            {
+              "name": "Handstand prep at home",
+              "prescription": "5 min: pike holds, wall shoulder shrugs, wrist conditioning",
+              "source": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "park_a": {
+      "name": "Park A: handstand, HSPU, muscle-up",
+      "location": "park",
+      "duration_min": 75,
+      "focus": [
+        "handstand",
+        "HSPU",
+        "explosive pulling",
+        "sprints"
+      ],
+      "blocks": [
+        {
+          "name": "Warm-up",
+          "duration_min": 8,
+          "exercises": [
+            {
+              "name": "Wrists and shoulders",
+              "prescription": "3 min",
+              "source": "none"
+            },
+            {
+              "name": "Scapular pull-ups",
+              "prescription": "2 x 8",
+              "source": "none"
+            },
+            {
+              "name": "Easy jogging and drills",
+              "prescription": "3 min",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Sprints",
+              "prescription": "6 x 30-40 m",
+              "rest": "full",
+              "skip_if": "hamstrings heavy after MMA",
+              "source": "none"
+            },
+            {
+              "name": "Broad jumps",
+              "prescription": "3 x 5",
+              "skip_if": "hamstrings heavy or MMA the next day",
+              "source": "none"
+            },
+            {
+              "name": "Handstand",
+              "prescription": "10 min: kick-ups and holds of 30-40 s",
+              "note": "Do fresh",
+              "skill": "freestanding_handstand",
+              "source": "skills_file"
+            },
+            {
+              "name": "HSPU (wall-facing)",
+              "prescription": "4 x 3, then 2 x 3 slow negatives (4-5 s)",
+              "progression": "At 8 reps add a small deficit and drop to 3-4 reps",
+              "skill": "hspu_wall",
+              "source": "plan"
+            },
+            {
+              "name": "High pull-ups to chest or belt",
+              "prescription": "6 x 2-3, explosive",
+              "rest": "2-3 min",
+              "source": "none"
+            },
+            {
+              "name": "Muscle-up transitions or negatives",
+              "prescription": "3 x 3",
+              "skill": "muscle_up",
+              "source": "skills_file"
+            },
+            {
+              "name": "False grip hangs",
+              "prescription": "3 x 15 s",
+              "source": "none"
+            },
+            {
+              "name": "Straight-bar dips",
+              "prescription": "2 x 6",
+              "source": "none"
+            },
+            {
+              "name": "Tuck front lever",
+              "prescription": "3 x 10 s",
+              "skill": "tuck_front_lever",
+              "source": "skills_file"
+            },
+            {
+              "name": "L-sit on parallel bars",
+              "prescription": "4 x 10-15 s",
+              "skill": "l_sit_floor",
+              "source": "skills_file"
+            }
+          ]
+        }
+      ]
+    },
+    "park_b": {
+      "name": "Park B: planche, pulling, legs",
+      "location": "park",
+      "duration_min": 75,
+      "focus": [
+        "planche",
+        "handstand holds",
+        "pulling (no weights)",
+        "legs"
+      ],
+      "blocks": [
+        {
+          "name": "Warm-up",
+          "duration_min": 8,
+          "exercises": [
+            {
+              "name": "Wrists and shoulders",
+              "prescription": "3 min",
+              "source": "none"
+            },
+            {
+              "name": "Scapular pull-ups",
+              "prescription": "2 x 8",
+              "source": "none"
+            },
+            {
+              "name": "Planche leans",
+              "prescription": "2 x 15 s",
+              "source": "none"
+            }
+          ]
+        },
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Handstand (holds and kick-ups only, no HSPU)",
+              "prescription": "8 min",
+              "skill": "freestanding_handstand",
+              "source": "skills_file"
+            },
+            {
+              "name": "Tuck planche (parallettes or bars)",
+              "prescription": "5 x 6 s",
+              "rest": "2 min",
+              "progression": "At 5 x 8 s add advanced tuck sets",
+              "skill": "tuck_planche",
+              "source": "plan"
+            },
+            {
+              "name": "High pull-ups",
+              "prescription": "5 x 3, explosive",
+              "rest": "2-3 min",
+              "source": "none"
+            },
+            {
+              "name": "Archer pull-ups or one-arm negatives",
+              "prescription": "4 x 4-5",
+              "note": "Replaces weighted pull-ups",
+              "source": "none"
+            },
+            {
+              "name": "Straight-bar dips",
+              "prescription": "3 x 6-8, 3 s lowering, pause at the bottom",
+              "note": "Replaces weighted dips",
+              "source": "none"
+            },
+            {
+              "name": "Tuck front lever",
+              "prescription": "3 x 10 s",
+              "skill": "tuck_front_lever",
+              "source": "skills_file"
+            },
+            {
+              "name": "Pistol squat progression",
+              "prescription": "3 x 3-5 per leg",
+              "skill": "pistol_squat",
+              "source": "skills_file"
+            },
+            {
+              "name": "Single-leg glute bridge",
+              "prescription": "3 x 10 per leg",
+              "source": "none"
+            },
+            {
+              "name": "Nordic curls",
+              "prescription": "2-3 x 5-8",
+              "optional": true,
+              "note": "Only if you can anchor your feet",
+              "source": "none"
+            },
+            {
+              "name": "Sprints or broad jumps",
+              "prescription": "6 x 30-40 m or 3 x 5",
+              "optional": true,
+              "skip_if": "MMA the next day",
+              "source": "none"
+            },
+            {
+              "name": "L-sit",
+              "prescription": "3 x 10-15 s",
+              "skill": "l_sit_floor",
+              "source": "skills_file"
+            }
+          ]
+        }
+      ]
+    },
+    "park_block": {
+      "name": "Park block (before MMA or a run)",
+      "location": "park",
+      "duration_min": 40,
+      "role": "bonus skill session, not a replacement for a full session",
+      "focus": [
+        "handstand frequency",
+        "one pushing skill",
+        "light pulling"
+      ],
+      "blocks": [
+        {
+          "name": "Main",
+          "exercises": [
+            {
+              "name": "Warm-up",
+              "prescription": "6-8 min",
+              "source": "none"
+            },
+            {
+              "name": "Handstand",
+              "prescription": "8-10 min",
+              "skill": "freestanding_handstand",
+              "source": "skills_file"
+            },
+            {
+              "name": "ONE pushing skill only",
+              "prescription": "HSPU 4 x 3 OR tuck planche 5 x 6 s",
+              "note": "Never both",
+              "source": "none"
+            },
+            {
+              "name": "High pull-ups",
+              "prescription": "4 x 2-3",
+              "source": "none"
+            },
+            {
+              "name": "Muscle-up transitions",
+              "prescription": "3 x 3",
+              "skill": "muscle_up",
+              "source": "skills_file"
+            },
+            {
+              "name": "L-sit",
+              "prescription": "3 x 10-15 s",
+              "source": "none"
+            }
+          ]
+        }
+      ],
+      "rules": [
+        "No sprints, jumps or leg work",
+        "Keep 1-2 reps in reserve",
+        "Before MMA: go at least 2-3 hours earlier and eat in between",
+        "Before a run: easy run only, or alternate threshold weeks when no leg work was done"
+      ]
+    },
+    "saturday_run": {
+      "name": "Saturday run",
+      "location": "outdoors",
+      "options": [
+        {
+          "id": "threshold",
+          "name": "Threshold run",
+          "prescription": "10 min easy warm-up, 3 x 8 min at 4:15-4:20/km with 2 min jog rest, 10 min easy cooldown"
+        },
+        {
+          "id": "easy",
+          "name": "Easy run",
+          "prescription": "30-45 min conversational pace"
+        },
+        {
+          "id": "padel",
+          "name": "Padel",
+          "prescription": "replaces the run that week"
+        }
+      ],
+      "rule": "Alternate threshold and easy weeks. Use an easy run after a heavy Thursday or Friday."
+    },
+    "sunday_mobility": {
+      "name": "Sunday active mobility",
+      "location": "home",
+      "duration_min": 20,
+      "exercises": [
+        {
+          "name": "Straddle lift-offs",
+          "prescription": "2 x 10 s",
+          "source": "none"
+        },
+        {
+          "name": "Pancake with contract-relax",
+          "prescription": "3-4 reps of 5 s push, relax, go deeper",
+          "source": "none"
+        },
+        {
+          "name": "Frog rocks",
+          "prescription": "10 reps, then hold",
+          "source": "none"
+        },
+        {
+          "name": "Shoulder flexion work",
+          "prescription": "wall slides, overhead hang",
+          "source": "none"
+        },
+        {
+          "name": "Hip and ankle work",
+          "prescription": "couch stretch, knee-over-toe rocks",
+          "source": "none"
+        },
+        {
+          "name": "Band prehab",
+          "prescription": "pull-aparts, external rotations, wrist extensors",
+          "source": "none"
+        }
+      ],
+      "optional_addon": "30-40 min easy jog if legs feel fine"
+    }
+  }
+}

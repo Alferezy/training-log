@@ -262,7 +262,7 @@ h2 { margin: 0; font-size: 21px; letter-spacing: -.045em; }
 .field { display: block; min-width: 0; margin-bottom: 15px; }
 .field-label { margin-bottom: 7px; }
 .field-hint { color: var(--dim); }
-.field input, .field textarea, .filter-label select {
+.field input, .field textarea, .field select, .filter-label select {
   width: 100%;
   min-height: 42px;
   border: 1px solid var(--border);
@@ -271,11 +271,35 @@ h2 { margin: 0; font-size: 21px; letter-spacing: -.045em; }
   background: #121613;
   color: var(--text);
 }
-.field input, .field textarea { padding: 10px 11px; font-size: 12px; }
-.field input:focus, .field textarea:focus, .filter-label select:focus { border-color: var(--accent); }
+.field input, .field textarea, .field select { padding: 10px 11px; font-size: 12px; }
+.field input:focus, .field textarea:focus, .field select:focus, .filter-label select:focus { border-color: var(--accent); }
 .field input::placeholder, .field textarea::placeholder { color: #687168; }
 .field textarea { min-height: 73px; resize: vertical; }
 input[type="date"] { color-scheme: dark; }
+
+.session-overview { margin: 0 0 15px; padding: 11px; border: 1px solid var(--border); background: #141815; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.session-overview strong { color: var(--text); font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; }
+.session-overview p { margin: 6px 0 0; }
+.exercise-block { margin: 0 0 16px; }
+.exercise-block > h3 { margin: 0 0 7px; color: var(--accent); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.exercise-card { min-width: 0; margin-top: 7px; padding: 10px; border: 1px solid var(--border); background: #141815; }
+.exercise-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.exercise-card-heading h4 { margin: 0; font-size: 12px; line-height: 1.4; }
+.exercise-optional { flex: 0 0 auto; color: var(--dim); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; }
+.exercise-prescription { margin: 5px 0 7px; color: var(--muted); font-family: var(--mono); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+.exercise-note, .session-rules { margin: 5px 0; color: var(--dim); font-size: 10px; line-height: 1.45; }
+.exercise-card .field { margin: 8px 0 0; }
+.exercise-card .field-label { margin-bottom: 5px; }
+.exercise-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 6px; margin-top: 8px; }
+.exercise-set-field { display: grid; min-width: 0; gap: 5px; padding: 7px; border: 1px solid var(--border); background: #121613; }
+.exercise-set-caption { color: var(--muted); font-family: var(--mono); font-size: 8px; line-height: 1.35; }
+.exercise-set-input { width: 100%; min-height: 36px; padding: 7px; border: 1px solid var(--border); border-radius: 0; outline: none; background: #141815; color: var(--text); font-size: 12px; }
+.exercise-set-input:focus { border-color: var(--accent); }
+.exercise-goal-toggle { display: flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
+.exercise-goal-toggle:hover, .exercise-goal-toggle.is-achieved { border-color: var(--accent); color: var(--accent); }
+.exercise-goal-toggle.is-achieved { background: var(--accent-dark); }
+.exercise-goal-achieved { color: var(--accent); }
+.run-target { margin: 0 0 12px; padding: 10px; border: 1px solid var(--border); background: #141815; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 .submit-button {
   display: flex;
@@ -294,10 +318,33 @@ input[type="date"] { color-scheme: dark; }
   letter-spacing: .08em;
 }
 .submit-button:hover { background: #ff6b70; }
-.submit-button:focus-visible, .delete-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.submit-button:focus-visible, .delete-button:focus-visible, .exercise-goal-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .notice { margin: 0 0 15px; padding: 10px; font-size: 12px; line-height: 1.5; }
 .notice-error { border: 1px solid rgb(255 136 125 / 40%); background: rgb(255 136 125 / 8%); color: var(--red); }
+
+.progression-confirmation-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+.progression-confirmation-dialog::backdrop { background: rgb(0 0 0 / 78%); }
+.progression-confirmation-dialog form { max-height: calc(100dvh - 26px); overflow-y: auto; padding: 23px; }
+.progression-confirmation-dialog h2 { margin-bottom: 8px; }
+.progression-dialog-copy { margin-bottom: 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.progression-confirmation-fields { display: grid; gap: 12px; }
+.progression-confirmation-field { margin: 0; }
+.progression-confirmation-field .field-label { margin-bottom: 5px; }
+.progression-confirmation-field select { min-height: 42px; padding: 8px; border: 1px solid var(--border); border-radius: 0; outline: none; background: #121613; color: var(--text); font-size: 12px; }
+.progression-confirmation-field select:focus { border-color: var(--accent); }
+.progression-dialog-actions { display: flex; gap: 9px; margin-top: 18px; }
+.progression-dialog-actions .submit-button { width: auto; min-width: 0; flex: 1; }
+.progression-later-button { min-height: 45px; padding: 0 13px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; }
+.progression-later-button:hover { border-color: var(--accent); color: var(--text); }
+.progression-later-button:focus-visible, .progression-dialog-actions .submit-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .history-heading { gap: 10px; }
 .filter-label { width: 110px; flex: 0 0 auto; }
@@ -316,6 +363,14 @@ input[type="date"] { color-scheme: dark; }
 .workout-date, .workout-detail { color: var(--muted); font-size: 10px; }
 .workout-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; color: var(--muted); font-family: var(--mono); font-size: 9px; }
 .workout-notes { margin: 8px 0 0; color: #b7beb5; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.workout-exercise-details { margin-top: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+.workout-exercise-details summary { padding: 9px 0 2px; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 8px; letter-spacing: .06em; }
+.workout-exercise-list { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+.workout-exercise-list li { display: grid; gap: 3px; padding: 8px; border: 1px solid var(--border); line-height: 1.4; overflow-wrap: anywhere; }
+.workout-exercise-list strong { color: var(--text); font-size: 11px; }
+.workout-exercise-list span { font-family: var(--mono); font-size: 8px; }
+.workout-exercise-list .exercise-next-progression { color: var(--muted); }
+.workout-exercise-list .exercise-recommendation { color: var(--accent); }
 .delete-button { flex: 0 0 auto; padding: 5px; border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 15px; }
 .delete-button:hover { color: var(--red); }
 .footer { display: flex; justify-content: space-between; gap: 15px; padding: 20px 2px 25px; color: var(--dim); font-size: 8px; letter-spacing: .08em; }
@@ -344,6 +399,9 @@ input[type="date"] { color-scheme: dark; }
   .stat-icon { top: 10px; right: 10px; font-size: 14px; }
   .log-panel, .history-panel { padding: 17px 14px; }
   h2 { font-size: 19px; }
+  .progression-confirmation-dialog form { padding: 18px 14px; }
+  .progression-dialog-actions { flex-direction: column-reverse; }
+  .progression-dialog-actions .submit-button, .progression-later-button { width: 100%; }
   .type-options { gap: 5px; }
   .type-card { min-height: 63px; padding: 8px; font-size: 7px; }
   .footer { flex-direction: column; font-size: 7px; }
