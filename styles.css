@@ -296,12 +296,7 @@ input[type="date"] { color-scheme: dark; }
 .exercise-set-caption { color: var(--muted); font-family: var(--mono); font-size: 8px; line-height: 1.35; }
 .exercise-set-input { width: 100%; min-height: 36px; padding: 7px; border: 1px solid var(--border); border-radius: 0; outline: none; background: #141815; color: var(--text); font-size: 12px; }
 .exercise-set-input:focus { border-color: var(--accent); }
-.exercise-metric-toggle { display: inline-flex; margin-top: 8px; border: 1px solid var(--border); }
-.exercise-metric-toggle[hidden] { display: none; }
-.exercise-metric-option { min-height: 34px; padding: 0 11px; border: 0; background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 9px; }
-.exercise-metric-option + .exercise-metric-option { border-left: 1px solid var(--border); }
-.exercise-metric-option[aria-pressed="true"] { background: var(--accent-dark); color: var(--accent); }
-.exercise-metric-option:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.exercise-number-picker { width: 100%; min-height: 44px; padding: 7px; border: 1px solid var(--border); border-radius: 0; background: #141815; color: var(--text); font-size: 16px; touch-action: manipulation; }
 .exercise-goal-toggle { display: flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
 .exercise-goal-toggle:hover, .exercise-goal-toggle.is-achieved { border-color: var(--accent); color: var(--accent); }
 .exercise-goal-toggle.is-achieved { background: var(--accent-dark); }

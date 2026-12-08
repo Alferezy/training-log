@@ -37,7 +37,6 @@ let runningDistanceDraft = "";
 let expandedWorkoutId = null;
 const exerciseDrafts = new Map();
 const exerciseGoalDrafts = new Map();
-const exerciseMetricModes = new Map();
 const exerciseLoadDrafts = new Map();
 
 function revealApp() {
@@ -726,47 +725,66 @@ function exerciseKey(name, index) {
   return `${slug}-${index + 1}`;
 }
 
-function exerciseMetricModeKey(sessionId, exerciseIndex, variantIndex) {
-  return `${sessionId}:${exerciseIndex}:${variantIndex}`;
-}
-
 function renderExerciseSetInputs(container, sessionId, exercise, index, variantSelect, prescriptionOverride) {
   const variants = getExerciseVariants(exercise);
   const variantIndex = variantSelect ? Number(variantSelect.value) : 0;
   const variant = variants[variantIndex];
   const targets = getSetTargets(prescriptionOverride || variant.prescription);
-  const modeKey = exerciseMetricModeKey(sessionId, index, variantIndex);
-  const storedMode = exerciseMetricModes.get(modeKey);
-  const metricMode = ["reps", "holdS"].includes(storedMode)
-    ? storedMode
-    : (targets[0].metric === "holdS" ? "holdS" : "reps");
   const grid = document.createElement("div");
   grid.className = "exercise-set-grid";
 
   targets.forEach((target, setIndex) => {
-    const metric = target.metric === "distanceM" ? "distanceM" : metricMode;
+    const metric = target.metric;
     const scale = 1;
     const field = document.createElement("label");
     field.className = "exercise-set-field";
     const caption = document.createElement("span");
     caption.className = "exercise-set-caption";
-    const displayedTarget = target.target && metricMode === "holdS" && target.metric === "holdS"
+    const displayedTarget = target.target && target.metric === "holdS"
       ? `${target.target.split("-").map((value) => Number(value) * target.scale).join("-")} s`
       : `${target.target} ${target.unit}`;
     const targetText = target.target ? ` · HELBURUA ${displayedTarget}` : "";
     caption.textContent = `${setIndex + 1}. MULTZOA${targetText}`;
 
-    const input = document.createElement("input");
+    const draftKey = `${sessionId}:${index}:${variantIndex}:${setIndex}`;
+    const draftValue = exerciseDrafts.get(draftKey);
+    const pickerGoal = getTargetValue(target);
+    const useNumberPicker = window.matchMedia("(max-width: 760px)").matches &&
+      ["reps", "holdS"].includes(metric);
+    const input = useNumberPicker
+      ? document.createElement("select")
+      : document.createElement("input");
     input.className = "exercise-set-input";
-    input.type = "number";
-    input.min = "0";
-    input.max = "9999";
-    input.step = "1";
-    input.inputMode = "numeric";
     const targetDescription = target.target ? `, helburua ${target.target} ${target.unit}` : "";
     input.setAttribute("aria-label", `${exercise.name}, ${setIndex + 1}. multzoa${targetDescription}`);
-    input.placeholder = metric === "holdS" ? "s" : (metric === "distanceM" ? "m" : "errep.");
-    input.dataset.exerciseDraftKey = `${sessionId}:${index}:${variantIndex}:${setIndex}`;
+    if (useNumberPicker) {
+      input.classList.add("exercise-number-picker");
+      const maximum = Math.min(
+        9999,
+        Math.max(pickerGoal === null ? 100 : Math.floor(pickerGoal * 1.5), Number(draftValue) || 0)
+      );
+      for (let value = 0; value <= maximum; value += 1) {
+        const option = document.createElement("option");
+        option.value = String(value);
+        option.textContent = String(value);
+        input.append(option);
+      }
+      input.value = draftValue ?? String(pickerGoal ?? 0);
+      input.dataset.exerciseTouched = String(draftValue !== undefined);
+      input.addEventListener("focus", () => {
+        input.dataset.exerciseTouched = "true";
+        exerciseDrafts.set(draftKey, input.value);
+      });
+    } else {
+      input.type = "number";
+      input.min = "0";
+      input.max = "9999";
+      input.step = "1";
+      input.inputMode = "numeric";
+      input.placeholder = metric === "holdS" ? "s" : (metric === "distanceM" ? "m" : "errep.");
+      input.value = draftValue || "";
+    }
+    input.dataset.exerciseDraftKey = draftKey;
     input.dataset.exerciseIndex = String(index);
     input.dataset.variantIndex = String(variantIndex);
     input.dataset.setIndex = String(setIndex + 1);
@@ -776,16 +794,28 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
       ? getTargetValue(target) ?? target.target
       : target.target);
     input.dataset.prescription = prescriptionOverride || variant.prescription;
-    input.value = exerciseDrafts.get(input.dataset.exerciseDraftKey) || "";
     field.append(caption, input);
     grid.append(field);
   });
 
   container.replaceChildren(grid);
-  return metricMode;
 }
 
-function createExerciseCard(entry, sessionId, index) {
+function orderExerciseCards(section) {
+  const cards = Array.from(section.children)
+    .filter((child) => child.classList.contains("exercise-card"))
+    .sort((left, right) => Number(left.dataset.exerciseIndex) - Number(right.dataset.exerciseIndex));
+  cards.forEach((card) => section.append(card));
+}
+
+function updateExerciseCardPosition(card, originalSection, completedSection, achieved) {
+  const destination = achieved ? completedSection : originalSection;
+  destination.append(card);
+  orderExerciseCards(destination);
+  completedSection.hidden = !completedSection.querySelector(".exercise-card");
+}
+
+function createExerciseCard(entry, sessionId, index, originalSection, completedSection) {
   const { block, exercise } = entry;
   const progression = resolveExerciseProgression(exercise);
   const trainingProgression = getExerciseTrainingProgression(exercise, progression);
@@ -796,6 +826,7 @@ function createExerciseCard(entry, sessionId, index) {
   const previousResult = formatPreviousExerciseResult(exercise, getLastExerciseLog(exercise));
   const card = document.createElement("article");
   card.className = "exercise-card";
+  card.dataset.exerciseIndex = String(index);
   const heading = document.createElement("div");
   heading.className = "exercise-card-heading";
   const name = document.createElement("h4");
@@ -899,39 +930,6 @@ function createExerciseCard(entry, sessionId, index) {
     }
   };
   renderSetInputs();
-  const metricToggle = document.createElement("div");
-  metricToggle.className = "exercise-metric-toggle";
-  metricToggle.setAttribute("role", "group");
-  metricToggle.setAttribute("aria-label", `${exercise.name} erregistratzeko unitatea`);
-  const metricButtons = [];
-  for (const [metric, label] of [["reps", "ERREP."], ["holdS", "SEG."]]) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "exercise-metric-option";
-    button.textContent = label;
-    button.dataset.metric = metric;
-    button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => {
-      exerciseMetricModes.set(
-        exerciseMetricModeKey(sessionId, index, Number(variantSelect?.value || 0)),
-        metric
-      );
-      updateMetricToggle();
-      renderSetInputs();
-      updateMetricToggle();
-    });
-    metricButtons.push(button);
-    metricToggle.append(button);
-  }
-  const updateMetricToggle = () => {
-    const inputs = setContainer.querySelectorAll(".exercise-set-input");
-    const selectedMetric = inputs[0]?.dataset.metric;
-    metricToggle.hidden = !inputs.length || !["reps", "holdS"].includes(selectedMetric);
-    for (const button of metricButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.metric === selectedMetric));
-    }
-  };
-  updateMetricToggle();
   const goalToggle = document.createElement("button");
   goalToggle.className = "exercise-goal-toggle";
   goalToggle.type = "button";
@@ -951,6 +949,7 @@ function createExerciseCard(entry, sessionId, index) {
   const goalKey = `${sessionId}:${index}`;
   const updateGoalToggle = () => {
     const achieved = exerciseGoalDrafts.get(goalKey) === true;
+    card.dataset.goalAchieved = String(achieved);
     goalToggle.setAttribute("aria-pressed", String(achieved));
     goalToggle.classList.toggle("is-achieved", achieved);
     goalToggle.setAttribute(
@@ -958,6 +957,9 @@ function createExerciseCard(entry, sessionId, index) {
       `${exercise.name}: ${achieved ? "desmarkatu" : "markatu"} helburua beteta`
     );
     goalLabel.textContent = achieved ? "HELBURUA BETETA" : "HELBURUA BETE DUT";
+    if (card.parentElement) {
+      updateExerciseCardPosition(card, originalSection, completedSection, achieved);
+    }
   };
   updateGoalToggle();
   goalToggle.addEventListener("click", () => {
@@ -965,17 +967,6 @@ function createExerciseCard(entry, sessionId, index) {
       exerciseGoalDrafts.delete(goalKey);
     } else {
       exerciseGoalDrafts.set(goalKey, true);
-      const currentPrescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
-        prescriptionOverride;
-      const target = getSetTargets(currentPrescription)[0];
-      if (target.metric === "holdS" || target.metric === "reps") {
-        exerciseMetricModes.set(
-          exerciseMetricModeKey(sessionId, index, Number(variantSelect?.value || 0)),
-          target.metric
-        );
-        renderSetInputs();
-        updateMetricToggle();
-      }
       fillGoalTargets(setContainer);
     }
     updateGoalToggle();
@@ -984,13 +975,12 @@ function createExerciseCard(entry, sessionId, index) {
     variantSelect.addEventListener("change", () => {
       goalToggle.dataset.variantIndex = variantSelect.value;
       renderSetInputs();
-      updateMetricToggle();
       goalToggle.dataset.prescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
         prescriptionOverride;
       if (goalToggle.getAttribute("aria-pressed") === "true") fillGoalTargets(setContainer);
     });
   }
-  card.append(metricToggle, setContainer, goalToggle);
+  card.append(setContainer, goalToggle);
   return card;
 }
 
@@ -1015,6 +1005,13 @@ function renderCalisthenicsSession(sessionId) {
   }
   detailContainer.append(overview);
 
+  const completedSection = document.createElement("section");
+  completedSection.className = "exercise-block exercise-completed-block";
+  completedSection.hidden = true;
+  const completedHeading = document.createElement("h3");
+  completedHeading.textContent = "EGINDAKOAK";
+  completedSection.append(completedHeading);
+
   let exerciseIndex = 0;
   for (const block of getSessionBlocks(session)) {
     const section = document.createElement("section");
@@ -1024,11 +1021,16 @@ function renderCalisthenicsSession(sessionId) {
     section.append(heading);
     const entries = (block.exercises || []).map((exercise) => ({ block, exercise }));
     for (const entry of entries) {
-      section.append(createExerciseCard(entry, sessionId, exerciseIndex));
+      const card = createExerciseCard(entry, sessionId, exerciseIndex, section, completedSection);
+      section.append(card);
+      if (card.dataset.goalAchieved === "true") {
+        updateExerciseCardPosition(card, section, completedSection, true);
+      }
       exerciseIndex += 1;
     }
     detailContainer.append(section);
   }
+  detailContainer.append(completedSection);
   if (session.rules?.length) {
     const rules = document.createElement("p");
     rules.className = "session-rules";
@@ -1399,7 +1401,10 @@ function collectExerciseLogs(sessionId) {
   };
 
   for (const input of detailContainer.querySelectorAll(".exercise-set-input")) {
-    if (input.value === "") continue;
+    if (
+      input.value === "" ||
+      (input.tagName === "SELECT" && input.dataset.exerciseTouched !== "true")
+    ) continue;
     const exerciseIndex = Number(input.dataset.exerciseIndex);
     const variantIndex = Number(input.dataset.variantIndex);
     const metric = input.dataset.metric;
@@ -1436,6 +1441,7 @@ function collectExerciseLogs(sessionId) {
 form.addEventListener("input", (event) => {
   if (event.target.matches(".exercise-set-input")) {
     exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+    event.target.dataset.exerciseTouched = "true";
   } else if (event.target.matches("[data-exercise-load]")) {
     exerciseLoadDrafts.set(
       `${selectedCalisthenicsSession}:${event.target.dataset.exerciseIndex}`,
@@ -1447,7 +1453,10 @@ form.addEventListener("input", (event) => {
 });
 
 form.addEventListener("change", (event) => {
-  if (event.target.name === "type") {
+  if (event.target.matches(".exercise-set-input")) {
+    exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+    event.target.dataset.exerciseTouched = "true";
+  } else if (event.target.name === "type") {
     renderTypeDetail();
   } else if (event.target.id === "calisthenics-session") {
     selectedCalisthenicsSession = event.target.value;
