@@ -254,7 +254,7 @@
   .skill-artwork[data-skill="maltese"] img { object-position: center 70%; }
   .skill-artwork[data-skill="adv_tuck_front_lever"] img,
   .skill-artwork[data-skill="muscle_up"] img { object-position: center 25%; }
-  .skill-artwork[data-skill="pistol_squat"] img { object-position: center 70%; }
+  .skill-artwork[data-skill="pistol_squat"] img { object-position: center 75%; }
   .skill-artwork[data-skill="straddle_lsit"] img { object-position: center 65%; }
   .skill-artwork[data-skill="typewriter_pullups"] img { transform: scale(1.18); }
   .skill-artwork[data-skill="v_sit"] img { object-fit: contain; object-position: center; }
