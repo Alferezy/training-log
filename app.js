@@ -37,6 +37,8 @@ let runningDistanceDraft = "";
 let expandedWorkoutId = null;
 const exerciseDrafts = new Map();
 const exerciseGoalDrafts = new Map();
+const exerciseMetricModes = new Map();
+const exerciseLoadDrafts = new Map();
 
 function revealApp() {
   const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
@@ -52,6 +54,17 @@ function localDateString(date = new Date()) {
 
 function isValidPlanExercise(exercise) {
   if (!exercise || typeof exercise.name !== "string" || typeof exercise.prescription !== "string") return false;
+  if (exercise.load !== undefined && (
+    !exercise.load ||
+    !Number.isFinite(exercise.load.baselineKg) ||
+    exercise.load.baselineKg < 0 ||
+    !Number.isFinite(exercise.load.incrementKg) ||
+    exercise.load.incrementKg <= 0 ||
+    (exercise.load.maxKg !== undefined &&
+      (!Number.isFinite(exercise.load.maxKg) || exercise.load.maxKg < exercise.load.baselineKg)) ||
+    typeof exercise.load.label !== "string" ||
+    !exercise.load.label.trim()
+  )) return false;
   if (exercise.source === undefined) return true;
   if (!PROGRESSION_SOURCES.includes(exercise.source)) return false;
   if (exercise.source === "plan") return typeof exercise.progression === "string" && Boolean(exercise.progression.trim());
@@ -149,6 +162,9 @@ function isValidExerciseLog(exercise) {
     (exercise.progressionCurrent !== undefined && typeof exercise.progressionCurrent !== "string") ||
     (exercise.progressionStepIndex !== undefined && (!Number.isInteger(exercise.progressionStepIndex) || exercise.progressionStepIndex < 0)) ||
     (exercise.progressionConfirmed !== undefined && typeof exercise.progressionConfirmed !== "boolean") ||
+    (exercise.trainingProgressionText !== undefined && typeof exercise.trainingProgressionText !== "string") ||
+    (exercise.loadKg !== undefined && (!Number.isFinite(exercise.loadKg) || exercise.loadKg < 0)) ||
+    (exercise.loadLabel !== undefined && typeof exercise.loadLabel !== "string") ||
     (exercise.goalAchieved !== undefined && typeof exercise.goalAchieved !== "boolean") ||
     (exercise.sets.length === 0 && exercise.goalAchieved !== true)
   ) return false;
@@ -517,22 +533,128 @@ function isExerciseGoalMet(exercise) {
   });
 }
 
-function getExerciseRecommendation(exercise, progression) {
-  if (isExerciseGoalMet(exercise)) {
-    if (progression.source === "plan" && progression.text) {
-      return "Helburua bete duzu. Ikusi planeko hurrengo progresioa eta bete bertan zehaztutako baldintzak.";
-    }
-    if (progression.source === "skills_file") {
-      if (!progression.confirmed) {
-        return "Helburua bete duzu. Baieztatu hasierako maila iradokitako hurrengo urratsa erabili aurretik.";
-      }
-      if (progression.nextStepText) {
-        return "Helburua bete duzu. Mantendu egungo maila garbi bi astez, eta ondoren baloratu hurrengo urrats iradokitzailea.";
-      }
-    }
-    return "Helburua bete duzu. Ez dago hurrengo progresio zehatzik emandako datuetan.";
+function progressionIdentity(exercise) {
+  if (exercise.skillId || exercise.skill) return `skill:${exercise.skillId || exercise.skill}`;
+  const name = exercise.exerciseName || exercise.name || "";
+  return `name:${name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")}`;
+}
+
+function getRecentExerciseLogs(exercise, source) {
+  const identity = progressionIdentity(exercise);
+  return workouts
+    .flatMap((workout) => (workout.exercises || [])
+      .filter((loggedExercise) =>
+        progressionIdentity(loggedExercise) === identity &&
+        (loggedExercise.progressionSource || (loggedExercise.progression ? "plan" : "none")) === source &&
+        (source !== "skills_file" || loggedExercise.progressionConfirmed !== false)
+      )
+      .map((loggedExercise) => ({ workout, exercise: loggedExercise })))
+    .sort((a, b) => b.workout.date.localeCompare(a.workout.date) || b.workout.id.localeCompare(a.workout.id));
+}
+
+function getLastExerciseLog(exercise) {
+  const identity = progressionIdentity(exercise);
+  return workouts
+    .flatMap((workout) => (workout.exercises || [])
+      .filter((loggedExercise) => progressionIdentity(loggedExercise) === identity)
+      .map((loggedExercise) => ({ workout, exercise: loggedExercise })))
+    .sort((a, b) => b.workout.date.localeCompare(a.workout.date) || b.workout.id.localeCompare(a.workout.id))[0] || null;
+}
+
+function getExerciseLoadTarget(exercise) {
+  if (!exercise.load) return null;
+  const last = getLastExerciseLog(exercise);
+  let loadKg = Number.isFinite(last?.exercise.loadKg)
+    ? last.exercise.loadKg
+    : exercise.load.baselineKg;
+  if (
+    Number.isFinite(last?.exercise.loadKg) &&
+    isExerciseGoalMet(last.exercise) &&
+    (exercise.load.maxKg === undefined || loadKg < exercise.load.maxKg)
+  ) {
+    loadKg += exercise.load.incrementKg;
+    if (exercise.load.maxKg !== undefined) loadKg = Math.min(loadKg, exercise.load.maxKg);
   }
-  return "Helburua ez da bete. Hurrengo saioan errepikatu gaurko helburua.";
+  return {
+    loadKg,
+    previous: last,
+    increased: Number.isFinite(last?.exercise.loadKg) && loadKg > last.exercise.loadKg,
+  };
+}
+
+function formatExercisePrescription(exercise, loadKg) {
+  if (!exercise.load || !Number.isFinite(loadKg)) return exercise.prescription;
+  if (exercise.load.label.startsWith("DUMBBELL")) {
+    return exercise.prescription.replace(
+      /(\d+\s*x\s*)\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?\s*kg/i,
+      `$1${loadKg} kg`
+    );
+  }
+  return exercise.prescription.replace(
+    /@\s*\+?\d+(?:\.\d+)?(?:\s*-\s*\+?\d+(?:\.\d+)?)?\s*kg/i,
+    `@ +${loadKg} kg`
+  );
+}
+
+function formatPreviousExerciseResult(exercise, last) {
+  if (!last) return "";
+  const logged = last.exercise;
+  const targets = getSetTargets(logged.prescription);
+  const sets = logged.sets.map((set) => {
+    const target = targets[set.setIndex - 1];
+    const targetText = target?.target ? ` / HELBURUA ${target.target} ${target.unit}` : "";
+    return `${set.setIndex}. MULTZOA ${formatLoggedSet(set)}${targetText}`;
+  });
+  if (!sets.length && logged.goalAchieved) sets.push("HELBURUA BETETA");
+  if (Number.isFinite(logged.loadKg)) {
+    const loadLabel = (logged.loadLabel || "PISUA").replace(/\s*\(KG\)$/i, "");
+    sets.push(`${loadLabel} ${logged.loadKg} KG`);
+  }
+  if (!sets.length) return "";
+  return `AZKEN SAIOA · ${sets.join(" · ")}`;
+}
+
+function getExerciseTrainingProgression(exercise, progression = resolveExerciseProgression(exercise)) {
+  if (progression.source === "none") {
+    return { stepIndex: null, activeText: "", inputPrescription: exercise.prescription };
+  }
+  if (exercise.load) {
+    return { stepIndex: 0, activeText: "", inputPrescription: exercise.prescription };
+  }
+
+  const recent = getRecentExerciseLogs(exercise, progression.source);
+  const baseStepIndex = progression.source === "skills_file"
+    ? (progression.currentStepIndex ?? 0)
+    : 0;
+  const lastStepIndex = recent[0]?.exercise.progressionStepIndex;
+  let stepIndex = Number.isInteger(lastStepIndex) ? Math.max(baseStepIndex, lastStepIndex) : baseStepIndex;
+  const previousTwo = recent.slice(0, 2);
+  if (
+    (progression.source !== "skills_file" || progression.confirmed) &&
+    previousTwo.length === 2 &&
+    previousTwo.every(({ exercise: logged }) =>
+      isExerciseGoalMet(logged) &&
+      (logged.progressionStepIndex ?? baseStepIndex) === stepIndex
+    )
+  ) {
+    if (progression.source === "skills_file") {
+      const skill = skillsLibrary?.get(exercise.skill);
+      if (skill && stepIndex + 1 < skill.progressions.length) stepIndex += 1;
+    } else if (stepIndex === 0 && progression.text) {
+      stepIndex = 1;
+    }
+  }
+
+  let activeText = "";
+  let inputPrescription = exercise.prescription;
+  if (progression.source === "skills_file" && stepIndex > baseStepIndex) {
+    const skill = skillsLibrary?.get(exercise.skill);
+    activeText = skill?.progressions[stepIndex]?.text || "";
+    if (activeText) inputPrescription = activeText;
+  } else if (progression.source === "plan" && stepIndex > 0) {
+    activeText = progression.text;
+  }
+  return { stepIndex, activeText, inputPrescription };
 }
 
 function findPlanExerciseForLog(workout, exercise) {
@@ -604,20 +726,34 @@ function exerciseKey(name, index) {
   return `${slug}-${index + 1}`;
 }
 
-function renderExerciseSetInputs(container, sessionId, exercise, index, variantSelect) {
+function exerciseMetricModeKey(sessionId, exerciseIndex, variantIndex) {
+  return `${sessionId}:${exerciseIndex}:${variantIndex}`;
+}
+
+function renderExerciseSetInputs(container, sessionId, exercise, index, variantSelect, prescriptionOverride) {
   const variants = getExerciseVariants(exercise);
   const variantIndex = variantSelect ? Number(variantSelect.value) : 0;
   const variant = variants[variantIndex];
-  const targets = getSetTargets(variant.prescription);
+  const targets = getSetTargets(prescriptionOverride || variant.prescription);
+  const modeKey = exerciseMetricModeKey(sessionId, index, variantIndex);
+  const storedMode = exerciseMetricModes.get(modeKey);
+  const metricMode = ["reps", "holdS"].includes(storedMode)
+    ? storedMode
+    : (targets[0].metric === "holdS" ? "holdS" : "reps");
   const grid = document.createElement("div");
   grid.className = "exercise-set-grid";
 
   targets.forEach((target, setIndex) => {
+    const metric = target.metric === "distanceM" ? "distanceM" : metricMode;
+    const scale = 1;
     const field = document.createElement("label");
     field.className = "exercise-set-field";
     const caption = document.createElement("span");
     caption.className = "exercise-set-caption";
-    const targetText = target.target ? ` · HELBURUA ${target.target} ${target.unit}` : "";
+    const displayedTarget = target.target && metricMode === "holdS" && target.metric === "holdS"
+      ? `${target.target.split("-").map((value) => Number(value) * target.scale).join("-")} s`
+      : `${target.target} ${target.unit}`;
+    const targetText = target.target ? ` · HELBURUA ${displayedTarget}` : "";
     caption.textContent = `${setIndex + 1}. MULTZOA${targetText}`;
 
     const input = document.createElement("input");
@@ -625,30 +761,39 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
     input.type = "number";
     input.min = "0";
     input.max = "9999";
-    input.step = target.metric === "holdS" && target.unit === "min" ? "0.1" : "1";
-    input.inputMode = target.metric === "holdS" && target.unit === "min" ? "decimal" : "numeric";
+    input.step = "1";
+    input.inputMode = "numeric";
     const targetDescription = target.target ? `, helburua ${target.target} ${target.unit}` : "";
     input.setAttribute("aria-label", `${exercise.name}, ${setIndex + 1}. multzoa${targetDescription}`);
-    input.placeholder = target.metric === "holdS" && target.unit === "min" ? "min" : (
-      target.metric === "holdS" ? "s" : (target.metric === "distanceM" ? "m" : "errep.")
-    );
+    input.placeholder = metric === "holdS" ? "s" : (metric === "distanceM" ? "m" : "errep.");
     input.dataset.exerciseDraftKey = `${sessionId}:${index}:${variantIndex}:${setIndex}`;
     input.dataset.exerciseIndex = String(index);
     input.dataset.variantIndex = String(variantIndex);
     input.dataset.setIndex = String(setIndex + 1);
-    input.dataset.metric = target.metric;
-    input.dataset.scale = String(target.scale);
-    input.dataset.target = target.target;
+    input.dataset.metric = metric;
+    input.dataset.scale = String(scale);
+    input.dataset.target = String(target.metric === "holdS"
+      ? getTargetValue(target) ?? target.target
+      : target.target);
+    input.dataset.prescription = prescriptionOverride || variant.prescription;
     input.value = exerciseDrafts.get(input.dataset.exerciseDraftKey) || "";
     field.append(caption, input);
     grid.append(field);
   });
 
   container.replaceChildren(grid);
+  return metricMode;
 }
 
 function createExerciseCard(entry, sessionId, index) {
   const { block, exercise } = entry;
+  const progression = resolveExerciseProgression(exercise);
+  const trainingProgression = getExerciseTrainingProgression(exercise, progression);
+  const loadTarget = getExerciseLoadTarget(exercise);
+  const targetPrescription = loadTarget
+    ? formatExercisePrescription(exercise, loadTarget.loadKg)
+    : exercise.prescription;
+  const previousResult = formatPreviousExerciseResult(exercise, getLastExerciseLog(exercise));
   const card = document.createElement("article");
   card.className = "exercise-card";
   const heading = document.createElement("div");
@@ -665,8 +810,52 @@ function createExerciseCard(entry, sessionId, index) {
 
   const prescription = document.createElement("p");
   prescription.className = "exercise-prescription";
-  prescription.textContent = `HELBURUA · ${exercise.prescription || "Ez dago zenbakizko helbururik"}`;
+  const isNewTarget = Boolean(
+    (trainingProgression.activeText && progression.source === "skills_file") ||
+    loadTarget?.increased
+  );
+  prescription.textContent = `${isNewTarget ? "HELBURU BERRIA" : "HELBURUA"} · ${
+    trainingProgression.activeText && progression.source === "skills_file"
+      ? trainingProgression.activeText
+      : (targetPrescription || "Ez dago zenbakizko helbururik")
+  }`;
   card.append(heading, prescription);
+  if (previousResult) {
+    const previous = document.createElement("p");
+    previous.className = "exercise-note exercise-previous-result";
+    previous.textContent = previousResult;
+    card.append(previous);
+  }
+  if (trainingProgression.activeText && progression.source !== "skills_file") {
+    const activeProgression = document.createElement("p");
+    activeProgression.className = "exercise-note exercise-progression-note is-active";
+    activeProgression.textContent = `HELBURU BERRIA · ${trainingProgression.activeText}`;
+    card.append(activeProgression);
+  }
+
+  if (exercise.load && loadTarget) {
+    const loadInput = document.createElement("input");
+    loadInput.type = "number";
+    loadInput.min = "0";
+    loadInput.max = "9999";
+    loadInput.step = "0.5";
+    loadInput.inputMode = "decimal";
+    loadInput.required = true;
+    loadInput.value = exerciseLoadDrafts.get(`${sessionId}:${index}`) ?? String(loadTarget.loadKg);
+    loadInput.dataset.exerciseLoad = "";
+    loadInput.dataset.exerciseIndex = String(index);
+    loadInput.setAttribute("aria-label", `${exercise.name} ${exercise.load.label}`);
+    loadInput.addEventListener("input", () => {
+      if (loadInput.value === "") return;
+      const currentLoadKg = Number(loadInput.value);
+      if (!Number.isFinite(currentLoadKg) || currentLoadKg < 0) return;
+      const targetLabel = loadTarget.increased || currentLoadKg !== loadTarget.loadKg
+        ? "HELBURU BERRIA"
+        : "HELBURUA";
+      prescription.textContent = `${targetLabel} · ${formatExercisePrescription(exercise, currentLoadKg)}`;
+    });
+    card.append(createField(exercise.load.label, loadInput));
+  }
 
   for (const [label, value] of [
     ["OHARRA", exercise.note],
@@ -677,13 +866,6 @@ function createExerciseCard(entry, sessionId, index) {
     note.className = "exercise-note";
     note.textContent = `${label} · ${value}`;
     card.append(note);
-  }
-  const progressionText = formatProgressionDetails(resolveExerciseProgression(exercise));
-  if (progressionText) {
-    const progression = document.createElement("p");
-    progression.className = "exercise-note exercise-progression-note";
-    progression.textContent = progressionText;
-    card.append(progression);
   }
 
   const variants = getExerciseVariants(exercise);
@@ -704,12 +886,63 @@ function createExerciseCard(entry, sessionId, index) {
 
   const setContainer = document.createElement("div");
   setContainer.className = "exercise-set-inputs";
-  renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect);
+  const prescriptionOverride = trainingProgression.inputPrescription !== exercise.prescription
+    ? trainingProgression.inputPrescription
+    : (targetPrescription !== exercise.prescription ? targetPrescription : "");
+  const renderSetInputs = () => {
+    renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect, prescriptionOverride);
+    for (const input of setContainer.querySelectorAll(".exercise-set-input")) {
+      input.dataset.progressionStepIndex = trainingProgression.stepIndex === null
+        ? ""
+        : String(trainingProgression.stepIndex);
+      input.dataset.progressionText = trainingProgression.activeText;
+    }
+  };
+  renderSetInputs();
+  const metricToggle = document.createElement("div");
+  metricToggle.className = "exercise-metric-toggle";
+  metricToggle.setAttribute("role", "group");
+  metricToggle.setAttribute("aria-label", `${exercise.name} erregistratzeko unitatea`);
+  const metricButtons = [];
+  for (const [metric, label] of [["reps", "ERREP."], ["holdS", "SEG."]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "exercise-metric-option";
+    button.textContent = label;
+    button.dataset.metric = metric;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      exerciseMetricModes.set(
+        exerciseMetricModeKey(sessionId, index, Number(variantSelect?.value || 0)),
+        metric
+      );
+      updateMetricToggle();
+      renderSetInputs();
+      updateMetricToggle();
+    });
+    metricButtons.push(button);
+    metricToggle.append(button);
+  }
+  const updateMetricToggle = () => {
+    const inputs = setContainer.querySelectorAll(".exercise-set-input");
+    const selectedMetric = inputs[0]?.dataset.metric;
+    metricToggle.hidden = !inputs.length || !["reps", "holdS"].includes(selectedMetric);
+    for (const button of metricButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.metric === selectedMetric));
+    }
+  };
+  updateMetricToggle();
   const goalToggle = document.createElement("button");
   goalToggle.className = "exercise-goal-toggle";
   goalToggle.type = "button";
   goalToggle.dataset.exerciseIndex = String(index);
   goalToggle.dataset.variantIndex = variantSelect?.value || "0";
+  goalToggle.dataset.progressionStepIndex = trainingProgression.stepIndex === null
+    ? ""
+    : String(trainingProgression.stepIndex);
+  goalToggle.dataset.progressionText = trainingProgression.activeText;
+  goalToggle.dataset.prescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
+    prescriptionOverride;
   const checkmark = document.createElement("span");
   checkmark.setAttribute("aria-hidden", "true");
   checkmark.textContent = "✓";
@@ -732,6 +965,17 @@ function createExerciseCard(entry, sessionId, index) {
       exerciseGoalDrafts.delete(goalKey);
     } else {
       exerciseGoalDrafts.set(goalKey, true);
+      const currentPrescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
+        prescriptionOverride;
+      const target = getSetTargets(currentPrescription)[0];
+      if (target.metric === "holdS" || target.metric === "reps") {
+        exerciseMetricModes.set(
+          exerciseMetricModeKey(sessionId, index, Number(variantSelect?.value || 0)),
+          target.metric
+        );
+        renderSetInputs();
+        updateMetricToggle();
+      }
       fillGoalTargets(setContainer);
     }
     updateGoalToggle();
@@ -739,11 +983,14 @@ function createExerciseCard(entry, sessionId, index) {
   if (variantSelect) {
     variantSelect.addEventListener("change", () => {
       goalToggle.dataset.variantIndex = variantSelect.value;
-      renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect);
+      renderSetInputs();
+      updateMetricToggle();
+      goalToggle.dataset.prescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
+        prescriptionOverride;
       if (goalToggle.getAttribute("aria-pressed") === "true") fillGoalTargets(setContainer);
     });
   }
-  card.append(setContainer, goalToggle);
+  card.append(metricToggle, setContainer, goalToggle);
   return card;
 }
 
@@ -970,22 +1217,26 @@ function createExerciseHistory(workout) {
       achieved.textContent = "✓ HELBURUA BETETA";
       item.append(achieved);
     }
-    const progressionText = formatProgressionDetails(progressionDetails);
+    const progressionText = exercise.trainingProgressionText
+      ? `HELBURU BERRIA · ${exercise.trainingProgressionText}`
+      : formatProgressionDetails(progressionDetails);
     if (progressionText) {
       const progression = document.createElement("span");
       progression.className = "exercise-next-progression";
       progression.textContent = progressionText;
       item.append(progression);
     }
-    const recommendation = document.createElement("span");
-    recommendation.className = "exercise-recommendation";
-    recommendation.textContent = `GOMENDIOA · ${getExerciseRecommendation(exercise, progressionDetails)}`;
-    item.append(recommendation);
     const loggedSets = exercise.sets.map(formatLoggedSet).filter(Boolean);
     if (loggedSets.length) {
       const actual = document.createElement("span");
       actual.textContent = `EGINDA · ${loggedSets.join(" · ")}`;
       item.append(actual);
+    }
+    if (Number.isFinite(exercise.loadKg)) {
+      const load = document.createElement("span");
+      const loadLabel = (exercise.loadLabel || "PISUA").replace(/\s*\(KG\)$/i, "");
+      load.textContent = `${loadLabel} · ${exercise.loadKg} KG`;
+      item.append(load);
     }
     exerciseList.append(item);
   }
@@ -1070,7 +1321,10 @@ function makeWorkoutItem(workout) {
   remove.addEventListener("click", () => {
     const previousWorkouts = workouts;
     workouts = workouts.filter((entry) => entry.id !== workout.id);
-    if (saveWorkouts()) render();
+    if (saveWorkouts()) {
+      renderTypeDetail();
+      render();
+    }
     else workouts = previousWorkouts;
   });
 
@@ -1103,7 +1357,7 @@ function collectExerciseLogs(sessionId) {
   const session = trainingPlan.sessions[sessionId];
   const entries = getSessionExerciseEntries(session);
   const grouped = new Map();
-  const getExerciseLog = (exerciseIndex, variantIndex) => {
+  const getExerciseLog = (exerciseIndex, variantIndex, sourceElement) => {
     const entry = entries[exerciseIndex];
     if (!entry) throw new Error("The selected exercise is no longer in the training plan.");
     const variants = getExerciseVariants(entry.exercise);
@@ -1112,16 +1366,31 @@ function collectExerciseLogs(sessionId) {
     const key = `${exerciseIndex}:${variantIndex}`;
     if (!grouped.has(key)) {
       const progression = resolveExerciseProgression(entry.exercise);
+      const trainingProgression = getExerciseTrainingProgression(entry.exercise, progression);
+      const loadInput = sourceElement?.closest(".exercise-card")?.querySelector("[data-exercise-load]");
+      const loadKg = loadInput ? Number(loadInput.value) : undefined;
+      if (entry.exercise.load && (!Number.isFinite(loadKg) || loadKg < 0)) {
+        throw new Error("Exercise loads must be valid non-negative numbers.");
+      }
+      const stepIndexText = sourceElement?.dataset.progressionStepIndex || "";
+      const stepIndex = stepIndexText ? Number(stepIndexText) : Number.NaN;
       grouped.set(key, {
         exerciseKey: exerciseKey(entry.exercise.name, exerciseIndex),
         exerciseName: entry.exercise.name,
         skillId: entry.exercise.skill || null,
-        prescription: variant.prescription,
+        prescription: entry.exercise.load
+          ? formatExercisePrescription(entry.exercise, loadKg)
+          : (sourceElement?.dataset.prescription || variant.prescription),
         progression: progression.source === "plan" ? progression.text : progression.nextStepText,
         progressionSource: progression.source,
         progressionCurrent: progression.currentStepText,
-        progressionStepIndex: progression.currentStepIndex ?? undefined,
+        progressionStepIndex: Number.isInteger(stepIndex)
+          ? stepIndex
+          : (trainingProgression.stepIndex ?? undefined),
         progressionConfirmed: progression.confirmed,
+        trainingProgressionText: sourceElement?.dataset.progressionText || undefined,
+        loadKg,
+        loadLabel: entry.exercise.load?.label,
         variation: variant.label || null,
         sets: [],
       });
@@ -1143,7 +1412,7 @@ function collectExerciseLogs(sessionId) {
     }
     const value = enteredValue * Number(input.dataset.scale);
     if (!Number.isFinite(value)) throw new Error("Exercise values must be valid non-negative numbers.");
-    getExerciseLog(exerciseIndex, variantIndex).sets.push({
+    getExerciseLog(exerciseIndex, variantIndex, input).sets.push({
       setIndex: Number(input.dataset.setIndex),
       [metric]: value,
     });
@@ -1152,7 +1421,8 @@ function collectExerciseLogs(sessionId) {
   for (const toggle of detailContainer.querySelectorAll(".exercise-goal-toggle[aria-pressed='true']")) {
     const exerciseLog = getExerciseLog(
       Number(toggle.dataset.exerciseIndex),
-      Number(toggle.dataset.variantIndex)
+      Number(toggle.dataset.variantIndex),
+      toggle
     );
     exerciseLog.goalAchieved = true;
   }
@@ -1166,6 +1436,11 @@ function collectExerciseLogs(sessionId) {
 form.addEventListener("input", (event) => {
   if (event.target.matches(".exercise-set-input")) {
     exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+  } else if (event.target.matches("[data-exercise-load]")) {
+    exerciseLoadDrafts.set(
+      `${selectedCalisthenicsSession}:${event.target.dataset.exerciseIndex}`,
+      event.target.value
+    );
   } else if (event.target.name === "distance") {
     runningDistanceDraft = event.target.value;
   }
@@ -1236,6 +1511,7 @@ form.addEventListener("submit", (event) => {
     form.elements.type.value = type;
     exerciseDrafts.clear();
     exerciseGoalDrafts.clear();
+    exerciseLoadDrafts.clear();
     runningDistanceDraft = "";
     document.querySelector("#workout-date").value = localDateString();
     renderTypeDetail();

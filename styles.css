@@ -288,6 +288,7 @@ input[type="date"] { color-scheme: dark; }
 .exercise-optional { flex: 0 0 auto; color: var(--dim); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; }
 .exercise-prescription { margin: 5px 0 7px; color: var(--muted); font-family: var(--mono); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
 .exercise-note, .session-rules { margin: 5px 0; color: var(--dim); font-size: 10px; line-height: 1.45; }
+.exercise-previous-result { color: var(--muted); font-family: var(--mono); }
 .exercise-card .field { margin: 8px 0 0; }
 .exercise-card .field-label { margin-bottom: 5px; }
 .exercise-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 6px; margin-top: 8px; }
@@ -295,10 +296,17 @@ input[type="date"] { color-scheme: dark; }
 .exercise-set-caption { color: var(--muted); font-family: var(--mono); font-size: 8px; line-height: 1.35; }
 .exercise-set-input { width: 100%; min-height: 36px; padding: 7px; border: 1px solid var(--border); border-radius: 0; outline: none; background: #141815; color: var(--text); font-size: 12px; }
 .exercise-set-input:focus { border-color: var(--accent); }
+.exercise-metric-toggle { display: inline-flex; margin-top: 8px; border: 1px solid var(--border); }
+.exercise-metric-toggle[hidden] { display: none; }
+.exercise-metric-option { min-height: 34px; padding: 0 11px; border: 0; background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 9px; }
+.exercise-metric-option + .exercise-metric-option { border-left: 1px solid var(--border); }
+.exercise-metric-option[aria-pressed="true"] { background: var(--accent-dark); color: var(--accent); }
+.exercise-metric-option:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .exercise-goal-toggle { display: flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
 .exercise-goal-toggle:hover, .exercise-goal-toggle.is-achieved { border-color: var(--accent); color: var(--accent); }
 .exercise-goal-toggle.is-achieved { background: var(--accent-dark); }
 .exercise-goal-achieved { color: var(--accent); }
+.exercise-progression-note.is-active { color: var(--accent); }
 .run-target { margin: 0 0 12px; padding: 10px; border: 1px solid var(--border); background: #141815; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 .submit-button {
@@ -370,7 +378,6 @@ input[type="date"] { color-scheme: dark; }
 .workout-exercise-list strong { color: var(--text); font-size: 11px; }
 .workout-exercise-list span { font-family: var(--mono); font-size: 8px; }
 .workout-exercise-list .exercise-next-progression { color: var(--muted); }
-.workout-exercise-list .exercise-recommendation { color: var(--accent); }
 .delete-button { flex: 0 0 auto; padding: 5px; border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 15px; }
 .delete-button:hover { color: var(--red); }
 .footer { display: flex; justify-content: space-between; gap: 15px; padding: 20px 2px 25px; color: var(--dim); font-size: 8px; letter-spacing: .08em; }
