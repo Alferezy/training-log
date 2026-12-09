@@ -297,9 +297,10 @@ input[type="date"] { color-scheme: dark; }
 .exercise-set-input { width: 100%; min-height: 36px; padding: 7px; border: 1px solid var(--border); border-radius: 0; outline: none; background: #141815; color: var(--text); font-size: 12px; }
 .exercise-set-input:focus { border-color: var(--accent); }
 .exercise-number-picker { width: 100%; min-height: 44px; padding: 7px; border: 1px solid var(--border); border-radius: 0; background: #141815; color: var(--text); font-size: 16px; touch-action: manipulation; }
-.exercise-goal-toggle { display: flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
-.exercise-goal-toggle:hover, .exercise-goal-toggle.is-achieved { border-color: var(--accent); color: var(--accent); }
-.exercise-goal-toggle.is-achieved { background: var(--accent-dark); }
+.session-time-remaining { margin: 8px 0 0; color: var(--accent); font-family: var(--mono); font-size: 10px; font-weight: 600; }
+.exercise-done-toggle { display: flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #121613; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; }
+.exercise-done-toggle:hover, .exercise-done-toggle.is-done { border-color: var(--accent); color: var(--accent); }
+.exercise-done-toggle.is-done { background: var(--accent-dark); }
 .exercise-goal-achieved { color: var(--accent); }
 .exercise-progression-note.is-active { color: var(--accent); }
 .run-target { margin: 0 0 12px; padding: 10px; border: 1px solid var(--border); background: #141815; color: var(--muted); font-size: 11px; line-height: 1.5; }
@@ -321,7 +322,7 @@ input[type="date"] { color-scheme: dark; }
   letter-spacing: .08em;
 }
 .submit-button:hover { background: #ff6b70; }
-.submit-button:focus-visible, .delete-button:focus-visible, .exercise-goal-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.submit-button:focus-visible, .delete-button:focus-visible, .exercise-done-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .notice { margin: 0 0 15px; padding: 10px; font-size: 12px; line-height: 1.5; }
 .notice-error { border: 1px solid rgb(255 136 125 / 40%); background: rgb(255 136 125 / 8%); color: var(--red); }

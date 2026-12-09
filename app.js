@@ -4,6 +4,8 @@ const appStartedAt = performance.now();
 const STORAGE_KEY = "training-log-workouts-v1";
 const PROGRESSION_STORAGE_KEY = "training-log-progression-steps-v1";
 const PROGRESSION_SOURCES = ["plan", "skills_file", "none"];
+const SECONDS_PER_REP = 3;
+const DEFAULT_REST_SECONDS = 120;
 const typeDetails = {
   mma: { label: "LANDUTAKOA", placeholder: "adib. lurreko borroka, kolpeak, sparring-a", name: "focus" },
 };
@@ -36,7 +38,7 @@ let selectedRunOption = "threshold";
 let runningDistanceDraft = "";
 let expandedWorkoutId = null;
 const exerciseDrafts = new Map();
-const exerciseGoalDrafts = new Map();
+const exerciseDoneDrafts = new Map();
 const exerciseLoadDrafts = new Map();
 
 function revealApp() {
@@ -521,6 +523,40 @@ function getTargetValue(target) {
   return Number.isFinite(value) ? value * target.scale : null;
 }
 
+function getRestDurationSeconds(rest) {
+  const match = /(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*(min(?:ute)?s?|m|sec(?:ond)?s?|s)\b/i.exec(rest || "");
+  if (!match) return DEFAULT_REST_SECONDS;
+
+  const first = Number(match[1]);
+  const second = match[2] ? Number(match[2]) : first;
+  const duration = (first + second) / 2;
+  return Math.round(duration * (/^(?:m|min)/i.test(match[3]) ? 60 : 1));
+}
+
+function getExerciseEstimatedSeconds(card) {
+  const inputs = Array.from(card.querySelectorAll(".exercise-set-input"));
+  const workSeconds = inputs.reduce((total, input) => {
+    const target = Number(String(input.dataset.target || "").split("-").pop());
+    const value = input.value === "" ? target : Number(input.value);
+    if (!Number.isFinite(value)) return total;
+    if (input.dataset.metric === "holdS") return total + value;
+    if (input.dataset.metric === "reps") return total + value * SECONDS_PER_REP;
+    return total;
+  }, 0);
+  const parsedRestSeconds = Number(card.dataset.restSeconds);
+  const restSeconds = Number.isFinite(parsedRestSeconds) ? parsedRestSeconds : DEFAULT_REST_SECONDS;
+  return workSeconds + restSeconds * Math.max(0, inputs.length - 1);
+}
+
+function updateRemainingTimeEstimate() {
+  const display = detailContainer.querySelector("[data-remaining-time]");
+  if (!display) return;
+  const seconds = Array.from(detailContainer.querySelectorAll(".exercise-card"))
+    .filter((card) => card.dataset.done !== "true")
+    .reduce((total, card) => total + getExerciseEstimatedSeconds(card), 0);
+  display.textContent = `GELDITZEN DEN DENBORA · ~${Math.ceil(seconds / 60)} min`;
+}
+
 function isExerciseGoalMet(exercise) {
   if (exercise.goalAchieved) return true;
   const targets = getSetTargets(exercise.prescription);
@@ -709,16 +745,6 @@ function formatProgressionDetails(progression) {
   return `${label} · ${steps.join(" → ")}`;
 }
 
-function fillGoalTargets(container) {
-  for (const input of container.querySelectorAll(".exercise-set-input")) {
-    if (!input.dataset.target) continue;
-    const value = Number(input.dataset.target.split("-").pop());
-    if (!Number.isFinite(value)) continue;
-    input.value = String(value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-}
-
 function exerciseKey(name, index) {
   const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -808,11 +834,13 @@ function orderExerciseCards(section) {
   cards.forEach((card) => section.append(card));
 }
 
-function updateExerciseCardPosition(card, originalSection, completedSection, achieved) {
-  const destination = achieved ? completedSection : originalSection;
+function updateExerciseCardPosition(card, originalSection, completedSection, done) {
+  const destination = done ? completedSection : originalSection;
   destination.append(card);
+  card.dataset.done = String(done);
   orderExerciseCards(destination);
   completedSection.hidden = !completedSection.querySelector(".exercise-card");
+  updateRemainingTimeEstimate();
 }
 
 function createExerciseCard(entry, sessionId, index, originalSection, completedSection) {
@@ -827,6 +855,7 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
   const card = document.createElement("article");
   card.className = "exercise-card";
   card.dataset.exerciseIndex = String(index);
+  card.dataset.restSeconds = String(getRestDurationSeconds(exercise.rest));
   const heading = document.createElement("div");
   heading.className = "exercise-card-heading";
   const name = document.createElement("h4");
@@ -930,57 +959,44 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
     }
   };
   renderSetInputs();
-  const goalToggle = document.createElement("button");
-  goalToggle.className = "exercise-goal-toggle";
-  goalToggle.type = "button";
-  goalToggle.dataset.exerciseIndex = String(index);
-  goalToggle.dataset.variantIndex = variantSelect?.value || "0";
-  goalToggle.dataset.progressionStepIndex = trainingProgression.stepIndex === null
-    ? ""
-    : String(trainingProgression.stepIndex);
-  goalToggle.dataset.progressionText = trainingProgression.activeText;
-  goalToggle.dataset.prescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
-    prescriptionOverride;
+  const doneToggle = document.createElement("button");
+  doneToggle.className = "exercise-done-toggle";
+  doneToggle.type = "button";
   const checkmark = document.createElement("span");
   checkmark.setAttribute("aria-hidden", "true");
   checkmark.textContent = "✓";
-  const goalLabel = document.createElement("span");
-  goalToggle.append(checkmark, goalLabel);
-  const goalKey = `${sessionId}:${index}`;
-  const updateGoalToggle = () => {
-    const achieved = exerciseGoalDrafts.get(goalKey) === true;
-    card.dataset.goalAchieved = String(achieved);
-    goalToggle.setAttribute("aria-pressed", String(achieved));
-    goalToggle.classList.toggle("is-achieved", achieved);
-    goalToggle.setAttribute(
+  const doneLabel = document.createElement("span");
+  doneToggle.append(checkmark, doneLabel);
+  const doneKey = `${sessionId}:${index}`;
+  const updateDoneToggle = () => {
+    const done = exerciseDoneDrafts.get(doneKey) === true;
+    card.dataset.done = String(done);
+    doneToggle.setAttribute("aria-pressed", String(done));
+    doneToggle.classList.toggle("is-done", done);
+    doneToggle.setAttribute(
       "aria-label",
-      `${exercise.name}: ${achieved ? "desmarkatu" : "markatu"} helburua beteta`
+      `${exercise.name}: ${done ? "desmarkatu eginda" : "markatu eginda"}`
     );
-    goalLabel.textContent = achieved ? "HELBURUA BETETA" : "HELBURUA BETE DUT";
+    doneLabel.textContent = done ? "EGINDA" : "EGIN DUT";
     if (card.parentElement) {
-      updateExerciseCardPosition(card, originalSection, completedSection, achieved);
+      updateExerciseCardPosition(card, originalSection, completedSection, done);
     }
   };
-  updateGoalToggle();
-  goalToggle.addEventListener("click", () => {
-    if (goalToggle.getAttribute("aria-pressed") === "true") {
-      exerciseGoalDrafts.delete(goalKey);
+  updateDoneToggle();
+  doneToggle.addEventListener("click", () => {
+    if (doneToggle.getAttribute("aria-pressed") === "true") {
+      exerciseDoneDrafts.delete(doneKey);
     } else {
-      exerciseGoalDrafts.set(goalKey, true);
-      fillGoalTargets(setContainer);
+      exerciseDoneDrafts.set(doneKey, true);
     }
-    updateGoalToggle();
+    updateDoneToggle();
   });
   if (variantSelect) {
     variantSelect.addEventListener("change", () => {
-      goalToggle.dataset.variantIndex = variantSelect.value;
       renderSetInputs();
-      goalToggle.dataset.prescription = setContainer.querySelector(".exercise-set-input")?.dataset.prescription ||
-        prescriptionOverride;
-      if (goalToggle.getAttribute("aria-pressed") === "true") fillGoalTargets(setContainer);
     });
   }
-  card.append(setContainer, goalToggle);
+  card.append(setContainer, doneToggle);
   return card;
 }
 
@@ -1003,6 +1019,11 @@ function renderCalisthenicsSession(sessionId) {
     role.textContent = session.role;
     overview.append(role);
   }
+  const remainingTime = document.createElement("p");
+  remainingTime.className = "session-time-remaining";
+  remainingTime.dataset.remainingTime = "";
+  remainingTime.setAttribute("aria-live", "polite");
+  overview.append(remainingTime);
   detailContainer.append(overview);
 
   const completedSection = document.createElement("section");
@@ -1023,7 +1044,7 @@ function renderCalisthenicsSession(sessionId) {
     for (const entry of entries) {
       const card = createExerciseCard(entry, sessionId, exerciseIndex, section, completedSection);
       section.append(card);
-      if (card.dataset.goalAchieved === "true") {
+      if (card.dataset.done === "true") {
         updateExerciseCardPosition(card, section, completedSection, true);
       }
       exerciseIndex += 1;
@@ -1031,6 +1052,7 @@ function renderCalisthenicsSession(sessionId) {
     detailContainer.append(section);
   }
   detailContainer.append(completedSection);
+  updateRemainingTimeEstimate();
   if (session.rules?.length) {
     const rules = document.createElement("p");
     rules.className = "session-rules";
@@ -1423,15 +1445,6 @@ function collectExerciseLogs(sessionId) {
     });
   }
 
-  for (const toggle of detailContainer.querySelectorAll(".exercise-goal-toggle[aria-pressed='true']")) {
-    const exerciseLog = getExerciseLog(
-      Number(toggle.dataset.exerciseIndex),
-      Number(toggle.dataset.variantIndex),
-      toggle
-    );
-    exerciseLog.goalAchieved = true;
-  }
-
   return [...grouped.values()].map((exercise) => ({
     ...exercise,
     sets: exercise.sets.sort((a, b) => a.setIndex - b.setIndex),
@@ -1519,7 +1532,7 @@ form.addEventListener("submit", (event) => {
     form.reset();
     form.elements.type.value = type;
     exerciseDrafts.clear();
-    exerciseGoalDrafts.clear();
+    exerciseDoneDrafts.clear();
     exerciseLoadDrafts.clear();
     runningDistanceDraft = "";
     document.querySelector("#workout-date").value = localDateString();
