@@ -533,19 +533,27 @@ function getRestDurationSeconds(rest) {
   return Math.round(duration * (/^(?:m|min)/i.test(match[3]) ? 60 : 1));
 }
 
+function isUnilateralExercise(card, inputs) {
+  const name = card.querySelector(".exercise-card-heading h4")?.textContent || "";
+  const prescriptions = inputs.map((input) => input.dataset.prescription || "").join(" ");
+  return /\b(?:per\s+(?:leg|side|arm)|single[- ]leg|one[- ]arm|archer|pistol(?:\s+squat)?|split\s+squat)\b/i
+    .test(`${name} ${prescriptions}`);
+}
+
 function getExerciseEstimatedSeconds(card) {
   const inputs = Array.from(card.querySelectorAll(".exercise-set-input"));
+  const workMultiplier = isUnilateralExercise(card, inputs) ? 2 : 1;
   const workSeconds = inputs.reduce((total, input) => {
     const target = Number(String(input.dataset.target || "").split("-").pop());
     const value = input.value === "" ? target : Number(input.value);
     if (!Number.isFinite(value)) return total;
-    if (input.dataset.metric === "holdS") return total + value;
-    if (input.dataset.metric === "reps") return total + value * SECONDS_PER_REP;
+    if (input.dataset.metric === "holdS") return total + value * workMultiplier;
+    if (input.dataset.metric === "reps") return total + value * SECONDS_PER_REP * workMultiplier;
     return total;
   }, 0);
   const parsedRestSeconds = Number(card.dataset.restSeconds);
   const restSeconds = Number.isFinite(parsedRestSeconds) ? parsedRestSeconds : DEFAULT_REST_SECONDS;
-  return workSeconds + restSeconds * Math.max(0, inputs.length - 1);
+  return workSeconds + restSeconds * inputs.length;
 }
 
 function updateRemainingTimeEstimate() {
@@ -994,6 +1002,7 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
   if (variantSelect) {
     variantSelect.addEventListener("change", () => {
       renderSetInputs();
+      updateRemainingTimeEstimate();
     });
   }
   card.append(setContainer, doneToggle);
