@@ -1,7 +1,7 @@
 {
   "name": "Entrenamendu-egunkaria",
   "short_name": "Entrenamenduak",
-  "description": "MMA, kalistenia eta korrika egiteko entrenamendu-egunkari pribatua.",
+  "description": "Kalistenia eta korrika egiteko entrenamendu-egunkari pribatua.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

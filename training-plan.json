@@ -344,13 +344,13 @@
               "name": "Sprints",
               "prescription": "6 x 30-40 m",
               "rest": "full",
-              "skip_if": "hamstrings heavy after MMA",
+              "skip_if": "hamstrings feel heavy",
               "source": "none"
             },
             {
               "name": "Broad jumps",
               "prescription": "3 x 5",
-              "skip_if": "hamstrings heavy or MMA the next day",
+              "skip_if": "hamstrings feel heavy",
               "source": "none"
             },
             {
@@ -500,7 +500,7 @@
               "name": "Sprints or broad jumps",
               "prescription": "6 x 30-40 m or 3 x 5",
               "optional": true,
-              "skip_if": "MMA the next day",
+              "skip_if": "legs feel heavy",
               "source": "none"
             },
             {
@@ -514,7 +514,7 @@
       ]
     },
     "park_block": {
-      "name": "Park block (before MMA or a run)",
+      "name": "Park block (bonus skill session)",
       "location": "park",
       "duration_min": 40,
       "role": "bonus skill session, not a replacement for a full session",
@@ -566,7 +566,6 @@
       "rules": [
         "No sprints, jumps or leg work",
         "Keep 1-2 reps in reserve",
-        "Before MMA: go at least 2-3 hours earlier and eat in between",
         "Before a run: easy run only, or alternate threshold weeks when no leg work was done"
       ]
     },

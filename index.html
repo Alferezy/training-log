@@ -24,25 +24,24 @@
           <span class="brand-mark" aria-hidden="true">E</span>
           <span>ENTRENAMENDU</span>
         </a>
-        <a class="top-link" href="./skills.html">TREBETASUNEN IBILBIDEAK <span aria-hidden="true">↗</span></a>
         <span class="privacy-badge"><span aria-hidden="true"></span> SAIOAK LOKALAK DIRA</span>
       </header>
 
       <main>
         <section class="hero" aria-labelledby="page-title">
           <div>
-            <p class="eyebrow">ZURE ERRITMOAN, ZURE BIDEAN.</p>
-            <h1 id="page-title">Entrenatu gaur.<br><span>Gorde aurrerapena.</span></h1>
-            <p class="hero-copy">Saioz saio, gero eta hobeto.</p>
+            <p class="eyebrow">ZURE ENTRENAMENDU-EGUNKARIA</p>
+            <h1 id="page-title">Indarra eraiki.<br><span>Aurrera egin.</span></h1>
+            <p class="hero-copy">Aukeratu saioa, erregistratu eta ikusi zure aurrerapena.</p>
+            <a class="hero-cta" href="#workout-form">HASI SAIOA <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="hero-stamp" aria-hidden="true">
-            <span>ENTRENATU</span>
-            <span>HELBURU</span>
-            <span>BATEKIN<span class="stamp-dot">.</span></span>
+          <div class="hero-art" aria-hidden="true">
+            <span class="hero-art-ring"></span>
+            <span class="hero-art-mark">↗</span>
           </div>
         </section>
 
-        <section class="stats-grid" aria-label="Entrenamenduaren laburpena">
+        <section class="stats-grid" aria-label="Aste honetako laburpena">
           <article class="stat-card stat-card-primary">
             <span class="stat-label">ASTE HONETAN</span>
             <strong id="week-count">0</strong>
@@ -63,12 +62,11 @@
           </article>
         </section>
 
-        <div class="content-grid">
-          <section class="panel log-panel" aria-labelledby="log-title">
+        <section class="panel log-panel" aria-labelledby="log-title">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">APROBETXATU SAIOA</p>
-                <h2 id="log-title">Gehitu entrenamendua</h2>
+                <p class="eyebrow">GAURKO SAIOA</p>
+                <h2 id="log-title">Hasi entrenatzen</h2>
               </div>
               <span class="heading-mark" aria-hidden="true">+</span>
             </div>
@@ -81,19 +79,15 @@
 
             <form id="workout-form">
               <fieldset class="type-picker">
-                <legend>Zer egin duzu gaur?</legend>
+                <legend>1. Aukeratu entrenamendu mota</legend>
                 <div class="type-options">
                   <label class="type-option">
-                    <input type="radio" name="type" value="mma" checked>
-                    <span class="type-card"><span class="type-icon" aria-hidden="true">◈</span><span>MMA</span></span>
-                  </label>
-                  <label class="type-option">
-                    <input type="radio" name="type" value="calisthenics">
-                    <span class="type-card"><span class="type-icon" aria-hidden="true">↗</span><span>KALISTENIA</span></span>
+                    <input type="radio" name="type" value="calisthenics" checked>
+                    <span class="type-card"><span class="type-icon" aria-hidden="true">↗</span><span>KALISTENIA</span><small>Indarra · trebetasunak</small></span>
                   </label>
                   <label class="type-option">
                     <input type="radio" name="type" value="running">
-                    <span class="type-card"><span class="type-icon" aria-hidden="true">⌁</span><span>KORRIKA</span></span>
+                    <span class="type-card"><span class="type-icon" aria-hidden="true">⌁</span><span>KORRIKA</span><small>Distantzia · erritmoa</small></span>
                   </label>
                 </div>
               </fieldset>
@@ -117,36 +111,26 @@
               </label>
 
               <button class="submit-button" type="submit">
-                <span>GORDE ENTRENAMENDUA</span><span aria-hidden="true">↗</span>
+                <span>GORDE SAIOA</span><span aria-hidden="true">↗</span>
               </button>
             </form>
-          </section>
-
-          <section class="panel history-panel" aria-labelledby="history-title">
-            <div class="section-heading history-heading">
-              <div>
-                <p class="eyebrow">JARRAITU HORRELA</p>
-                <h2 id="history-title">Azken entrenamenduak</h2>
-              </div>
-              <label class="filter-label">
-                <span class="visually-hidden">Iragazi entrenamenduak</span>
-                <select id="history-filter" aria-label="Iragazi entrenamenduak">
-                  <option value="all">MOTA GUZTIAK</option>
-                  <option value="mma">MMA</option>
-                  <option value="calisthenics">KALISTENIA</option>
-                  <option value="running">KORRIKA</option>
-                </select>
-              </label>
-            </div>
-            <div id="empty-state" class="empty-state">
-              <span class="empty-symbol" aria-hidden="true">✳</span>
-              <h3>Hasi hemen hurrengo saioa.</h3>
-              <p>Gehitu entrenamendua, eta hemen gordeko ditugu zure saioak.</p>
-            </div>
-            <ul id="workout-list" class="workout-list" aria-live="polite"></ul>
-          </section>
-        </div>
+        </section>
       </main>
+
+      <nav class="bottom-nav" aria-label="Nabigazio nagusia">
+        <a class="bottom-nav-link is-active" href="#log-title" aria-current="page">
+          <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
+          <span>ENTRENAMENDUA</span>
+        </a>
+        <a class="bottom-nav-link" href="./history.html">
+          <span class="bottom-nav-icon" aria-hidden="true">◷</span>
+          <span>AZKEN SAIOAK</span>
+        </a>
+        <a class="bottom-nav-link" href="./skills.html">
+          <span class="bottom-nav-icon" aria-hidden="true">↗</span>
+          <span>TREBETASUNAK</span>
+        </a>
+      </nav>
 
       <footer class="footer">
         <span>LUZAROKO HELBURUAK, EGUNEZ EGUN.</span>

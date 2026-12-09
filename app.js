@@ -6,11 +6,8 @@ const PROGRESSION_STORAGE_KEY = "training-log-progression-steps-v1";
 const PROGRESSION_SOURCES = ["plan", "skills_file", "none"];
 const SECONDS_PER_REP = 3;
 const DEFAULT_REST_SECONDS = 120;
-const typeDetails = {
-  mma: { label: "LANDUTAKOA", placeholder: "adib. lurreko borroka, kolpeak, sparring-a", name: "focus" },
-};
-const typeLabels = { mma: "MMA", calisthenics: "KALISTENIA", running: "KORRIKA" };
-const typeSymbols = { mma: "◈", calisthenics: "↗", running: "⌁" };
+const typeLabels = { calisthenics: "KALISTENIA", running: "KORRIKA" };
+const typeSymbols = { calisthenics: "↗", running: "⌁" };
 const basqueMonths = [
   "urtarrilaren", "otsailaren", "martxoaren", "apirilaren",
   "maiatzaren", "ekainaren", "uztailaren", "abuztuaren",
@@ -184,7 +181,7 @@ function loadWorkouts() {
     if (saved === null) return [];
     const parsed = JSON.parse(saved);
     if (!Array.isArray(parsed)) throw new Error("Stored workout data is not a list.");
-    return parsed.filter((workout) => {
+    const validWorkouts = parsed.filter((workout) => {
       if (
         !workout ||
         typeof workout.id !== "string" ||
@@ -205,6 +202,15 @@ function loadWorkouts() {
       }
       return true;
     });
+    if (parsed.some((workout) => workout?.type === "mma")) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.filter((workout) => workout?.type !== "mma")));
+      } catch (error) {
+        console.error("Could not remove legacy MMA sessions.", error);
+        storageError.hidden = false;
+      }
+    }
+    return validWorkouts;
   } catch (error) {
     console.error("Could not load training sessions.", error);
     storageError.hidden = false;
@@ -241,8 +247,10 @@ function showProgressionStorageError(error, message) {
   progressionStateAvailable = false;
   progressionStorageError.textContent = message;
   progressionStorageError.hidden = false;
-  progressionDialogError.textContent = message;
-  progressionDialogError.hidden = false;
+  if (progressionDialogError) {
+    progressionDialogError.textContent = message;
+    progressionDialogError.hidden = false;
+  }
 }
 
 function validateProgressionIndexes(state) {
@@ -349,7 +357,7 @@ function resolveExerciseProgression(exercise, state = progressionState) {
 
 function renderProgressionConfirmation() {
   const unconfirmed = progressionSeed.skills.filter((skill) => !skill.confirmed);
-  if (progressionStateLoadedFromStorage || !unconfirmed.length) return;
+  if (!progressionDialog || !progressionDialogFields || progressionStateLoadedFromStorage || !unconfirmed.length) return;
 
   progressionDialogFields.replaceChildren(...unconfirmed.map((seed) => {
     const skill = skillsLibrary.get(seed.skill_id);
@@ -377,6 +385,7 @@ function renderProgressionConfirmation() {
 }
 
 function closeProgressionConfirmation() {
+  if (!progressionDialog) return;
   if (typeof progressionDialog.close === "function") progressionDialog.close();
   else progressionDialog.removeAttribute("open");
 }
@@ -1091,17 +1100,9 @@ function updateRunningOptionDisplay() {
 }
 
 function renderTypeDetail() {
+  if (!form || !detailContainer) return;
   detailContainer.replaceChildren();
   const type = selectedType();
-  if (type === "mma") {
-    const input = document.createElement("input");
-    input.name = typeDetails.mma.name;
-    input.maxLength = 100;
-    input.autocomplete = "off";
-    input.placeholder = typeDetails.mma.placeholder;
-    detailContainer.append(createField(typeDetails.mma.label, input, true));
-    return;
-  }
   if (!trainingPlan) {
     showPlanLoadError();
     return;
@@ -1195,6 +1196,10 @@ function formatDate(dateString) {
 }
 
 function renderStats() {
+  const count = document.querySelector("#week-count");
+  const minutesDisplay = document.querySelector("#week-minutes");
+  const distanceDisplay = document.querySelector("#week-distance");
+  if (!count || !minutesDisplay || !distanceDisplay) return;
   const weekStart = getWeekStart(new Date());
   const weekWorkouts = workouts.filter((workout) => {
     const [year, month, day] = workout.date.split("-").map(Number);
@@ -1205,9 +1210,9 @@ function renderStats() {
   const distance = weekWorkouts
     .filter((workout) => workout.type === "running")
     .reduce((total, workout) => total + (workout.distance || 0), 0);
-  document.querySelector("#week-count").textContent = String(weekWorkouts.length);
-  document.querySelector("#week-minutes").innerHTML = `${minutes}<span class="stat-unit">min</span>`;
-  document.querySelector("#week-distance").innerHTML = `${distance.toFixed(1).replace(".", ",")}<span class="stat-unit">km</span>`;
+  count.textContent = String(weekWorkouts.length);
+  minutesDisplay.innerHTML = `${minutes}<span class="stat-unit">min</span>`;
+  distanceDisplay.innerHTML = `${distance.toFixed(1).replace(".", ",")}<span class="stat-unit">km</span>`;
 }
 
 function formatLoggedSet(set) {
@@ -1366,18 +1371,20 @@ function makeWorkoutItem(workout) {
 }
 
 function renderHistory() {
-  const selectedFilter = filter.value;
+  if (!list || !emptyState) return;
+  const selectedFilter = filter?.value || "all";
   const visibleWorkouts = workouts
     .filter((workout) => selectedFilter === "all" || workout.type === selectedFilter)
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   list.replaceChildren(...visibleWorkouts.map(makeWorkoutItem));
   emptyState.hidden = visibleWorkouts.length > 0;
+  emptyState.querySelector(".empty-action").hidden = workouts.length > 0;
   if (!visibleWorkouts.length && workouts.length > 0) {
     emptyState.querySelector("h3").textContent = "Ez dago entrenamendurik mota honetan oraindik.";
     emptyState.querySelector("p").textContent = "Aukeratu beste mota bat edo gehitu entrenamendu berri bat.";
   } else {
-    emptyState.querySelector("h3").textContent = "Hasi hemen hurrengo saioa.";
-    emptyState.querySelector("p").textContent = "Gehitu entrenamendua, eta hemen gordeko ditugu zure saioak.";
+    emptyState.querySelector("h3").textContent = "Zure lehen saioa hemen agertuko da.";
+    emptyState.querySelector("p").textContent = "Gorde entrenamendu bat, eta jarraitu zure saioak eta aurrerapena.";
   }
 }
 
@@ -1460,103 +1467,105 @@ function collectExerciseLogs(sessionId) {
   }));
 }
 
-form.addEventListener("input", (event) => {
-  if (event.target.matches(".exercise-set-input")) {
-    exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
-    event.target.dataset.exerciseTouched = "true";
-  } else if (event.target.matches("[data-exercise-load]")) {
-    exerciseLoadDrafts.set(
-      `${selectedCalisthenicsSession}:${event.target.dataset.exerciseIndex}`,
-      event.target.value
-    );
-  } else if (event.target.name === "distance") {
-    runningDistanceDraft = event.target.value;
-  }
-});
+if (form) {
+  form.addEventListener("input", (event) => {
+    if (event.target.matches(".exercise-set-input")) {
+      exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+      event.target.dataset.exerciseTouched = "true";
+    } else if (event.target.matches("[data-exercise-load]")) {
+      exerciseLoadDrafts.set(
+        `${selectedCalisthenicsSession}:${event.target.dataset.exerciseIndex}`,
+        event.target.value
+      );
+    } else if (event.target.name === "distance") {
+      runningDistanceDraft = event.target.value;
+    }
+  });
 
-form.addEventListener("change", (event) => {
-  if (event.target.matches(".exercise-set-input")) {
-    exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
-    event.target.dataset.exerciseTouched = "true";
-  } else if (event.target.name === "type") {
-    renderTypeDetail();
-  } else if (event.target.id === "calisthenics-session") {
-    selectedCalisthenicsSession = event.target.value;
-    renderTypeDetail();
-  } else if (event.target.id === "run-option") {
-    selectedRunOption = event.target.value;
-    updateRunningOptionDisplay();
-  }
-});
+  form.addEventListener("change", (event) => {
+    if (event.target.matches(".exercise-set-input")) {
+      exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
+      event.target.dataset.exerciseTouched = "true";
+    } else if (event.target.name === "type") {
+      renderTypeDetail();
+    } else if (event.target.id === "calisthenics-session") {
+      selectedCalisthenicsSession = event.target.value;
+      renderTypeDetail();
+    } else if (event.target.id === "run-option") {
+      selectedRunOption = event.target.value;
+      updateRunningOptionDisplay();
+    }
+  });
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!form.reportValidity()) return;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
 
-  const data = new FormData(form);
-  const type = String(data.get("type"));
-  const workout = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    type,
-    date: String(data.get("date")),
-    duration: Number(data.get("duration")),
-    notes: String(data.get("notes") || "").trim(),
-  };
-  if (type === "calisthenics") {
-    const sessionId = String(data.get("sessionId") || "");
-    if (sessionId === "custom") {
-      workout.sessionId = "custom";
-      workout.detail = String(data.get("movements") || "").trim();
-    } else {
-      const session = trainingPlan?.sessions?.[sessionId];
-      if (!session) {
+    const data = new FormData(form);
+    const type = String(data.get("type"));
+    const workout = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      type,
+      date: String(data.get("date")),
+      duration: Number(data.get("duration")),
+      notes: String(data.get("notes") || "").trim(),
+    };
+    if (type === "calisthenics") {
+      const sessionId = String(data.get("sessionId") || "");
+      if (sessionId === "custom") {
+        workout.sessionId = "custom";
+        workout.detail = String(data.get("movements") || "").trim();
+      } else {
+        const session = trainingPlan?.sessions?.[sessionId];
+        if (!session) {
+          showPlanLoadError();
+          return;
+        }
+        workout.sessionId = sessionId;
+        workout.sessionName = session.name;
+        workout.exercises = collectExerciseLogs(sessionId);
+      }
+    } else if (type === "running") {
+      const optionId = String(data.get("runOptionId") || "");
+      const option = trainingPlan?.sessions?.saturday_run?.options
+        .find((entry) => entry.id === optionId);
+      if (!option) {
         showPlanLoadError();
         return;
       }
-      workout.sessionId = sessionId;
-      workout.sessionName = session.name;
-      workout.exercises = collectExerciseLogs(sessionId);
+      workout.runOptionId = option.id;
+      workout.runOptionName = option.name;
+      workout.targetPrescription = option.prescription;
+      const distance = String(data.get("distance") || "").trim();
+      if (distance && option.id !== "padel") workout.distance = Number(distance);
     }
-  } else if (type === "running") {
-    const optionId = String(data.get("runOptionId") || "");
-    const option = trainingPlan?.sessions?.saturday_run?.options
-      .find((entry) => entry.id === optionId);
-    if (!option) {
-      showPlanLoadError();
-      return;
+
+    const previousWorkouts = workouts;
+    workouts = [...workouts, workout];
+    if (saveWorkouts()) {
+      expandedWorkoutId = workout.id;
+      form.reset();
+      form.elements.type.value = type;
+      exerciseDrafts.clear();
+      exerciseDoneDrafts.clear();
+      exerciseLoadDrafts.clear();
+      runningDistanceDraft = "";
+      const dateInput = document.querySelector("#workout-date");
+      if (dateInput) dateInput.value = localDateString();
+      renderTypeDetail();
+      render();
+    } else {
+      workouts = previousWorkouts;
     }
-    workout.runOptionId = option.id;
-    workout.runOptionName = option.name;
-    workout.targetPrescription = option.prescription;
-    const distance = String(data.get("distance") || "").trim();
-    if (distance && option.id !== "padel") workout.distance = Number(distance);
-  } else {
-    workout.detail = String(data.get(typeDetails[type].name) || "").trim();
-  }
+  });
+}
 
-  const previousWorkouts = workouts;
-  workouts = [...workouts, workout];
-  if (saveWorkouts()) {
-    expandedWorkoutId = workout.id;
-    form.reset();
-    form.elements.type.value = type;
-    exerciseDrafts.clear();
-    exerciseDoneDrafts.clear();
-    exerciseLoadDrafts.clear();
-    runningDistanceDraft = "";
-    document.querySelector("#workout-date").value = localDateString();
-    renderTypeDetail();
-    render();
-  } else {
-    workouts = previousWorkouts;
-  }
-});
+filter?.addEventListener("change", renderHistory);
 
-filter.addEventListener("change", renderHistory);
+document.querySelector("#progression-confirmation-later")
+  ?.addEventListener("click", closeProgressionConfirmation);
 
-document.querySelector("#progression-confirmation-later").addEventListener("click", closeProgressionConfirmation);
-
-progressionDialogForm.addEventListener("submit", (event) => {
+progressionDialogForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const nextState = { ...progressionState };
   for (const select of progressionDialogFields.querySelectorAll("select")) {
@@ -1595,7 +1604,8 @@ async function initializeApp() {
     notice.textContent = "Ezin izan dira skill fitxategiko progresioak kargatu. Planeko progresio esplizituak erabilgarri daude.";
     notice.hidden = false;
   }
-  document.querySelector("#workout-date").value = localDateString();
+  const dateInput = document.querySelector("#workout-date");
+  if (dateInput) dateInput.value = localDateString();
   renderTypeDetail();
   render();
   revealApp();
