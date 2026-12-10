@@ -1,6 +1,6 @@
 "use strict";
 
-const FIRST_OPEN_KEY = "training-log-first-open-v1";
+const FIRST_OPEN_KEY = "training-log-first-open-v2";
 const LIVE_PREVIEW = new URLSearchParams(location.search).get("dev") === "1";
 window.TRAINING_LIVE_PREVIEW = LIVE_PREVIEW;
 

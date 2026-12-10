@@ -1182,7 +1182,11 @@ function getLastExerciseLog(exercise) {
   const identity = progressionIdentity(exercise);
   return workouts
     .flatMap((workout) => (workout.exercises || [])
-      .filter((loggedExercise) => progressionIdentity(loggedExercise) === identity)
+      .filter((loggedExercise) =>
+        (exercise.chainId && loggedExercise.chainId === exercise.chainId) ||
+        (exercise.exerciseId && loggedExercise.exerciseId === exercise.exerciseId) ||
+        progressionIdentity(loggedExercise) === identity
+      )
       .map((loggedExercise) => ({ workout, exercise: loggedExercise })))
     .sort((a, b) => b.workout.date.localeCompare(a.workout.date) || b.workout.id.localeCompare(a.workout.id))[0] || null;
 }
@@ -1348,6 +1352,7 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
   const variantIndex = variantSelect ? Number(variantSelect.value) : 0;
   const variant = variants[variantIndex];
   const targets = getSetTargets(prescriptionOverride || variant.prescription);
+  const previousExercise = getLastExerciseLog(exercise)?.exercise;
   const grid = document.createElement("div");
   grid.className = "exercise-set-grid";
 
@@ -1412,18 +1417,28 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
     const controlRow = document.createElement("div");
     controlRow.className = "exercise-set-control-row";
     controlRow.append(input);
-    if (metric === "reps") {
-      const previous = getLastExerciseLog(exercise)?.exercise.sets
-        ?.find((set) => set.setIndex === setIndex + 1)?.reps;
-      const goal = getTargetValue(target);
-      if (Number.isFinite(previous) && Number.isFinite(goal)) {
-        const delta = goal - previous;
-        const difference = document.createElement("strong");
+    const previousValue = previousExercise?.sets
+      ?.find((set) => set.setIndex === setIndex + 1)?.[metric];
+    if (Number.isFinite(previousValue)) {
+      const difference = document.createElement("strong");
+      difference.className = "exercise-set-delta is-even";
+      difference.setAttribute("aria-live", "polite");
+      const updateDifference = () => {
+        const currentValue = Number(input.value);
+        if (input.value === "" || !Number.isFinite(currentValue)) {
+          difference.textContent = "—";
+          difference.className = "exercise-set-delta is-even";
+          return;
+        }
+        const delta = Number((currentValue - previousValue).toFixed(1));
+        difference.textContent = `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${Math.abs(delta)}`;
         difference.className = `exercise-set-delta ${delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}`;
-        difference.textContent = `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)}`;
         difference.setAttribute("aria-label", `Previous session difference ${delta}`);
-        controlRow.append(difference);
-      }
+      };
+      input.addEventListener("input", updateDifference);
+      input.addEventListener("change", updateDifference);
+      updateDifference();
+      controlRow.append(difference);
     }
     field.append(caption, controlRow);
     grid.append(field);
@@ -2361,6 +2376,10 @@ function renderPostWorkoutSummary(workout) {
         nextStepId = nextRef.step || null;
       }
       const next = progressionChains[nextChainId]?.steps.find((step) => step.id === nextStepId);
+      const regressTo = current?.regress_to;
+      const previousStep = regressTo
+        ? chain?.steps.find((step) => step.id === regressTo)
+        : chain?.steps.find((step) => step.index === current?.index - 1);
       const advanceRule = current?.advance_when;
       const requiredSuccesses = Number(advanceRule?.consecutive) || 2;
       const ruleUnit = advanceRule?.unit === "weeks" ? "aste" : advanceRule?.unit === "sessions" ? "saio" : "saio";
@@ -2417,31 +2436,33 @@ function renderPostWorkoutSummary(workout) {
         moveReviewedProgressionDown(item);
       });
       actions.append(stay);
-      if (next && !exercise.skipped) {
+      const chosenStep = complete ? next : previousStep;
+      const chosenChainId = complete ? nextChainId : exercise.chainId;
+      if (chosenStep && !exercise.skipped) {
         const approve = document.createElement("button");
         approve.type = "button";
         approve.className = "progression-approve-button";
-        approve.textContent = "HOBETU · HURRENGO MAILA";
+        approve.textContent = complete ? "HOBETU · HURRENGO MAILA" : "ATZERA EGIN · AURREKO MAILA";
         approve.addEventListener("click", () => {
-          const previous = chainProgressState[nextChainId];
+          const previous = chainProgressState[chosenChainId];
           const progressSnapshot = JSON.parse(JSON.stringify(progressTrackingState));
-          updateTrackedChainStep(nextChainId, next);
+          updateTrackedChainStep(chosenChainId, chosenStep);
             if (exercise.logged) {
-              exercise.logged.progressionDecision = "improve";
-              exercise.logged.progressionApprovedStepId = next.id;
+              exercise.logged.progressionDecision = complete ? "improve" : "go_back";
+              exercise.logged.progressionApprovedStepId = chosenStep.id;
             }
           try {
             localStorage.setItem("training-log-chain-progress-v1", JSON.stringify({ steps: chainProgressState }));
             if (!persistProgressTracking()) throw new Error("Progress tracking storage is unavailable.");
-            applyApprovedStepToWorkoutPlan(nextChainId, next);
+            applyApprovedStepToWorkoutPlan(chosenChainId, chosenStep);
             saveWorkouts();
-            approve.textContent = "APPROVED ✓";
+            approve.textContent = complete ? "HOBETU ✓" : "ATZERA EGIN DA ✓";
             approve.disabled = true;
             stay.disabled = true;
-            detail.textContent = `Approved: ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}`;
+            detail.textContent = `${complete ? "HURRENGO MAILA" : "AURREKO MAILA"} · ${chosenStep.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(chosenStep.prescription)}`;
             moveReviewedProgressionDown(item);
           } catch (error) {
-            chainProgressState[nextChainId] = previous;
+            chainProgressState[chosenChainId] = previous;
             progressTrackingState = progressSnapshot;
             detail.textContent = "Could not save this step. Check browser storage and try again.";
           }
@@ -2462,13 +2483,16 @@ function renderPostWorkoutSummary(workout) {
     const detail = document.createElement("p");
     detail.className = "post-progression-detail";
     const complete = isExerciseGoalMet(proposal.logged);
-    const canIncrease = proposal.nextLoad > proposal.currentLoad;
+    const chosenLoad = complete
+      ? proposal.nextLoad
+      : Math.max(0, proposal.currentLoad - proposal.planExercise.load.incrementKg);
+    const canChangeLoad = chosenLoad !== proposal.currentLoad;
     const outcome = document.createElement("span");
     outcome.className = `exercise-target-status ${complete ? "is-met" : "is-not-met"}`;
     outcome.textContent = complete ? "TARGET MET ✓" : "TARGET NOT MET";
-    detail.textContent = complete && canIncrease
+    detail.textContent = complete && canChangeLoad
       ? `SUGGESTED · Goal met at ${proposal.currentLoad} kg. Plan criteria met; suggested next load: ${proposal.nextLoad} kg.`
-      : `Current load: ${proposal.currentLoad} kg. ${canIncrease ? "The target was not met, so the plan does not recommend an increase yet." : "This is the maximum load."}`;
+      : `Current load: ${proposal.currentLoad} kg. ${canChangeLoad ? (complete ? "Maximum load reached; no increase is available." : "Target not met; choose a lower load for the next session.") : "No lower load is available."}`;
     const actions = document.createElement("div");
     actions.className = "post-progression-actions";
     const stay = document.createElement("button");
@@ -2486,21 +2510,23 @@ function renderPostWorkoutSummary(workout) {
       moveReviewedProgressionDown(item);
     });
     actions.append(stay);
-    if (canIncrease) {
+    if (canChangeLoad) {
       const approve = document.createElement("button");
       approve.type = "button";
       approve.className = "progression-approve-button";
-      approve.textContent = `HOBETU +${proposal.nextLoad - proposal.currentLoad} KG`;
+      approve.textContent = complete
+        ? `HOBETU +${chosenLoad - proposal.currentLoad} KG`
+        : `ATZERA EGIN −${proposal.currentLoad - chosenLoad} KG`;
       approve.addEventListener("click", () => {
-        if (!saveLoadDecision(proposal.planExercise, workout, proposal.nextLoad)) return;
-        proposal.logged.progressionDecision = "improve";
-        proposal.logged.progressionLoadKg = proposal.nextLoad;
+        if (!saveLoadDecision(proposal.planExercise, workout, chosenLoad)) return;
+        proposal.logged.progressionDecision = complete ? "improve" : "go_back";
+        proposal.logged.progressionLoadKg = chosenLoad;
         saveWorkouts();
-        approve.textContent = "APPROVED ✓";
+        approve.textContent = complete ? "HOBETU ✓" : "ATZERA EGIN DA ✓";
         approve.disabled = true;
         stay.disabled = true;
         renderTypeDetail();
-            detail.textContent = `Improvement selected. Next session target: ${proposal.nextLoad} kg.`;
+        detail.textContent = `${complete ? "Next session target" : "Lowered next session target"}: ${chosenLoad} kg.`;
         moveReviewedProgressionDown(item);
       });
       actions.append(approve);
