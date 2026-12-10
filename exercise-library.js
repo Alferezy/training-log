@@ -5,17 +5,19 @@ const searchInput = document.querySelector("#exercise-search");
 const countLabel = document.querySelector("#exercise-count");
 const difficultyFilter = document.querySelector("#exercise-difficulty");
 const muscleFilter = document.querySelector("#exercise-muscle");
+const locationFilter = document.querySelector("#exercise-location");
+const equipmentFilter = document.querySelector("#exercise-equipment");
 const emptyLabel = document.querySelector("#exercise-library-empty");
 const errorLabel = document.querySelector("#exercise-library-error");
 let libraryEntries = [];
 const muscleGroupRules = {
   chest: ["pecs", "upper_chest"],
-  back: ["lats", "teres_major", "traps", "upper_back", "lower_back", "rhomboids"],
-  arms: ["biceps", "triceps", "brachialis", "forearms", "grip"],
-  shoulders: ["anterior_delts", "lateral_delts", "rear_delts", "delts", "serratus"],
+  back: ["lats", "teres_major", "traps", "upper_back", "lower_back", "rhomboids", "mid_back", "lower_traps", "upper_traps"],
+  arms: ["biceps", "triceps", "brachialis", "forearms", "forearm_flexors", "forearm_extensors", "grip"],
+  shoulders: ["anterior_delts", "lateral_delts", "rear_delts", "delts", "serratus", "rotator_cuff"],
   core: ["abs", "obliques", "core", "quadratus_lumborum"],
-  hips: ["glutes", "hip_flexors", "adductors"],
-  legs: ["quads", "hamstrings", "calves", "tibialis", "adductors"],
+  hips: ["glutes", "hip_flexors", "adductors", "abductors"],
+  legs: ["quads", "hamstrings", "calves", "tibialis", "adductors", "abductors"],
 };
 
 function showLibraryPage() {
@@ -38,6 +40,8 @@ function renderLibrary() {
   const query = searchInput.value.trim().toLocaleLowerCase();
   const difficulty = difficultyFilter.value;
   const muscle = muscleFilter.value;
+  const location = locationFilter.value;
+  const equipment = equipmentFilter.value;
   const visible = libraryEntries.filter((entry) => {
     const textMatches = `${entry.name} ${entry.sessions.join(" ")} ${entry.chainName} ${entry.currentText} ${entry.nextText} ${entry.muscleNames.join(" ")} ${entry.equipment.join(" ")} ${entry.tendon}`
       .toLocaleLowerCase().includes(query);
@@ -48,7 +52,9 @@ function renderLibrary() {
     const muscleMatches = muscle === "all"
       || [...(entry.muscles.primary || []), ...(entry.muscles.secondary || [])]
         .some((id) => muscleGroupRules[muscle]?.includes(id));
-    return textMatches && difficultyMatches && muscleMatches;
+    const locationMatches = location === "all" || entry.locations.includes(location);
+    const equipmentMatches = equipment === "all" || entry.equipment.includes(equipment);
+    return textMatches && difficultyMatches && muscleMatches && locationMatches && equipmentMatches;
   });
   countLabel.textContent = `${visible.length} / ${libraryEntries.length} EXERCISES`;
   emptyLabel.hidden = visible.length > 0;
@@ -174,6 +180,13 @@ async function loadLibrary() {
       muscle.id,
       muscle.name || muscle.id.replace(/_/g, " "),
     ]));
+    const equipmentOptions = [...new Set((library.exercises || []).flatMap((exercise) => exercise.equipment || []))].sort();
+    for (const equipment of equipmentOptions) {
+      const option = document.createElement("option");
+      option.value = equipment;
+      option.textContent = equipment;
+      equipmentFilter.append(option);
+    }
     libraryEntries = (library.exercises || []).map((exercise) => {
       const planInfo = planned.get(exercise.id);
       const progression = progressionByExercise.get(exercise.id);
@@ -200,6 +213,7 @@ async function loadLibrary() {
         muscles: exercise.muscles || { primary: [], secondary: [] },
         muscleNamesById,
         equipment: exercise.equipment || [],
+        locations: exercise.suitable_locations || [],
         difficulty: exercise.difficulty || 1,
         tendon: exercise.tendon?.level || "low",
       };
@@ -218,6 +232,8 @@ async function loadLibrary() {
 searchInput.addEventListener("input", renderLibrary);
 difficultyFilter.addEventListener("change", renderLibrary);
 muscleFilter.addEventListener("change", renderLibrary);
+locationFilter.addEventListener("change", renderLibrary);
+equipmentFilter.addEventListener("change", renderLibrary);
 loadLibrary();
 
 if ("serviceWorker" in navigator && !window.TRAINING_LIVE_PREVIEW) {

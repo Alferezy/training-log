@@ -3,6 +3,9 @@
 const appStartedAt = performance.now();
 const STORAGE_KEY = "training-log-workouts-v1";
 const PROGRESSION_STORAGE_KEY = "training-log-progression-steps-v1";
+const WORKOUT_DRAFT_KEY = "training-log-workout-draft-v1";
+const CUSTOM_PLAN_KEY = "training-log-custom-plans-v1";
+const LOAD_PROGRESSION_KEY = "training-log-load-progression-v1";
 const TRACKING_STORAGE_KEY = "training-log-progress-tracking-v2";
 const PROGRESSION_SOURCES = ["plan", "skills_file", "none"];
 const SECONDS_PER_REP = 3;
@@ -28,6 +31,9 @@ const progressionDialogError = document.querySelector("#progression-dialog-error
 const prerequisiteReviewDialog = document.querySelector("#prerequisite-review-dialog");
 const prerequisiteReviewForm = document.querySelector("#prerequisite-review-form");
 const prerequisiteReviewFields = document.querySelector("#prerequisite-review-fields");
+const workoutEditDialog = document.querySelector("#workout-edit-dialog");
+const workoutEditForm = document.querySelector("#workout-edit-form");
+const workoutEditFields = document.querySelector("#workout-edit-fields");
 let trainingPlan = null;
 let progressionChains = {};
 let chainProgressState = {};
@@ -49,6 +55,11 @@ const exerciseDrafts = new Map();
 const exerciseDoneDrafts = new Map();
 const exerciseSkippedDrafts = new Map();
 const exerciseLoadDrafts = new Map();
+let customPlanState = {};
+let exerciseCatalog = [];
+let loadProgressState = {};
+let planEditMode = false;
+let editingWorkoutId = null;
 
 function revealApp() {
   const isFirstOpen = document.documentElement.dataset.firstOpen === "true";
@@ -247,6 +258,311 @@ function normalizeUpdatedTrainingPlan(data) {
   return { ...data, sessions };
 }
 
+function loadCustomPlanOverrides(plan) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_PLAN_KEY) || "{}");
+    if (saved?.version !== 1 || !saved.sessions || typeof saved.sessions !== "object") return plan;
+    customPlanState = saved.sessions;
+    for (const [sessionId, blocks] of Object.entries(saved.sessions)) {
+      if (!plan.sessions[sessionId] || !Array.isArray(blocks)) continue;
+      const valid = blocks.every((block) => block && typeof block.name === "string" && Array.isArray(block.exercises) && block.exercises.every(isValidPlanExercise));
+      if (valid) plan.sessions[sessionId].blocks = blocks;
+    }
+  } catch (error) {
+    console.warn("Could not load saved plan edits.", error);
+  }
+  return plan;
+}
+
+function persistCustomPlan(sessionId) {
+  try {
+    customPlanState[sessionId] = trainingPlan.sessions[sessionId].blocks;
+    localStorage.setItem(CUSTOM_PLAN_KEY, JSON.stringify({ version: 1, sessions: customPlanState }));
+    return true;
+  } catch (error) {
+    console.error("Could not save plan edits.", error);
+    return false;
+  }
+}
+
+function remapSessionDrafts(sessionId, previousEntries) {
+  const updatedEntries = getSessionExerciseEntries(trainingPlan.sessions[sessionId]);
+  const newIndexes = new Map(updatedEntries.map((entry, index) => [entry.exercise, index]));
+  for (const map of [exerciseDrafts, exerciseDoneDrafts, exerciseSkippedDrafts, exerciseLoadDrafts]) {
+    const remapped = [];
+    for (const [key, value] of map) {
+      if (!key.startsWith(`${sessionId}:`)) continue;
+      const parts = key.slice(sessionId.length + 1).split(":");
+      const oldIndex = Number(parts.shift());
+      const exercise = previousEntries[oldIndex]?.exercise;
+      const nextIndex = newIndexes.get(exercise);
+      if (nextIndex !== undefined) remapped.push([`${sessionId}:${nextIndex}${parts.length ? `:${parts.join(":")}` : ""}`, value]);
+    }
+    for (const key of [...map.keys()]) if (key.startsWith(`${sessionId}:`)) map.delete(key);
+    for (const [key, value] of remapped) map.set(key, value);
+  }
+  persistWorkoutDraft();
+}
+
+function showWorkoutEdit(workout) {
+  if (!workoutEditDialog || !workoutEditForm || !workoutEditFields) return;
+  editingWorkoutId = workout.id;
+  const priorError = document.querySelector("#workout-edit-error");
+  if (priorError) priorError.hidden = true;
+  workoutEditFields.replaceChildren();
+  const addField = (labelText, name, value, type, attributes = {}) => {
+    const label = document.createElement("label");
+    label.className = "field";
+    const caption = document.createElement("span");
+    caption.className = "field-label";
+    caption.textContent = labelText;
+    const input = document.createElement("input");
+    input.name = name;
+    input.type = type;
+    input.value = value ?? "";
+    Object.assign(input, attributes);
+    label.append(caption, input);
+    workoutEditFields.append(label);
+    return input;
+  };
+  addField("DATA", "date", workout.date, "date", { required: true });
+  addField("IRAUPENA · MIN", "duration", workout.duration, "number", { min: "1", max: "1440", step: "1", required: true });
+  if (workout.sessionName) addField("SAIOAREN IZENA", "sessionName", workout.sessionName, "text", { maxLength: 120 });
+  if (workout.detail) addField("XEhetasunak", "detail", workout.detail, "text", { maxLength: 240 });
+  if (workout.type === "running") addField("DISTANTZIA · KM", "distance", workout.distance || "", "number", { min: "0.01", step: "0.01", required: workout.runOptionId !== "padel" });
+  const notesLabel = document.createElement("label");
+  notesLabel.className = "field";
+  notesLabel.innerHTML = '<span class="field-label">OHARRAK</span>';
+  const notes = document.createElement("textarea");
+  notes.name = "notes";
+  notes.maxLength = 500;
+  notes.rows = 3;
+  notes.value = workout.notes || "";
+  notesLabel.append(notes);
+  workoutEditFields.append(notesLabel);
+  if (workout.runOptionId) addField("KORRIKAKO AUKERA", "runOptionName", workout.runOptionName || workout.runOptionId, "text", { maxLength: 120 });
+  if (workout.targetPrescription) addField("HELBURUA", "targetPrescription", workout.targetPrescription, "text", { maxLength: 240 });
+  const exerciseEditor = document.createElement("section");
+  exerciseEditor.className = "workout-edit-exercise-list";
+  const editorHeading = document.createElement("p");
+  editorHeading.className = "field-label";
+  editorHeading.textContent = "ARIKETAK ETA HELBURUAK";
+  exerciseEditor.append(editorHeading);
+  const groups = document.createElement("div");
+  groups.className = "workout-edit-exercise-groups";
+  exerciseEditor.append(groups);
+  const addRow = document.createElement("div");
+  addRow.className = "workout-edit-add-row";
+  const picker = document.createElement("select");
+  picker.setAttribute("aria-label", "Gehitu ariketa");
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "AUKERATU ARIKETA";
+  picker.append(placeholder);
+  for (const item of exerciseCatalog) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name;
+    picker.append(option);
+  }
+  picker.dataset.editExercisePicker = "true";
+  const addExercise = document.createElement("button");
+  addExercise.type = "button";
+  addExercise.className = "progression-later-button";
+  addExercise.dataset.addEditExercise = "true";
+  addExercise.textContent = "+ GEHITU";
+  addRow.append(picker, addExercise);
+  exerciseEditor.append(addRow);
+  workoutEditFields.append(exerciseEditor);
+  const appendExercise = (exercise, exerciseIndex) => {
+    const group = document.createElement("fieldset");
+    group.className = "workout-edit-exercise";
+    group.dataset.editExerciseGroup = "true";
+    group.dataset.exerciseId = exercise.exerciseId || "";
+    group.dataset.exerciseIndex = String(exerciseIndex);
+    const legend = document.createElement("legend");
+    legend.textContent = `ARIKETA ${exerciseIndex + 1}`;
+    const nameLabel = document.createElement("label");
+    nameLabel.className = "workout-edit-field";
+    nameLabel.textContent = "IZENA";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.required = true;
+    nameInput.maxLength = 120;
+    nameInput.value = exercise.exerciseName || "";
+    nameInput.dataset.editExerciseName = "true";
+    nameLabel.append(nameInput);
+    const prescriptionLabel = document.createElement("label");
+    prescriptionLabel.className = "workout-edit-field";
+    prescriptionLabel.textContent = "HELBURUA";
+    const prescriptionInput = document.createElement("input");
+    prescriptionInput.type = "text";
+    prescriptionInput.required = true;
+    prescriptionInput.maxLength = 160;
+    prescriptionInput.value = exercise.prescription || "";
+    prescriptionInput.dataset.editPrescription = "true";
+    prescriptionLabel.append(prescriptionInput);
+    const loadLabel = document.createElement("label");
+    loadLabel.className = "workout-edit-field";
+    loadLabel.textContent = "PISUA · KG";
+    const loadInput = document.createElement("input");
+    loadInput.type = "number";
+    loadInput.min = "0";
+    loadInput.step = "0.1";
+    loadInput.value = Number.isFinite(exercise.loadKg) ? String(exercise.loadKg) : "";
+    loadInput.dataset.editLoad = "true";
+    loadLabel.append(loadInput);
+    const setList = document.createElement("div");
+    setList.className = "workout-edit-set-list";
+    setList.dataset.editSetList = "true";
+    const metric = exercise.sets?.length
+      ? (["reps", "holdS", "distanceM"].find((key) => Number.isFinite(exercise.sets[0][key])) || "reps")
+      : "reps";
+    for (const set of exercise.sets || []) {
+      appendEditSet(setList, set, metric);
+    }
+    if (!exercise.sets?.length) appendEditSet(setList, { setIndex: 1, [metric]: 0 }, metric);
+    const setActions = document.createElement("div");
+    setActions.className = "workout-edit-exercise-actions";
+    const addSet = document.createElement("button");
+    addSet.type = "button";
+    addSet.className = "progression-later-button";
+    addSet.dataset.addEditSet = "true";
+    addSet.textContent = "+ MULTZOA";
+    const removeExercise = document.createElement("button");
+    removeExercise.type = "button";
+    removeExercise.className = "progression-later-button";
+    removeExercise.dataset.removeEditExercise = "true";
+    removeExercise.textContent = "KENDU ARIKETA";
+    setActions.append(addSet, removeExercise);
+    group.append(legend, nameLabel, prescriptionLabel, loadLabel, setList, setActions);
+    groups.append(group);
+  };
+  for (const [exerciseIndex, exercise] of (workout.exercises || []).entries()) {
+    appendExercise(exercise, exerciseIndex);
+  }
+  if (typeof workoutEditDialog.showModal === "function") workoutEditDialog.showModal();
+  else workoutEditDialog.setAttribute("open", "");
+}
+
+function appendEditSet(list, set, metric) {
+  const row = document.createElement("div");
+  row.className = "workout-edit-set-row";
+  const label = document.createElement("label");
+  label.className = "workout-edit-set";
+  const caption = document.createElement("span");
+  caption.textContent = `${metric === "holdS" ? "SEGUNDO" : metric === "distanceM" ? "METRO" : "ERREPIKAPEN"} · ${set.setIndex}. MULTZOA`;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = metric === "reps" ? "1" : "0.1";
+  input.value = String(set[metric] ?? 0);
+  input.dataset.editSetMetric = metric;
+  label.append(caption, input);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "progression-later-button";
+  remove.dataset.removeEditSet = "true";
+  remove.setAttribute("aria-label", "Kendu multzoa");
+  remove.textContent = "−";
+  row.append(label, remove);
+  list.append(row);
+}
+
+function updateTrackedWorkout(workout, previousWorkout = workout) {
+  const sessionLogs = progressTrackingState?.seed?.session_log || [];
+  let log = sessionLogs.find((entry) => entry.id === workout.trackingSessionLogId);
+  if (!log) {
+    const trackingSessionId = workout.type === "running"
+      ? `saturday_run_${workout.runOptionId || "threshold"}`
+      : workout.sessionId;
+    const candidates = sessionLogs.filter((entry) => entry.date === previousWorkout.date && entry.session_id === trackingSessionId && entry.duration_min === previousWorkout.duration);
+    if (candidates.length === 1) log = candidates[0];
+  }
+  if (!log) return;
+  workout.trackingSessionLogId = log.id;
+  const date = new Date(`${workout.date}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  log.date = workout.date;
+  log.duration_min = workout.duration;
+  log.notes = workout.notes || null;
+  log.status = isWorkoutPartial(workout) ? "partial" : "done";
+  log.week_id = `week-${date.toISOString().slice(0, 10)}`;
+  progressTrackingState.seed.week_log ||= [];
+  if (!progressTrackingState.seed.week_log.some((week) => week.id === log.week_id)) {
+    progressTrackingState.seed.week_log.push({
+      id: log.week_id, start_date: log.week_id.slice(5),
+      week_type: progressTrackingState.seed.user_profile?.default_week_type || "three_sessions",
+      cycle_week: 1, is_deload: false, saturday_option: "none",
+      mma_sessions_done: 0, prehab_sessions: 0, avg_sleep_h: null, notes: null,
+    });
+  }
+  progressTrackingState.seed.set_log = progressTrackingState.seed.set_log.filter((set) => set.session_log_id !== log.id);
+  for (const exercise of workout.exercises || []) {
+    for (const set of exercise.sets || []) {
+      progressTrackingState.seed.set_log.push({
+        id: newTrackingId("set"), session_log_id: log.id,
+        exercise_id: exercise.exerciseId || exercise.exerciseKey,
+        chain_id: exercise.chainId || null, step_id: exercise.currentStepId || null,
+        set_index: set.setIndex,
+        ...(Number.isFinite(set.reps) ? { reps: set.reps } : {}),
+        ...(Number.isFinite(set.holdS) ? { hold_s: set.holdS } : {}),
+        ...(Number.isFinite(exercise.loadKg) ? { added_load_kg: exercise.loadKg } : {}), notes: null,
+      });
+    }
+  }
+  persistProgressTracking();
+  return log.id;
+}
+
+function persistWorkoutDraft() {
+  if (!form) return;
+  const data = new FormData(form);
+  const draft = {
+    type: String(data.get("type") || "calisthenics"),
+    date: String(data.get("date") || ""),
+    duration: String(data.get("duration") || ""),
+    notes: String(data.get("notes") || ""),
+    sessionId: selectedCalisthenicsSession,
+    runOptionId: selectedRunOption,
+    runningDistance: runningDistanceDraft,
+    exerciseDrafts: Object.fromEntries(exerciseDrafts),
+    done: Object.fromEntries(exerciseDoneDrafts),
+    skipped: Object.fromEntries(exerciseSkippedDrafts),
+    loads: Object.fromEntries(exerciseLoadDrafts),
+  };
+  try {
+    localStorage.setItem(WORKOUT_DRAFT_KEY, JSON.stringify(draft));
+  } catch (error) {
+    console.warn("Could not save the workout draft.", error);
+  }
+}
+
+function restoreWorkoutDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(WORKOUT_DRAFT_KEY) || "null");
+    if (!draft || !["calisthenics", "running"].includes(draft.type)) return;
+    selectedCalisthenicsSession = draft.sessionId || selectedCalisthenicsSession;
+    selectedRunOption = draft.runOptionId || selectedRunOption;
+    runningDistanceDraft = draft.runningDistance || "";
+    for (const [key, value] of Object.entries(draft.exerciseDrafts || {})) exerciseDrafts.set(key, value);
+    for (const [key, value] of Object.entries(draft.done || {})) exerciseDoneDrafts.set(key, value);
+    for (const [key, value] of Object.entries(draft.skipped || {})) exerciseSkippedDrafts.set(key, value);
+    for (const [key, value] of Object.entries(draft.loads || {})) exerciseLoadDrafts.set(key, value);
+    form.elements.type.value = draft.type;
+    form.elements.date.value = draft.date || localDateString();
+    form.elements.duration.value = draft.duration || "";
+    form.elements.notes.value = draft.notes || "";
+    const status = document.querySelector("#workout-draft-status");
+    if (status) {
+      status.textContent = "Lehen amaitu gabeko saioa berreskuratu da. Gorde edo jarraitu editatzen.";
+      status.hidden = false;
+    }
+  } catch (error) {
+    console.warn("Could not restore the workout draft.", error);
+  }
+}
+
 function loadChainProgressState(progressions, tracking) {
   progressionChains = progressions?.chains || {};
   const defaults = progressions?.seed_current_steps || {};
@@ -288,7 +604,7 @@ function newTrackingId(prefix) {
 }
 
 function recordWorkoutInProgressTracking(workout) {
-  if (!progressTrackingState?.seed) return;
+  if (!progressTrackingState?.seed) return null;
   const seed = progressTrackingState.seed;
   seed.session_log ||= [];
   seed.set_log ||= [];
@@ -321,7 +637,7 @@ function recordWorkoutInProgressTracking(workout) {
     week_id: weekId,
     date: workout.date,
     session_id: sessionId,
-    status: workout.skippedExerciseIndexes?.length ? "partial" : "done",
+    status: isWorkoutPartial(workout) ? "partial" : "done",
     skipped_reason: null,
     duration_min: workout.duration,
     session_rpe: null,
@@ -345,6 +661,29 @@ function recordWorkoutInProgressTracking(workout) {
     }
   }
   persistProgressTracking();
+  return sessionLogId;
+}
+
+function getChainSuccessStreak(chainId, stepId, fromDate) {
+  const recent = workouts.flatMap((workout) => (workout.exercises || [])
+    .filter((exercise) => exercise.chainId === chainId && exercise.currentStepId === stepId)
+    .map((exercise) => ({ workout, exercise })))
+    .sort((a, b) => b.workout.date.localeCompare(a.workout.date) || b.workout.id.localeCompare(a.workout.id));
+  const successfulWeeks = new Set();
+  for (const entry of recent) {
+    if (!isExerciseGoalMet(entry.exercise)) continue;
+    const date = new Date(`${entry.workout.date}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    successfulWeeks.add(date.toISOString().slice(0, 10));
+  }
+  const currentWeek = new Date(`${fromDate}T00:00:00Z`);
+  currentWeek.setUTCDate(currentWeek.getUTCDate() - ((currentWeek.getUTCDay() + 6) % 7));
+  let count = 0;
+  for (let week = currentWeek; count < 52; week = new Date(week.getTime() - 7 * 86400000)) {
+    if (!successfulWeeks.has(week.toISOString().slice(0, 10))) break;
+    count += 1;
+  }
+  return count;
 }
 
 function updateTrackedChainStep(chainId, step, status = "in_progress") {
@@ -806,6 +1145,20 @@ function isExerciseGoalMet(exercise) {
   });
 }
 
+function isWorkoutPartial(workout) {
+  if (workout.type !== "calisthenics" || workout.sessionId === "custom") return false;
+  if (Number.isInteger(workout.sessionExerciseCount)) {
+    const required = new Set(workout.sessionExerciseIndexes || []);
+    const completed = new Set(workout.completedExerciseIndexes || []);
+    const skipped = new Set(workout.skippedExerciseIndexes || []);
+    const completedCount = [...required].filter((index) => completed.has(index)).length;
+    const skippedCount = [...required].filter((index) => skipped.has(index)).length;
+    return skippedCount > 0 || completedCount + skippedCount < workout.sessionExerciseCount;
+  }
+  return Boolean(workout.skippedExerciseIndexes?.length)
+    || !workout.exercises?.some((exercise) => exercise.sets.length || exercise.goalAchieved);
+}
+
 function progressionIdentity(exercise) {
   if (exercise.skillId || exercise.skill) return `skill:${exercise.skillId || exercise.skill}`;
   const name = exercise.exerciseName || exercise.name || "";
@@ -844,22 +1197,30 @@ function getExerciseLoadTarget(exercise) {
       increased: false,
     };
   }
-  let loadKg = Number.isFinite(last?.exercise.loadKg)
-    ? last.exercise.loadKg
-    : exercise.load.baselineKg;
-  if (
-    Number.isFinite(last?.exercise.loadKg) &&
-    isExerciseGoalMet(last.exercise) &&
-    (exercise.load.maxKg === undefined || loadKg < exercise.load.maxKg)
-  ) {
-    loadKg += exercise.load.incrementKg;
-    if (exercise.load.maxKg !== undefined) loadKg = Math.min(loadKg, exercise.load.maxKg);
-  }
+  const key = exercise.exerciseId || exerciseKey(exercise.name, 0);
+  const savedLoad = loadProgressState[key]?.loadKg;
+  const loadKg = Number.isFinite(savedLoad)
+    ? savedLoad
+    : (Number.isFinite(last?.exercise.loadKg) ? last.exercise.loadKg : exercise.load.baselineKg);
   return {
     loadKg,
     previous: last,
-    increased: Number.isFinite(last?.exercise.loadKg) && loadKg > last.exercise.loadKg,
+    increased: false,
   };
+}
+
+function saveLoadDecision(exercise, workout, loadKg) {
+  const key = exercise.exerciseId || exerciseKey(exercise.exerciseName || exercise.name || "movement", 0);
+  const next = { ...loadProgressState, [key]: { loadKg, reviewedWorkoutId: workout.id } };
+  try {
+    localStorage.setItem(LOAD_PROGRESSION_KEY, JSON.stringify(next));
+    loadProgressState = next;
+    return true;
+  } catch (error) {
+    console.error("Could not save the load progression choice.", error);
+    if (storageError) storageError.hidden = false;
+    return false;
+  }
 }
 
 function formatExercisePrescription(exercise, loadKg) {
@@ -874,24 +1235,6 @@ function formatExercisePrescription(exercise, loadKg) {
     /@\s*\+?\d+(?:\.\d+)?(?:\s*-\s*\+?\d+(?:\.\d+)?)?\s*kg/i,
     `@ +${loadKg} kg`
   );
-}
-
-function formatPreviousExerciseResult(exercise, last) {
-  if (!last) return "";
-  const logged = last.exercise;
-  const targets = getSetTargets(logged.prescription);
-  const sets = logged.sets.map((set) => {
-    const target = targets[set.setIndex - 1];
-    const targetText = target?.target ? ` / HELBURUA ${target.target} ${target.unit}` : "";
-    return `${set.setIndex}. MULTZOA ${formatLoggedSet(set)}${targetText}`;
-  });
-  if (!sets.length && logged.goalAchieved) sets.push("HELBURUA BETETA");
-  if (Number.isFinite(logged.loadKg)) {
-    const loadLabel = (logged.loadLabel || "PISUA").replace(/\s*\(KG\)$/i, "");
-    sets.push(`${loadLabel} ${logged.loadKg} KG`);
-  }
-  if (!sets.length) return "";
-  return `AZKEN SAIOA · ${sets.join(" · ")}`;
 }
 
 function getExerciseTrainingProgression(exercise, progression = resolveExerciseProgression(exercise)) {
@@ -909,6 +1252,10 @@ function getExerciseTrainingProgression(exercise, progression = resolveExerciseP
   const lastStepIndex = recent[0]?.exercise.progressionStepIndex;
   let stepIndex = Number.isInteger(lastStepIndex) ? Math.max(baseStepIndex, lastStepIndex) : baseStepIndex;
   const previousTwo = recent.slice(0, 2);
+  const readinessCount = previousTwo.reduce((count, row, index) => {
+    if (index !== count || !isExerciseGoalMet(row.exercise) || (row.exercise.progressionStepIndex ?? baseStepIndex) !== stepIndex) return count;
+    return count + 1;
+  }, 0);
   if (
     (progression.source !== "skills_file" || progression.confirmed) &&
     previousTwo.length === 2 &&
@@ -934,7 +1281,7 @@ function getExerciseTrainingProgression(exercise, progression = resolveExerciseP
   } else if (progression.source === "plan" && stepIndex > 0) {
     activeText = progression.text;
   }
-  return { stepIndex, activeText, inputPrescription };
+  return { stepIndex, activeText, inputPrescription, readinessCount };
 }
 
 function findPlanExerciseForLog(workout, exercise) {
@@ -1011,11 +1358,7 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
     field.className = "exercise-set-field";
     const caption = document.createElement("span");
     caption.className = "exercise-set-caption";
-    const displayedTarget = target.target && target.metric === "holdS"
-      ? `${target.target.split("-").map((value) => Number(value) * target.scale).join("-")} s`
-      : `${target.target} ${target.unit}`;
-    const targetText = target.target ? ` · HELBURUA ${displayedTarget}` : "";
-    caption.textContent = `${setIndex + 1}. MULTZOA${targetText}`;
+    caption.textContent = `${setIndex + 1}. MULTZOA`;
 
     const draftKey = `${sessionId}:${index}:${variantIndex}:${setIndex}`;
     const draftValue = exerciseDrafts.get(draftKey);
@@ -1053,9 +1396,10 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
       input.step = "1";
       input.inputMode = "numeric";
       input.placeholder = metric === "holdS" ? "s" : (metric === "distanceM" ? "m" : "errep.");
-      input.value = draftValue || "";
+      input.value = draftValue ?? String(pickerGoal ?? 0);
     }
     input.dataset.exerciseDraftKey = draftKey;
+    input.dataset.exerciseTouched = String(draftValue !== undefined);
     input.dataset.exerciseIndex = String(index);
     input.dataset.variantIndex = String(variantIndex);
     input.dataset.setIndex = String(setIndex + 1);
@@ -1065,7 +1409,23 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
       ? getTargetValue(target) ?? target.target
       : target.target);
     input.dataset.prescription = prescriptionOverride || variant.prescription;
-    field.append(caption, input);
+    const controlRow = document.createElement("div");
+    controlRow.className = "exercise-set-control-row";
+    controlRow.append(input);
+    if (metric === "reps") {
+      const previous = getLastExerciseLog(exercise)?.exercise.sets
+        ?.find((set) => set.setIndex === setIndex + 1)?.reps;
+      const goal = getTargetValue(target);
+      if (Number.isFinite(previous) && Number.isFinite(goal)) {
+        const delta = goal - previous;
+        const difference = document.createElement("strong");
+        difference.className = `exercise-set-delta ${delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}`;
+        difference.textContent = `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)}`;
+        difference.setAttribute("aria-label", `Previous session difference ${delta}`);
+        controlRow.append(difference);
+      }
+    }
+    field.append(caption, controlRow);
     grid.append(field);
   });
 
@@ -1099,7 +1459,6 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
   const targetPrescription = loadTarget
     ? formatExercisePrescription(exercise, loadTarget.loadKg)
     : exercise.prescription;
-  const previousResult = formatPreviousExerciseResult(exercise, getLastExerciseLog(exercise));
   const card = document.createElement("article");
   card.className = "exercise-card";
   card.dataset.exerciseIndex = String(index);
@@ -1127,12 +1486,12 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
       ? trainingProgression.activeText
       : (targetPrescription || "Ez dago zenbakizko helbururik")
   }`;
-  card.append(heading, prescription);
-  if (previousResult) {
-    const previous = document.createElement("p");
-    previous.className = "exercise-note exercise-previous-result";
-    previous.textContent = previousResult;
-    card.append(previous);
+  card.append(heading);
+  if (trainingProgression.readinessCount === 1 && !trainingProgression.activeText) {
+    const readiness = document.createElement("p");
+    readiness.className = "exercise-progression-readiness";
+    readiness.textContent = "PROGRESIO IRADOKIZUNA · HELBURUA BETE BESTE SAIO BATEAN";
+    card.append(readiness);
   }
   if (trainingProgression.activeText && progression.source !== "skills_file") {
     const activeProgression = document.createElement("p");
@@ -1197,6 +1556,7 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
   const prescriptionOverride = trainingProgression.inputPrescription !== exercise.prescription
     ? trainingProgression.inputPrescription
     : (targetPrescription !== exercise.prescription ? targetPrescription : "");
+  card.append(prescription);
   const renderSetInputs = () => {
     renderExerciseSetInputs(setContainer, sessionId, exercise, index, variantSelect, prescriptionOverride);
     for (const input of setContainer.querySelectorAll(".exercise-set-input")) {
@@ -1250,12 +1610,14 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
       exerciseDoneDrafts.set(doneKey, true);
     }
     updateExerciseStatus();
+    persistWorkoutDraft();
   });
   skipToggle.addEventListener("click", () => {
     exerciseDoneDrafts.delete(doneKey);
     if (exerciseSkippedDrafts.get(doneKey) === true) exerciseSkippedDrafts.delete(doneKey);
     else exerciseSkippedDrafts.set(doneKey, true);
     updateExerciseStatus();
+    persistWorkoutDraft();
   });
   if (variantSelect) {
     variantSelect.addEventListener("change", () => {
@@ -1310,6 +1672,58 @@ function renderCalisthenicsSession(sessionId) {
   skippedHeading.textContent = "SALTATUTAKOAK";
   skippedSection.append(skippedHeading);
 
+  const planTools = document.createElement("div");
+  planTools.className = "plan-customize-tools";
+  const customize = document.createElement("button");
+  customize.type = "button";
+  customize.className = "plan-customize-toggle";
+  customize.textContent = planEditMode ? "AMAITU PLANA DOITZEN" : "PLANA DOITU";
+  customize.setAttribute("aria-pressed", String(planEditMode));
+  customize.addEventListener("click", () => {
+    planEditMode = !planEditMode;
+    renderTypeDetail();
+    persistWorkoutDraft();
+  });
+  planTools.append(customize);
+  if (planEditMode) {
+    const addSelect = document.createElement("select");
+    addSelect.className = "plan-add-select";
+    addSelect.setAttribute("aria-label", "Aukeratu planari gehitzeko ariketa bat");
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "GEHITU ARIKETA…";
+    addSelect.append(placeholder);
+    for (const exercise of exerciseCatalog) {
+      const option = document.createElement("option");
+      option.value = exercise.id;
+      option.textContent = exercise.name;
+      addSelect.append(option);
+    }
+    addSelect.addEventListener("change", () => {
+      const selected = exerciseCatalog.find((exercise) => exercise.id === addSelect.value);
+      if (!selected) return;
+      const previousEntries = getSessionExerciseEntries(session);
+      const blocks = getSessionBlocks(session);
+      const block = blocks.find((item) => item.name === "My additions") || { name: "My additions", exercises: [] };
+      if (!blocks.includes(block)) blocks.push(block);
+      const prescription = selected.type === "hold_s" ? "3x 20 sec"
+        : selected.type === "distance_m" ? "3x 200 m"
+          : selected.type === "time" ? "3x 1 min" : "3x 8 reps";
+      block.exercises.push({
+        name: selected.name,
+        exerciseId: selected.id,
+        prescription,
+        note: selected.notes || "",
+        source: "none",
+      });
+      remapSessionDrafts(sessionId, previousEntries);
+      persistCustomPlan(sessionId);
+      renderTypeDetail();
+    });
+    planTools.append(addSelect);
+  }
+  detailContainer.append(planTools);
+
   let exerciseIndex = 0;
   for (const block of getSessionBlocks(session)) {
     const section = document.createElement("section");
@@ -1320,6 +1734,87 @@ function renderCalisthenicsSession(sessionId) {
     const entries = (block.exercises || []).map((exercise) => ({ block, exercise }));
     for (const entry of entries) {
       const card = createExerciseCard(entry, sessionId, exerciseIndex, section, completedSection, skippedSection);
+      if (planEditMode) {
+        const cardExerciseIndex = exerciseIndex;
+        const controls = document.createElement("div");
+        controls.className = "plan-exercise-controls";
+        const target = document.createElement("input");
+        target.type = "text";
+        target.maxLength = 100;
+        target.value = entry.exercise.prescription || "";
+        target.setAttribute("aria-label", `${entry.exercise.name} target prescription`);
+        target.addEventListener("change", () => {
+          for (const key of [...exerciseDrafts.keys()]) {
+            if (key.startsWith(`${sessionId}:${cardExerciseIndex}:`)) exerciseDrafts.delete(key);
+          }
+          entry.exercise.prescription = target.value.trim() || "As desired";
+          entry.exercise.source = "none";
+          delete entry.exercise.progression;
+          delete entry.exercise.skill;
+          delete entry.exercise.chainId;
+          delete entry.exercise.currentStepId;
+          persistCustomPlan(sessionId);
+          persistWorkoutDraft();
+          renderTypeDetail();
+        });
+        const swap = document.createElement("select");
+        swap.setAttribute("aria-label", `Replace ${entry.exercise.name}`);
+        const swapPrompt = document.createElement("option");
+        swapPrompt.value = "";
+        swapPrompt.textContent = "ALDATU ARIKETA…";
+        swap.append(swapPrompt);
+        for (const candidate of exerciseCatalog) {
+          const option = document.createElement("option");
+          option.value = candidate.id;
+          option.textContent = candidate.name;
+          swap.append(option);
+        }
+        swap.addEventListener("change", () => {
+          const candidate = exerciseCatalog.find((item) => item.id === swap.value);
+          if (!candidate) return;
+          const previousEntries = getSessionExerciseEntries(session);
+          const index = block.exercises.indexOf(entry.exercise);
+          const prescription = candidate.type === "hold_s" ? "3x 20 sec"
+            : candidate.type === "distance_m" ? "3x 200 m"
+              : candidate.type === "time" ? "3x 1 min" : "3x 8 reps";
+          block.exercises[index] = { name: candidate.name, exerciseId: candidate.id, prescription, note: candidate.notes || "", source: "none" };
+          remapSessionDrafts(sessionId, previousEntries);
+          persistCustomPlan(sessionId);
+          renderTypeDetail();
+        });
+        const move = (offset) => {
+          const previousEntries = getSessionExerciseEntries(session);
+          const currentIndex = block.exercises.indexOf(entry.exercise);
+          const nextIndex = currentIndex + offset;
+          if (currentIndex < 0 || nextIndex < 0 || nextIndex >= block.exercises.length) return;
+          [block.exercises[currentIndex], block.exercises[nextIndex]] = [block.exercises[nextIndex], block.exercises[currentIndex]];
+          remapSessionDrafts(sessionId, previousEntries);
+          persistCustomPlan(sessionId);
+          renderTypeDetail();
+        };
+        for (const [label, offset] of [["↑", -1], ["↓", 1]]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.setAttribute("aria-label", label === "↑" ? "Move exercise up" : "Move exercise down");
+          button.disabled = block.exercises.indexOf(entry.exercise) + offset < 0 || block.exercises.indexOf(entry.exercise) + offset >= block.exercises.length;
+          button.addEventListener("click", () => move(offset));
+          controls.append(button);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+          remove.textContent = "KENDU";
+        remove.addEventListener("click", () => {
+          const previousEntries = getSessionExerciseEntries(session);
+          block.exercises = block.exercises.filter((exercise) => exercise !== entry.exercise);
+          session.blocks = session.blocks.filter((item) => item.exercises.length > 0);
+          remapSessionDrafts(sessionId, previousEntries);
+          persistCustomPlan(sessionId);
+          renderTypeDetail();
+        });
+        controls.prepend(target, swap);
+        card.append(controls);
+      }
       section.append(card);
       if (card.dataset.done === "true" || card.dataset.skipped === "true") {
         updateExerciseCardPosition(card, section, completedSection, skippedSection, card.dataset.done === "true", card.dataset.skipped === "true");
@@ -1483,6 +1978,52 @@ function renderStats() {
   distanceDisplay.innerHTML = `${distance.toFixed(1).replace(".", ",")}<span class="stat-unit">km</span>`;
 }
 
+function renderTrainingTrends() {
+  const chart = document.querySelector("#training-trend-chart");
+  const change = document.querySelector("#training-trend-change");
+  if (!chart) return;
+  const thisWeek = getWeekStart(new Date());
+  const weeks = [];
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const start = new Date(thisWeek);
+    start.setDate(start.getDate() - offset * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    const total = workouts.filter((workout) => {
+      const [year, month, day] = workout.date.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return date >= start && date < end;
+    }).reduce((sum, workout) => sum + workout.duration, 0);
+    weeks.push({ start, total });
+  }
+  const max = Math.max(60, ...weeks.map((week) => week.total));
+  chart.replaceChildren(...weeks.map((week, index) => {
+    const column = document.createElement("div");
+    column.className = `training-trend-column${index === weeks.length - 1 ? " is-current" : ""}`;
+    column.setAttribute("aria-label", `${week.start.toLocaleDateString(undefined, { month: "short", day: "numeric" })}: ${week.total} minutes`);
+    const value = document.createElement("span");
+    value.className = "training-trend-value";
+    value.textContent = week.total ? `${week.total}m` : "—";
+    const track = document.createElement("div");
+    track.className = "training-trend-track";
+    const fill = document.createElement("span");
+    fill.style.height = `${week.total ? Math.max(5, (week.total / max) * 100) : 2}%`;
+    track.append(fill);
+    const label = document.createElement("small");
+    label.textContent = week.start.toLocaleDateString(undefined, { weekday: undefined, month: "short", day: "numeric" });
+    column.append(value, track, label);
+    return column;
+  }));
+  if (change) {
+    const current = weeks.at(-1)?.total || 0;
+    const previous = weeks.at(-2)?.total || 0;
+    const difference = current - previous;
+    change.textContent = `${difference > 0 ? "+" : ""}${difference} MIN · VS AURREKO ASTEA`;
+    change.classList.toggle("is-up", difference > 0);
+    change.classList.toggle("is-down", difference < 0);
+  }
+}
+
 function isValidDashboardDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
@@ -1640,6 +2181,96 @@ const muscleLabels = {
   lower_back: "Lower back", adductors: "Adductors", hamstrings: "Hamstrings",
   abductors: "Abductors", tibialis: "Tibialis", shoulders: "Shoulders",
 };
+const muscleBodyRegions = {
+  pecs: ["chest"],
+  anterior_delts: ["shoulders"], lateral_delts: ["shoulders"], rear_delts: ["shoulders", "upper-back"],
+  shoulders: ["shoulders"], rotator_cuff: ["shoulders"], upper_traps: ["shoulders", "upper-back"],
+  lower_traps: ["upper-back"], mid_back: ["upper-back"], lats: ["lats"], teres_major: ["lats"], lower_back: ["lower-back"],
+  biceps: ["biceps"], brachialis: ["biceps"], triceps: ["triceps"], forearm_flexors: ["forearms"], forearm_extensors: ["forearms"], grip: ["forearms"],
+  serratus: ["serratus"], abs: ["core"], obliques: ["obliques"], quadratus_lumborum: ["obliques", "lower-back"],
+  hip_flexors: ["hip-flexors"], quads: ["quads"], adductors: ["adductors"],
+  glutes: ["glutes"], abductors: ["glutes"], hamstrings: ["hamstrings"], calves: ["calves"], tibialis: ["calves"],
+};
+
+function renderRecapMuscleMap(muscles, muscleSets) {
+  const legend = document.querySelector("#post-workout-muscle-legend");
+  const regionTotals = {};
+  for (const [muscle, sets] of Object.entries(muscleSets)) {
+    for (const region of muscleBodyRegions[muscle] || []) regionTotals[region] = (regionTotals[region] || 0) + sets;
+  }
+  const maximum = Math.max(0, ...Object.values(regionTotals));
+  for (const region of muscles.querySelectorAll("[data-recap-region]")) {
+    const amount = regionTotals[region.dataset.recapRegion] || 0;
+    region.classList.toggle("is-active", amount > 0);
+    region.style.opacity = amount ? String(.35 + .65 * amount / maximum) : "0.76";
+  }
+  const ranked = Object.entries(muscleSets)
+    .filter(([, sets]) => Number.isFinite(sets) && sets > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (legend) {
+    legend.replaceChildren(...ranked.map(([id, sets], index) => {
+      const tag = document.createElement("span");
+      tag.className = `recap-muscle-tag${index === 0 ? " is-primary" : ""}`;
+      tag.textContent = `${muscleLabels[id] || id.replace(/_/g, " ")} · ${sets} set${sets === 1 ? "" : "s"}`;
+      return tag;
+    }));
+  }
+  const description = muscles.querySelector("#recap-body-description");
+  if (description) description.textContent = ranked.length
+    ? `Front and back body views. Targeted muscles: ${ranked.map(([id]) => muscleLabels[id] || id.replace(/_/g, " ")).join(", ")}. Brighter red indicates more planned sets.`
+    : "No planned muscle targets are available for this session.";
+}
+
+function buildWorkoutTargetSummary(workout, session) {
+  const section = document.querySelector("#post-workout-exercise-summary");
+  if (!section) return;
+  let items = [];
+  if (workout.type === "calisthenics" && session && workout.sessionId !== "custom") {
+    items = getSessionExerciseEntries(session)
+      .map((entry, index) => ({ entry, index }))
+      .filter(({ entry }) => !entry.exercise.optional && entry.block.name.toLocaleLowerCase() !== "optional")
+      .map(({ entry, index }) => {
+        const exercise = (workout.exercises || []).find((logged) => logged.exerciseKey === exerciseKey(entry.exercise.name, index));
+        const skipped = workout.skippedExerciseIndexes?.includes(index) || false;
+        return { name: entry.exercise.name, skipped, logged: exercise, met: Boolean(exercise && isExerciseGoalMet(exercise)) };
+      });
+  } else {
+    items = (workout.exercises || []).map((exercise) => ({
+      name: exercise.exerciseName, logged: exercise, skipped: false, met: isExerciseGoalMet(exercise),
+    }));
+  }
+  const met = items.filter((item) => item.met).length;
+  const notMet = items.filter((item) => item.logged && !item.met && !item.skipped).length;
+  const skipped = items.filter((item) => item.skipped).length;
+  const missing = items.filter((item) => !item.logged && !item.skipped).length;
+  const headline = document.createElement("strong");
+  headline.className = "exercise-target-score";
+  headline.textContent = items.length ? `${met} / ${items.length} exercise targets met` : "Session recorded";
+  const breakdown = document.createElement("p");
+  breakdown.className = "exercise-target-breakdown";
+  breakdown.textContent = items.length
+    ? `${notMet} target${notMet === 1 ? "" : "s"} not met · ${missing} not logged · ${skipped} skipped`
+    : "No individual exercise targets were recorded for this session.";
+  const results = document.createElement("ul");
+  results.className = "exercise-target-results";
+  for (const item of items) {
+    const row = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = item.name;
+    const result = document.createElement("strong");
+    result.className = `exercise-target-status ${item.skipped ? "is-skipped" : item.met ? "is-met" : item.logged ? "is-not-met" : "is-unlogged"}`;
+    result.textContent = item.skipped ? "SKIPPED" : item.met ? "TARGET MET ✓" : item.logged ? "TARGET NOT MET" : "NOT LOGGED";
+    row.append(name, result);
+    results.append(row);
+  }
+  section.replaceChildren(headline, breakdown, results);
+}
+
+function moveReviewedProgressionDown(item) {
+  item.classList.add("is-reviewed");
+  item.dataset.reviewed = "true";
+  item.parentElement?.append(item);
+}
 
 function displayProgressionPrescription(prescription = {}) {
   const sets = prescription.sets ? `${prescription.sets} × ` : "";
@@ -1675,40 +2306,24 @@ function renderPostWorkoutSummary(workout) {
   const muscles = document.querySelector("#post-workout-muscles");
   const progressionList = document.querySelector("#post-workout-progressions");
   if (!dialog || !muscles || !progressionList) return;
-  const session = trainingPlan?.sessions?.[workout.sessionId];
+  dialog.dataset.workoutId = workout.id;
+  const session = trainingPlan?.sessions?.[workout.type === "running" ? "saturday_run" : workout.sessionId];
   const runOption = workout.type === "running"
     ? session?.options?.find((option) => option.id === workout.runOptionId)
     : null;
   const muscleSets = runOption?.rawMuscleSets || session?.rawMuscleSets || {};
-  const rankedMuscles = Object.entries(muscleSets)
-    .filter(([, value]) => Number.isFinite(value) && value > 0)
-    .sort((a, b) => b[1] - a[1]);
-  if (rankedMuscles.length) {
-    const maximum = Math.max(...rankedMuscles.map(([, value]) => value));
-    muscles.replaceChildren(...rankedMuscles.map(([key, value]) => {
-      const row = document.createElement("div");
-      row.className = "muscle-summary-row";
-      const label = document.createElement("span");
-      label.textContent = muscleLabels[key] || key.replace(/_/g, " ");
-      const amount = document.createElement("small");
-      amount.textContent = `${value} sets`;
-      const track = document.createElement("div");
-      track.className = "muscle-summary-track";
-      const fill = document.createElement("span");
-      fill.style.width = `${Math.max(8, value / maximum * 100)}%`;
-      fill.style.opacity = String(.4 + .6 * value / maximum);
-      track.append(fill);
-      row.append(label, amount, track);
-      return row;
-    }));
-  } else {
-    const empty = document.createElement("p");
-    empty.className = "summary-empty";
-    empty.textContent = "There are no muscle set estimates for this session.";
-    muscles.replaceChildren(empty);
-  }
+  renderRecapMuscleMap(muscles, muscleSets);
+  buildWorkoutTargetSummary(workout, session);
 
   const proposalEntries = runOption?.rawEntries || session?.rawEntries || [];
+  const loadProposals = (workout.exercises || []).flatMap((logged) => {
+    if (!Number.isFinite(logged.loadKg)) return [];
+    const planExercise = findPlanExerciseForLog(workout, logged);
+    if (!planExercise?.load) return [];
+    const currentLoad = logged.loadKg;
+    const nextLoad = Math.min(planExercise.load.maxKg ?? Number.POSITIVE_INFINITY, currentLoad + planExercise.load.incrementKg);
+    return [{ logged, planExercise, currentLoad, nextLoad }];
+  });
   const proposals = proposalEntries
     .map((entry, index) => {
       if (!entry.chain) return null;
@@ -1723,7 +2338,7 @@ function renderPostWorkoutSummary(workout) {
       };
     })
     .filter(Boolean);
-  if (!proposals.length) {
+  if (!proposals.length && !loadProposals.length) {
     const empty = document.createElement("p");
     empty.className = "summary-empty";
     empty.textContent = "This session has no progression chains to review.";
@@ -1735,7 +2350,7 @@ function renderPostWorkoutSummary(workout) {
       const title = document.createElement("h3");
       title.textContent = exercise.exerciseName;
       const chain = progressionChains[exercise.chainId];
-      const currentId = chainProgressState[exercise.chainId] || exercise.currentStepId;
+      const currentId = exercise.logged?.currentStepId || chainProgressState[exercise.chainId] || exercise.currentStepId;
       const current = chain?.steps.find((step) => step.id === currentId);
       const complete = Boolean(exercise.logged && isExerciseGoalMet(exercise.logged));
       const nextRef = current?.next;
@@ -1747,45 +2362,84 @@ function renderPostWorkoutSummary(workout) {
       }
       const next = progressionChains[nextChainId]?.steps.find((step) => step.id === nextStepId);
       const advanceRule = current?.advance_when;
+      const requiredSuccesses = Number(advanceRule?.consecutive) || 2;
+      const ruleUnit = advanceRule?.unit === "weeks" ? "aste" : advanceRule?.unit === "sessions" ? "saio" : "saio";
+      const successStreak = current ? getChainSuccessStreak(exercise.chainId, current.id, workout.date) : 0;
+      const readyToAdvance = Boolean(next && complete && successStreak >= requiredSuccesses);
       const advanceGuidance = next && advanceRule?.consecutive
-        ? ` · Plan guide: ${advanceRule.consecutive} consecutive ${advanceRule.unit}${advanceRule.form_clean ? ", clean form" : ""}`
+        ? ` · Plan irizpidea: ${advanceRule.consecutive} ${ruleUnit} jarraian${advanceRule.form_clean ? ", teknika garbiarekin" : ""}`
         : "";
       const detail = document.createElement("p");
       detail.className = "post-progression-detail";
+      const outcome = document.createElement("span");
+      outcome.className = `exercise-target-status ${exercise.skipped ? "is-skipped" : complete ? "is-met" : exercise.logged ? "is-not-met" : "is-unlogged"}`;
+      outcome.textContent = exercise.skipped ? "SKIPPED" : complete ? "TARGET MET ✓" : exercise.logged ? "TARGET NOT MET" : "NO SETS LOGGED";
       detail.textContent = exercise.skipped
-        ? "This exercise was skipped. No progression change is suggested."
-        : (next && complete
-        ? `Suggested: ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}${advanceGuidance}`
-        : (current ? `Stay at: ${current.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(current.prescription)}${complete ? " · final step" : (exercise.logged ? " · current target not yet met" : " · no sets were logged")}` : "No progression step found."));
+        ? "Ariketa baztertuta dago; ez da progresiorik proposatzen."
+        : (next && readyToAdvance
+        ? `IRADOKITAKO AURRERAPENA · irizpideak beteta (${requiredSuccesses} ${ruleUnit} jarraian)`
+        : (current ? `UNEKO MAILA · ${current.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(current.prescription)}${!next ? " · azken maila" : (complete ? ` · ${Math.min(successStreak, requiredSuccesses)}/${requiredSuccesses} jarraian${advanceGuidance}` : (exercise.logged ? ` · helburua ez da bete${advanceGuidance}` : ` · ez da serierik erregistratu${advanceGuidance}`))}` : "Ez da progresio-mailarik aurkitu."));
+      const nextStep = document.createElement("p");
+      nextStep.className = "post-progression-next";
+      nextStep.textContent = next
+        ? `HURRENGO MAILA · ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}`
+        : "AZKEN MAILA · ez dago hurrengo progresiorik";
       const actions = document.createElement("div");
       actions.className = "post-progression-actions";
       const stay = document.createElement("button");
       stay.type = "button";
       stay.className = "progression-stay-button";
-      stay.textContent = "STAY HERE";
+      stay.textContent = "GERATU";
       stay.addEventListener("click", () => {
-        stay.textContent = "STAYING HERE ✓";
+        if (exercise.logged) {
+          exercise.logged.progressionDecision = "stay";
+          const currentStep = chain?.steps.find((step) => step.id === exercise.logged.currentStepId);
+          if (currentStep) {
+            const previousStep = chainProgressState[exercise.chainId];
+            const progressSnapshot = JSON.parse(JSON.stringify(progressTrackingState));
+            updateTrackedChainStep(exercise.chainId, currentStep);
+            try {
+              localStorage.setItem("training-log-chain-progress-v1", JSON.stringify({ steps: chainProgressState }));
+              if (!persistProgressTracking()) throw new Error("Progress tracking storage is unavailable.");
+              applyApprovedStepToWorkoutPlan(exercise.chainId, currentStep);
+            } catch (error) {
+              chainProgressState[exercise.chainId] = previousStep;
+              progressTrackingState = progressSnapshot;
+              detail.textContent = "Could not save this step. Check browser storage and try again.";
+              return;
+            }
+          }
+        }
+        stay.textContent = "GERATU ✓";
         stay.disabled = true;
         item.querySelector(".progression-approve-button")?.setAttribute("disabled", "");
+        saveWorkouts();
+        moveReviewedProgressionDown(item);
       });
       actions.append(stay);
-      if (next && complete && !exercise.skipped) {
+      if (next && !exercise.skipped) {
         const approve = document.createElement("button");
         approve.type = "button";
         approve.className = "progression-approve-button";
-        approve.textContent = "APPROVE STEP";
+        approve.textContent = "HOBETU · HURRENGO MAILA";
         approve.addEventListener("click", () => {
           const previous = chainProgressState[nextChainId];
           const progressSnapshot = JSON.parse(JSON.stringify(progressTrackingState));
           updateTrackedChainStep(nextChainId, next);
+            if (exercise.logged) {
+              exercise.logged.progressionDecision = "improve";
+              exercise.logged.progressionApprovedStepId = next.id;
+            }
           try {
             localStorage.setItem("training-log-chain-progress-v1", JSON.stringify({ steps: chainProgressState }));
             if (!persistProgressTracking()) throw new Error("Progress tracking storage is unavailable.");
             applyApprovedStepToWorkoutPlan(nextChainId, next);
+            saveWorkouts();
             approve.textContent = "APPROVED ✓";
             approve.disabled = true;
             stay.disabled = true;
             detail.textContent = `Approved: ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}`;
+            moveReviewedProgressionDown(item);
           } catch (error) {
             chainProgressState[nextChainId] = previous;
             progressTrackingState = progressSnapshot;
@@ -1796,9 +2450,65 @@ function renderPostWorkoutSummary(workout) {
       } else {
         stay.classList.add("is-emphasized");
       }
-      item.append(title, detail, actions);
+      item.append(title, outcome, nextStep, detail, actions);
       return item;
     }));
+  }
+  for (const proposal of loadProposals) {
+    const item = document.createElement("article");
+    item.className = "post-progression-card";
+    const title = document.createElement("h3");
+    title.textContent = proposal.logged.exerciseName;
+    const detail = document.createElement("p");
+    detail.className = "post-progression-detail";
+    const complete = isExerciseGoalMet(proposal.logged);
+    const canIncrease = proposal.nextLoad > proposal.currentLoad;
+    const outcome = document.createElement("span");
+    outcome.className = `exercise-target-status ${complete ? "is-met" : "is-not-met"}`;
+    outcome.textContent = complete ? "TARGET MET ✓" : "TARGET NOT MET";
+    detail.textContent = complete && canIncrease
+      ? `SUGGESTED · Goal met at ${proposal.currentLoad} kg. Plan criteria met; suggested next load: ${proposal.nextLoad} kg.`
+      : `Current load: ${proposal.currentLoad} kg. ${canIncrease ? "The target was not met, so the plan does not recommend an increase yet." : "This is the maximum load."}`;
+    const actions = document.createElement("div");
+    actions.className = "post-progression-actions";
+    const stay = document.createElement("button");
+    stay.type = "button";
+    stay.className = "progression-stay-button";
+    stay.textContent = "GERATU";
+    stay.addEventListener("click", () => {
+      if (!saveLoadDecision(proposal.planExercise, workout, proposal.currentLoad)) return;
+      proposal.logged.progressionDecision = "stay";
+      proposal.logged.progressionLoadKg = proposal.currentLoad;
+      saveWorkouts();
+      stay.textContent = "GERATU ✓";
+      stay.disabled = true;
+      item.querySelector(".progression-approve-button")?.setAttribute("disabled", "");
+      moveReviewedProgressionDown(item);
+    });
+    actions.append(stay);
+    if (canIncrease) {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "progression-approve-button";
+      approve.textContent = `HOBETU +${proposal.nextLoad - proposal.currentLoad} KG`;
+      approve.addEventListener("click", () => {
+        if (!saveLoadDecision(proposal.planExercise, workout, proposal.nextLoad)) return;
+        proposal.logged.progressionDecision = "improve";
+        proposal.logged.progressionLoadKg = proposal.nextLoad;
+        saveWorkouts();
+        approve.textContent = "APPROVED ✓";
+        approve.disabled = true;
+        stay.disabled = true;
+        renderTypeDetail();
+            detail.textContent = `Improvement selected. Next session target: ${proposal.nextLoad} kg.`;
+        moveReviewedProgressionDown(item);
+      });
+      actions.append(approve);
+    } else {
+      stay.classList.add("is-emphasized");
+    }
+    item.append(title, outcome, detail, actions);
+    progressionList.append(item);
   }
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
@@ -1937,9 +2647,45 @@ function makeWorkoutItem(workout) {
     notes.textContent = workout.notes;
     main.append(notes);
   }
+  if (isWorkoutPartial(workout)) {
+    const status = document.createElement("span");
+    status.className = "workout-partial-status";
+    const required = new Set(workout.sessionExerciseIndexes || []);
+    const completed = new Set(workout.completedExerciseIndexes || []);
+    const skipped = new Set(workout.skippedExerciseIndexes || []);
+    const completedCount = [...required].filter((index) => completed.has(index)).length;
+    const skippedCount = [...required].filter((index) => skipped.has(index)).length;
+    status.textContent = Number.isInteger(workout.sessionExerciseCount)
+      ? `SAIO PARTZIALA · ${completedCount}/${workout.sessionExerciseCount} ARIKETA ERREGISTRATUTA${skippedCount ? ` · ${skippedCount} BAZTERTUTA` : ""}`
+      : (workout.skippedExerciseIndexes?.length ? `SAIO PARTZIALA · ${workout.skippedExerciseIndexes.length} ARIKETA BAZTERTUTA` : "SAIO PARTZIALA · MULTZORIK EZ DA ERREGISTRATU");
+    meta.append(status);
+  }
   const exerciseHistory = createExerciseHistory(workout);
   if (exerciseHistory) main.append(exerciseHistory);
 
+  const actions = document.createElement("div");
+  actions.className = "workout-item-actions";
+  const edit = document.createElement("button");
+  edit.className = "workout-edit-button";
+  edit.type = "button";
+  edit.textContent = "ALDATU";
+  edit.setAttribute("aria-label", `Edit ${typeLabels[workout.type]} training from ${formatDate(workout.date)}`);
+  edit.addEventListener("click", () => showWorkoutEdit(workout));
+  actions.append(edit);
+  const reopen = document.createElement("button");
+  reopen.className = "workout-edit-button";
+  reopen.type = "button";
+  reopen.textContent = "REOPEN";
+  reopen.setAttribute("aria-label", `Reopen ${typeLabels[workout.type]} training from ${formatDate(workout.date)}`);
+  reopen.addEventListener("click", () => {
+    try {
+      localStorage.setItem("training-log-reopen-workout-v1", workout.id);
+      window.location.href = "./log.html?review=1";
+    } catch (error) {
+      console.error("Could not reopen the saved training recap.", error);
+    }
+  });
+  actions.append(reopen);
   const remove = document.createElement("button");
   remove.className = "delete-button";
   remove.type = "button";
@@ -1949,13 +2695,19 @@ function makeWorkoutItem(workout) {
     const previousWorkouts = workouts;
     workouts = workouts.filter((entry) => entry.id !== workout.id);
     if (saveWorkouts()) {
+      if (workout.trackingSessionLogId && progressTrackingState?.seed?.session_log) {
+        progressTrackingState.seed.session_log = progressTrackingState.seed.session_log.filter((entry) => entry.id !== workout.trackingSessionLogId);
+        progressTrackingState.seed.set_log = (progressTrackingState.seed.set_log || []).filter((entry) => entry.session_log_id !== workout.trackingSessionLogId);
+        persistProgressTracking();
+      }
       renderTypeDetail();
       render();
     }
     else workouts = previousWorkouts;
   });
 
-  item.append(symbol, main, remove);
+  actions.append(remove);
+  item.append(symbol, main, actions);
   return item;
 }
 
@@ -1979,6 +2731,7 @@ function renderHistory() {
 
 function render() {
   renderStats();
+  renderTrainingTrends();
   renderHistory();
   renderDashboard();
 }
@@ -2035,7 +2788,7 @@ function collectExerciseLogs(sessionId) {
     if (input.closest(".exercise-card")?.dataset.skipped === "true") continue;
     if (
       input.value === "" ||
-      (input.tagName === "SELECT" && input.dataset.exerciseTouched !== "true")
+      (input.dataset.exerciseTouched !== "true" && exerciseDoneDrafts.get(`${sessionId}:${input.dataset.exerciseIndex}`) !== true)
     ) continue;
     const exerciseIndex = Number(input.dataset.exerciseIndex);
     const variantIndex = Number(input.dataset.variantIndex);
@@ -2152,6 +2905,7 @@ if (form) {
     } else if (event.target.name === "distance") {
       runningDistanceDraft = event.target.value;
     }
+    persistWorkoutDraft();
   });
 
   form.addEventListener("change", (event) => {
@@ -2167,6 +2921,7 @@ if (form) {
       selectedRunOption = event.target.value;
       updateRunningOptionDisplay();
     }
+    persistWorkoutDraft();
   });
 
   form.addEventListener("submit", (event) => {
@@ -2198,6 +2953,16 @@ if (form) {
         workout.sessionId = sessionId;
         workout.sessionName = session.name;
         workout.exercises = collectExerciseLogs(sessionId);
+        const sessionEntries = getSessionExerciseEntries(session);
+        workout.sessionExerciseIndexes = sessionEntries.flatMap((entry, index) =>
+          !entry.exercise.optional && entry.block.name.toLocaleLowerCase() !== "optional" ? [index] : []
+        );
+        workout.sessionExerciseCount = workout.sessionExerciseIndexes.length;
+        workout.completedExerciseIndexes = workout.sessionExerciseIndexes.filter((index) => {
+          const entry = sessionEntries[index];
+          const logged = workout.exercises.some((exercise) => exercise.exerciseKey === exerciseKey(entry.exercise.name, index));
+          return logged || exerciseDoneDrafts.get(`${sessionId}:${index}`) === true;
+        });
         workout.skippedExerciseIndexes = [...exerciseSkippedDrafts.entries()]
           .filter(([key, skipped]) => skipped && key.startsWith(`${sessionId}:`))
           .map(([key]) => Number(key.slice(sessionId.length + 1)));
@@ -2220,7 +2985,8 @@ if (form) {
     const previousWorkouts = workouts;
     workouts = [...workouts, workout];
     if (saveWorkouts()) {
-      recordWorkoutInProgressTracking(workout);
+      workout.trackingSessionLogId = recordWorkoutInProgressTracking(workout);
+      saveWorkouts();
       expandedWorkoutId = workout.id;
       form.reset();
       form.elements.type.value = type;
@@ -2228,6 +2994,9 @@ if (form) {
       exerciseDoneDrafts.clear();
       exerciseSkippedDrafts.clear();
       exerciseLoadDrafts.clear();
+      localStorage.removeItem(WORKOUT_DRAFT_KEY);
+      const draftStatus = document.querySelector("#workout-draft-status");
+      if (draftStatus) draftStatus.hidden = true;
       runningDistanceDraft = "";
       const dateInput = document.querySelector("#workout-date");
       if (dateInput) dateInput.value = localDateString();
@@ -2241,6 +3010,164 @@ if (form) {
 }
 
 filter?.addEventListener("change", renderHistory);
+
+document.querySelectorAll("[data-close-workout-edit]").forEach((button) => {
+  button.addEventListener("click", () => workoutEditDialog?.close());
+});
+
+workoutEditForm?.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const group = button.closest("[data-edit-exercise-group]");
+  if (button.matches("[data-add-edit-exercise]")) {
+    const picker = workoutEditFields.querySelector("[data-edit-exercise-picker]");
+    const item = exerciseCatalog.find((entry) => entry.id === picker?.value);
+    if (!item) return;
+    const index = workoutEditFields.querySelectorAll("[data-edit-exercise-group]").length;
+    const group = document.createElement("fieldset");
+    group.className = "workout-edit-exercise";
+    group.dataset.editExerciseGroup = "true";
+    group.dataset.exerciseId = item.id;
+    group.dataset.exerciseIndex = "-1";
+    const legend = document.createElement("legend");
+    legend.textContent = `ARIKETA ${index + 1}`;
+    const nameLabel = document.createElement("label");
+    nameLabel.className = "workout-edit-field";
+    nameLabel.textContent = "IZENA";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.required = true;
+    nameInput.maxLength = 120;
+    nameInput.value = item.name;
+    nameInput.dataset.editExerciseName = "true";
+    nameLabel.append(nameInput);
+    const prescriptionLabel = document.createElement("label");
+    prescriptionLabel.className = "workout-edit-field";
+    prescriptionLabel.textContent = "HELBURUA";
+    const prescriptionInput = document.createElement("input");
+    prescriptionInput.type = "text";
+    prescriptionInput.required = true;
+    prescriptionInput.maxLength = 160;
+    prescriptionInput.value = item.prescription || "3 x 8 reps";
+    prescriptionInput.dataset.editPrescription = "true";
+    prescriptionLabel.append(prescriptionInput);
+    const loadLabel = document.createElement("label");
+    loadLabel.className = "workout-edit-field";
+    loadLabel.textContent = "PISUA · KG";
+    const loadInput = document.createElement("input");
+    loadInput.type = "number";
+    loadInput.min = "0";
+    loadInput.step = "0.1";
+    loadInput.dataset.editLoad = "true";
+    loadLabel.append(loadInput);
+    const list = document.createElement("div");
+    list.className = "workout-edit-set-list";
+    appendEditSet(list, { setIndex: 1, reps: 0 }, "reps");
+    const actions = document.createElement("div");
+    actions.className = "workout-edit-exercise-actions";
+    const addSet = document.createElement("button");
+    addSet.type = "button";
+    addSet.className = "progression-later-button";
+    addSet.dataset.addEditSet = "true";
+    addSet.textContent = "+ MULTZOA";
+    const removeExercise = document.createElement("button");
+    removeExercise.type = "button";
+    removeExercise.className = "progression-later-button";
+    removeExercise.dataset.removeEditExercise = "true";
+    removeExercise.textContent = "KENDU ARIKETA";
+    actions.append(addSet, removeExercise);
+    group.append(legend, nameLabel, prescriptionLabel, loadLabel, list, actions);
+    workoutEditFields.querySelector(".workout-edit-exercise-groups")?.append(group);
+    picker.value = "";
+  } else if (button.matches("[data-remove-edit-exercise]")) {
+    group?.remove();
+  } else if (button.matches("[data-add-edit-set]")) {
+    const list = group?.querySelector("[data-edit-set-list]");
+    const metric = list?.querySelector("[data-edit-set-metric]")?.dataset.editSetMetric || "reps";
+    appendEditSet(list, { setIndex: list.querySelectorAll(".workout-edit-set-row").length + 1, [metric]: 0 }, metric);
+  } else if (button.matches("[data-remove-edit-set]")) {
+    const list = button.closest("[data-edit-set-list]");
+    if (list?.querySelectorAll(".workout-edit-set-row").length > 1) button.closest(".workout-edit-set-row")?.remove();
+  }
+});
+
+workoutEditForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!workoutEditForm.reportValidity()) return;
+  const workout = workouts.find((entry) => entry.id === editingWorkoutId);
+  if (!workout) return workoutEditDialog?.close();
+  const data = new FormData(workoutEditForm);
+  const date = String(data.get("date") || "");
+  const duration = Number(data.get("duration"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(duration) || duration <= 0) return;
+  const previous = JSON.parse(JSON.stringify(workout));
+  workout.date = date;
+  workout.duration = duration;
+  workout.notes = String(data.get("notes") || "").trim();
+  if (data.has("sessionName")) workout.sessionName = String(data.get("sessionName") || "").trim();
+  if (data.has("detail")) workout.detail = String(data.get("detail") || "").trim();
+  if (data.has("runOptionName")) workout.runOptionName = String(data.get("runOptionName") || "").trim();
+  if (data.has("targetPrescription")) workout.targetPrescription = String(data.get("targetPrescription") || "").trim();
+  if (workout.type === "running") {
+    const distance = String(data.get("distance") || "").trim();
+    workout.distance = distance ? Number(distance) : undefined;
+  }
+  const editedExercises = [];
+  for (const [index, group] of [...workoutEditFields.querySelectorAll("[data-edit-exercise-group]")].entries()) {
+    const name = group.querySelector("[data-edit-exercise-name]")?.value.trim();
+    const prescription = group.querySelector("[data-edit-prescription]")?.value.trim();
+    const original = previous.exercises?.[Number(group.dataset.exerciseIndex)];
+    const exercise = original ? JSON.parse(JSON.stringify(original)) : {
+      exerciseKey: exerciseKey(name || "exercise", index),
+      exerciseName: name || "",
+      prescription: prescription || "",
+      sets: [],
+    };
+    exercise.exerciseName = name;
+    exercise.prescription = prescription;
+    if (Number(group.dataset.exerciseIndex) < 0 || name !== original?.exerciseName) exercise.exerciseKey = exerciseKey(name, index);
+    const loadValue = group.querySelector("[data-edit-load]")?.value.trim() || "";
+    if (loadValue) exercise.loadKg = Number(loadValue);
+    else delete exercise.loadKg;
+    const rows = [...group.querySelectorAll(".workout-edit-set-row")];
+    const sets = [];
+    for (const [setIndex, row] of rows.entries()) {
+      const input = row.querySelector("[data-edit-set-metric]");
+      const value = Number(input?.value);
+      const metric = input?.dataset.editSetMetric;
+      if (!Number.isFinite(value) || value < 0 || (metric === "reps" && !Number.isInteger(value))) {
+        const error = document.querySelector("#workout-edit-error");
+        error.textContent = "Errepikapenak zenbaki oso positiboak izan behar dira; denborak eta distantziak zero edo handiagoak.";
+        error.hidden = false;
+        return;
+      }
+      sets.push({ setIndex: setIndex + 1, [metric]: value });
+    }
+    exercise.sets = sets;
+    if (!sets.length) exercise.goalAchieved = true;
+    else delete exercise.goalAchieved;
+    editedExercises.push(exercise);
+  }
+  workout.exercises = editedExercises;
+  if (workout.sessionId && workout.sessionId !== "custom" && workout.type !== "running") {
+    const keptSkipped = (workout.skippedExerciseIndexes || []).length;
+    workout.sessionExerciseCount = editedExercises.length + keptSkipped;
+    workout.sessionExerciseIndexes = Array.from({ length: workout.sessionExerciseCount }, (_, index) => index);
+    workout.completedExerciseIndexes = Array.from({ length: editedExercises.length }, (_, index) => index);
+    workout.skippedExerciseIndexes = Array.from({ length: keptSkipped }, (_, index) => editedExercises.length + index);
+  }
+  if (saveWorkouts()) {
+    updateTrackedWorkout(workout, previous);
+    saveWorkouts();
+    render();
+    workoutEditDialog?.close();
+  } else {
+    Object.assign(workout, previous);
+    const error = document.querySelector("#workout-edit-error");
+    error.textContent = "Ezin izan dira aldaketak gorde. Saiatu berriro.";
+    error.hidden = false;
+  }
+});
 
 document.querySelector("#prerequisite-review-cancel")?.addEventListener("click", () => {
   awaitingPrerequisiteReview = false;
@@ -2276,6 +3203,14 @@ document.querySelector("#post-workout-close")?.addEventListener("click", () => {
   else dialog?.removeAttribute("open");
 });
 
+document.querySelector("#post-workout-edit")?.addEventListener("click", () => {
+  const dialog = document.querySelector("#post-workout-dialog");
+  const workout = workouts.find((entry) => entry.id === dialog?.dataset.workoutId);
+  if (!workout) return;
+  dialog.close?.();
+  showWorkoutEdit(workout);
+});
+
 document.querySelector("#post-workout-dialog")?.addEventListener("close", () => {
   if (trainingPlan) renderTypeDetail();
 });
@@ -2306,23 +3241,32 @@ progressionDialogForm?.addEventListener("submit", (event) => {
 
 async function initializeApp() {
   try {
-    const [planResponse, progressionResponse, trackingResponse, prerequisiteResponse] = await Promise.all([
+    const savedLoads = JSON.parse(localStorage.getItem(LOAD_PROGRESSION_KEY) || "{}");
+    if (savedLoads && typeof savedLoads === "object" && !Array.isArray(savedLoads)) loadProgressState = savedLoads;
+  } catch (error) {
+    console.warn("Could not load approved load progressions.", error);
+  }
+  try {
+    const [planResponse, progressionResponse, trackingResponse, prerequisiteResponse, libraryResponse] = await Promise.all([
       fetch("./training_plan.json"),
       fetch("./progressions.json"),
       fetch("./progress_tracking.json"),
       fetch("./skills-data.json"),
+      fetch("./exercise_library.json"),
     ]);
     if (!planResponse.ok) throw new Error(`Could not load training plan (${planResponse.status}).`);
     if (!progressionResponse.ok) throw new Error(`Could not load progression chains (${progressionResponse.status}).`);
     if (!trackingResponse.ok) throw new Error(`Could not load progress tracking (${trackingResponse.status}).`);
-    const [sourcePlan, progressions, tracking, prerequisiteData] = await Promise.all([
-      planResponse.json(), progressionResponse.json(), trackingResponse.json(), prerequisiteResponse.json(),
+    if (!libraryResponse.ok) throw new Error(`Could not load the exercise library (${libraryResponse.status}).`);
+    const [sourcePlan, progressions, tracking, prerequisiteData, library] = await Promise.all([
+      planResponse.json(), progressionResponse.json(), trackingResponse.json(), prerequisiteResponse.json(), libraryResponse.json(),
     ]);
+    exerciseCatalog = library.exercises || [];
     prerequisiteSkillCatalog = new Map((prerequisiteData.skills || []).map((skill) => [skill.id, skill]));
     loadChainProgressState(progressions, tracking);
     const plan = normalizeUpdatedTrainingPlan(sourcePlan);
     if (!isValidTrainingPlan(plan)) throw new Error("Training plan data has an invalid shape.");
-    trainingPlan = plan;
+    trainingPlan = loadCustomPlanOverrides(plan);
   } catch (error) {
     console.error("Could not load the training plan.", error);
   }
@@ -2336,12 +3280,28 @@ async function initializeApp() {
   }
   const dateInput = document.querySelector("#workout-date");
   if (dateInput) dateInput.value = localDateString();
+  restoreWorkoutDraft();
   renderTypeDetail();
   render();
+  try {
+    const reopenId = localStorage.getItem("training-log-reopen-workout-v1");
+    if (reopenId && new URLSearchParams(window.location.search).has("review")) {
+      localStorage.removeItem("training-log-reopen-workout-v1");
+      const workout = workouts.find((entry) => entry.id === reopenId);
+      if (workout) {
+        document.querySelector("#post-workout-dialog").dataset.workoutId = workout.id;
+        renderPostWorkoutSummary(workout);
+      }
+    }
+  } catch (error) {
+    console.warn("Could not reopen the saved workout recap.", error);
+  }
   if (!progressTrackingState?.seed?.prerequisite_review) {
     const showPrerequisites = () => openPrerequisiteReview(false);
     if (progressionDialog?.open) progressionDialog.addEventListener("close", showPrerequisites, { once: true });
-    else showPrerequisites();
+    else if (document.querySelector("#post-workout-dialog")?.open) {
+      document.querySelector("#post-workout-dialog").addEventListener("close", showPrerequisites, { once: true });
+    } else showPrerequisites();
   }
   revealApp();
 }

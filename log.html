@@ -55,6 +55,7 @@
           </div>
           <div id="progression-data-error" class="notice notice-error" role="alert" hidden></div>
           <div id="progression-storage-error" class="notice notice-error" role="alert" hidden></div>
+          <p id="workout-draft-status" class="workout-draft-status" role="status" hidden></p>
 
           <form id="workout-form">
             <fieldset class="type-picker">
@@ -143,17 +144,57 @@
       <div class="post-workout-content">
         <p class="eyebrow">SESSION COMPLETE</p>
         <h2 id="post-workout-title">Your training recap</h2>
+        <section id="post-workout-exercise-summary" class="post-workout-exercise-summary" aria-live="polite"></section>
         <section aria-labelledby="muscle-summary-title">
           <h3 id="muscle-summary-title" class="summary-section-title">TARGETED MUSCLES</h3>
-          <p class="summary-intro">Bars show the plan’s estimated set focus for this session; brighter red means more planned work.</p>
-          <div id="post-workout-muscles" class="muscle-summary-list"></div>
+          <p class="summary-intro">Front and back views show which areas this session targeted. Brighter red means more planned work.</p>
+          <div id="post-workout-muscles" class="recap-muscle-summary">
+            <svg class="recap-body-map" viewBox="0 0 320 270" role="img" aria-labelledby="recap-body-title recap-body-description">
+              <title id="recap-body-title">Front and back views of muscles targeted by the session</title>
+              <desc id="recap-body-description">Muscle regions brighten according to planned work.</desc>
+              <text class="recap-body-view-label" x="84" y="17">AURREALDEA</text><text class="recap-body-view-label" x="244" y="17">BIZKARRALDEA</text>
+              <g class="recap-body-figure" transform="translate(34 27)">
+                <circle class="recap-body-base" cx="50" cy="15" r="10"/><path class="recap-body-base" d="M44 25h12v10H44z"/>
+                <path class="recap-body-base" d="M38 35c-8 1-11 7-11 16l4 37c1 11 6 18 10 22l-2 18h22l-2-18c4-4 9-11 10-22l4-37c0-9-3-15-11-16-6 4-18 4-24 0z"/>
+                <path class="recap-body-base" d="M30 43c-6-1-9 2-11 9l-8 27c-3 13-6 24-8 35l3 5 5-4 8-19 7-16 9-23zM70 43c6-1 9 2 11 9l8 27c3 13 6 24 8 35l-3 5-5-4-8-19-7-16-9-23z"/>
+                <path class="recap-body-base" d="M42 126c-6 6-7 14-6 24l-5 26-4 28-2 27c3 4 8 3 10-1l9-26 5-27 2-24 3-23zM58 126c6 6 7 14 6 24l5 26 4 28 2 27c-3 4-8 3-10-1l-9-26-5-27-2-24-3-23z"/>
+                <g class="recap-body-region" data-recap-region="shoulders"><ellipse cx="30" cy="47" rx="8" ry="9"/><ellipse cx="70" cy="47" rx="8" ry="9"/></g>
+                <g class="recap-body-region" data-recap-region="chest"><path d="M37 48c4-4 10-4 13 0v17c-5 2-10 0-13-3zM63 48c-4-4-10-4-13 0v17c5 2 10 0 13-3z"/></g>
+                <g class="recap-body-region" data-recap-region="biceps"><path d="M22 54c4-3 8-2 10 2l-5 20-7 4-3-5zM78 54c-4-3-8-2-10 2l5 20 7 4 3-5z"/></g>
+                <g class="recap-body-region" data-recap-region="forearms"><path d="M12 82l8 2-7 27-7 7-3-4zM88 82l-8-2 7 27 7 7 3-4z"/></g>
+                <g class="recap-body-region" data-recap-region="serratus"><path d="M32 68l7 3-2 16-6 1-4-8zM68 68l-7-3 2 16 6 1 4-8z"/></g>
+                <g class="recap-body-region" data-recap-region="core"><path d="M43 68h14l2 38-9 6-9-6z"/></g>
+                <g class="recap-body-region" data-recap-region="obliques"><path d="M33 87l8-5 1 25-7 6-4-9zM67 87l-8-5-1 25 7 6 4-9z"/></g>
+                <g class="recap-body-region" data-recap-region="hip-flexors"><path d="M42 108h8l-1 17-8 3-3-7zM58 108h-8l1 17 8 3 3-7z"/></g>
+                <g class="recap-body-region" data-recap-region="quads"><path d="M39 132l10 2-3 34-8 10-5-5 4-26zM61 132l-10 2 3 34 8 10 5-5-4-26z"/></g>
+                <g class="recap-body-region" data-recap-region="adductors"><path d="M49 138l4 2-2 30-4 6-3-7zM51 138l-4 2 2 30 4 6 3-7z"/></g>
+                <g class="recap-body-region" data-recap-region="calves"><path d="M33 183l10 2-5 25-5 17-6-2 2-20zM67 183l-10-2 5 25 5 17 6-2-2-20z"/></g>
+              </g>
+              <g class="recap-body-figure" transform="translate(194 27)">
+                <circle class="recap-body-base" cx="50" cy="15" r="10"/><path class="recap-body-base" d="M44 25h12v10H44z"/>
+                <path class="recap-body-base" d="M38 35c-8 1-11 7-11 16l4 37c1 11 6 18 10 22l-2 18h22l-2-18c4-4 9-11 10-22l4-37c0-9-3-15-11-16-6 4-18 4-24 0z"/>
+                <path class="recap-body-base" d="M30 43c-6-1-9 2-11 9l-8 27c-3 13-6 24-8 35l3 5 5-4 8-19 7-16 9-23zM70 43c6-1 9 2 11 9l8 27c3 13 6 24 8 35l-3 5-5-4-8-19-7-16-9-23z"/>
+                <path class="recap-body-base" d="M42 126c-6 6-7 14-6 24l-5 26-4 28-2 27c3 4 8 3 10-1l9-26 5-27 2-24 3-23zM58 126c6 6 7 14 6 24l5 26 4 28 2 27c-3 4-8 3-10-1l-9-26-5-27-2-24-3-23z"/>
+                <g class="recap-body-region" data-recap-region="shoulders"><ellipse cx="30" cy="47" rx="8" ry="9"/><ellipse cx="70" cy="47" rx="8" ry="9"/></g>
+                <g class="recap-body-region" data-recap-region="triceps"><path d="M22 54c4-3 8-2 10 2l-5 20-7 4-3-5zM78 54c-4-3-8-2-10 2l5 20 7 4 3-5z"/></g>
+                <g class="recap-body-region" data-recap-region="forearms"><path d="M12 82l8 2-7 27-7 7-3-4zM88 82l-8-2 7 27 7 7 3-4z"/></g>
+                <g class="recap-body-region" data-recap-region="upper-back"><path d="M39 40c5 5 17 5 22 0l8 18-11 15H42L31 58z"/></g>
+                <g class="recap-body-region" data-recap-region="lats"><path d="M33 61l9 4-1 28-7 13-5-13zM67 61l-9 4 1 28 7 13 5-13z"/></g>
+                <g class="recap-body-region" data-recap-region="lower-back"><path d="M43 88h14l2 34-9 8-9-8z"/></g>
+                <g class="recap-body-region" data-recap-region="glutes"><path d="M40 125h10v20l-8 5-5-8zM60 125H50v20l8 5 5-8z"/></g>
+                <g class="recap-body-region" data-recap-region="hamstrings"><path d="M38 150l11 1-4 30-8 15-5-4 4-22zM62 150l-11 1 4 30 8 15 5-4-4-22z"/></g>
+                <g class="recap-body-region" data-recap-region="calves"><path d="M33 183l10 2-5 25-5 17-6-2 2-20zM67 183l-10-2 5 25 5 17 6-2-2-20z"/></g>
+              </g>
+            </svg>
+            <div id="post-workout-muscle-legend" class="recap-muscle-legend"></div>
+          </div>
         </section>
         <section aria-labelledby="progression-summary-title">
           <h3 id="progression-summary-title" class="summary-section-title">PROGRESSION REVIEW</h3>
           <p class="summary-intro">Review each suggestion. Approve a step to use it next time, or stay at your current step.</p>
           <div id="post-workout-progressions" class="post-workout-progression-list"></div>
         </section>
-        <button id="post-workout-close" class="submit-button" type="button"><span>DONE</span><span aria-hidden="true">✓</span></button>
+        <div class="post-workout-footer"><button id="post-workout-edit" class="progression-later-button" type="button">EDIT WORKOUT</button><button id="post-workout-close" class="submit-button" type="button"><span>DONE</span><span aria-hidden="true">✓</span></button></div>
       </div>
     </dialog>
     <dialog id="prerequisite-review-dialog" class="progression-confirmation-dialog" aria-labelledby="prerequisite-review-title" aria-describedby="prerequisite-review-copy">
@@ -167,6 +208,14 @@
           <button id="prerequisite-review-cancel" class="progression-later-button" type="button">NOT NOW</button>
           <button class="submit-button" type="submit"><span>SAVE AND CONTINUE</span><span aria-hidden="true">↗</span></button>
         </div>
+      </form>
+    </dialog>
+    <dialog id="workout-edit-dialog" class="workout-edit-dialog" aria-labelledby="workout-edit-title">
+      <form id="workout-edit-form" class="workout-edit-form">
+        <p class="eyebrow">SAIOA ZUZENDU</p><h2 id="workout-edit-title">Entrenamenduaren datuak</h2>
+        <div id="workout-edit-fields" class="workout-edit-fields"></div>
+        <p id="workout-edit-error" class="notice notice-error" role="alert" hidden></p>
+        <div class="workout-edit-actions"><button class="progression-later-button" type="button" data-close-workout-edit>UTZI</button><button class="submit-button" type="submit">GORDE</button></div>
       </form>
     </dialog>
     <script src="./app.js" defer></script>

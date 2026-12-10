@@ -102,6 +102,14 @@
         <span>ENTRENAMENDU-SAIOAK GAILU HONETAN GORDETZEN DIRA.</span>
       </footer>
     </div>
+    <dialog id="workout-edit-dialog" class="workout-edit-dialog" aria-labelledby="workout-edit-title">
+      <form id="workout-edit-form" class="workout-edit-form">
+        <p class="eyebrow">SAIOA ZUZENDU</p><h2 id="workout-edit-title">Entrenamenduaren datuak</h2>
+        <div id="workout-edit-fields" class="workout-edit-fields"></div>
+        <p id="workout-edit-error" class="notice notice-error" role="alert" hidden></p>
+        <div class="workout-edit-actions"><button class="progression-later-button" type="button" data-close-workout-edit>UTZI</button><button class="submit-button" type="submit">GORDE</button></div>
+      </form>
+    </dialog>
     <script src="./app.js" defer></script>
   </body>
 </html>
