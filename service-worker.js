@@ -1,24 +1,31 @@
 "use strict";
 
-const CACHE_NAME = "training-log-v43";
+const CACHE_NAME = "training-log-v48";
 const APP_FILES = [
   "./",
   "./index.html",
   "./log.html",
+  "./exercise-library.html",
   "./history.html",
   "./styles.css",
   "./startup.js",
+  "./live-reload.js",
   "./skills.html",
   "./skills.css",
   "./skills.js",
   "./skills-data.json",
   "./training-plan.json",
+  "./training_plan.json",
+  "./progressions.json",
+  "./progress_tracking.json",
+  "./exercise_library.json",
   "./calisthenics_skills.json",
   "./skill-progression-seed.json",
   ...Array.from({ length: 29 }, (_, index) =>
     `./images/skills/user/attachment-${String(index + 1).padStart(2, "0")}.jpg`
   ),
   "./app.js",
+  "./exercise-library.js",
   "./manifest.webmanifest",
   "./icon.svg",
 ];
@@ -50,14 +57,20 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) =>
-      cached || fetch(event.request).then((response) => {
+    (async () => {
+      const client = await self.clients.get(event.resultingClientId || event.clientId);
+      if (client && new URL(client.url).searchParams.get("dev") === "1") {
+        return fetch(event.request, { cache: "no-store" });
+      }
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      })
-    )
+      });
+    })()
   );
 });

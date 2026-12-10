@@ -1,0 +1,5650 @@
+{
+  "meta": {
+    "version": 1,
+    "links": {
+      "plan": "training_plan.json",
+      "library": "exercise_library.json"
+    },
+    "rules": {
+      "advance": "Loaded steps (any step with load_kg) advance after 1 session in which the full prescription is completed with clean form. Other steps need 2 consecutive weeks (holds, skills, flexibility) or 2 consecutive sessions (bodyweight rep ladders, runs).",
+      "regress": "Go to regress_to after 2 sessions with broken form on the main sets, or if elbow, wrist or biceps tendon pain reaches 4/10 the day after.",
+      "attempt_steps": "For handstand steps the metric is the best free hold in the block, not total time.",
+      "deload": "In a deload week keep the current step but halve sets for high-tendon exercises; do not count the week toward advancing or regressing.",
+      "missed_weeks": "A skipped week neither counts nor resets the counter.",
+      "tempo": "lowering-bottom pause-lifting-top pause, in seconds.",
+      "next_formats": "next is a step id in the same chain, an object pointing to another chain step, or null when the chain ends."
+    },
+    "statuses": {
+      "active": "In the current plan",
+      "optional": "Available but not scheduled",
+      "later": "Deferred until a priority skill is achieved"
+    }
+  },
+  "chains": {
+    "tuck_planche": {
+      "id": "tuck_planche",
+      "name": "Tuck planche to advanced tuck planche (parallettes, home)",
+      "goal": "Advanced tuck planche: 5 sets of 8 s",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "tuck_planche.6",
+      "note": null,
+      "steps": [
+        {
+          "id": "tuck_planche.1",
+          "index": 1,
+          "exercise": "tuck_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche.2",
+          "regress_to": null
+        },
+        {
+          "id": "tuck_planche.2",
+          "index": 2,
+          "exercise": "tuck_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 8
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche.3",
+          "regress_to": "tuck_planche.1"
+        },
+        {
+          "id": "tuck_planche.3",
+          "index": 3,
+          "exercise": "adv_tuck_planche",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 4
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": [
+            {
+              "exercise": "tuck_planche",
+              "prescription": {
+                "sets": 2,
+                "hold_s": 8
+              }
+            }
+          ],
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche.4",
+          "regress_to": "tuck_planche.2"
+        },
+        {
+          "id": "tuck_planche.4",
+          "index": 4,
+          "exercise": "adv_tuck_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 4
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche.5",
+          "regress_to": "tuck_planche.3"
+        },
+        {
+          "id": "tuck_planche.5",
+          "index": 5,
+          "exercise": "adv_tuck_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche.6",
+          "regress_to": "tuck_planche.4"
+        },
+        {
+          "id": "tuck_planche.6",
+          "index": 6,
+          "exercise": "adv_tuck_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 8
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": {
+            "chain": "straddle_planche",
+            "step": 1,
+            "status": "later"
+          },
+          "regress_to": "tuck_planche.5"
+        }
+      ]
+    },
+    "straddle_planche": {
+      "id": "straddle_planche",
+      "name": "Straddle planche",
+      "goal": "Straddle planche: 5 sets of 8 s",
+      "status": "later",
+      "kind": "goal",
+      "goal_step_id": "straddle_planche.5",
+      "note": null,
+      "steps": [
+        {
+          "id": "straddle_planche.1",
+          "index": 1,
+          "exercise": "straddle_planche",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 2
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_planche.2",
+          "regress_to": null
+        },
+        {
+          "id": "straddle_planche.2",
+          "index": 2,
+          "exercise": "straddle_planche",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 4
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_planche.3",
+          "regress_to": "straddle_planche.1"
+        },
+        {
+          "id": "straddle_planche.3",
+          "index": 3,
+          "exercise": "straddle_planche",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_planche.4",
+          "regress_to": "straddle_planche.2"
+        },
+        {
+          "id": "straddle_planche.4",
+          "index": 4,
+          "exercise": "straddle_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_planche.5",
+          "regress_to": "straddle_planche.3"
+        },
+        {
+          "id": "straddle_planche.5",
+          "index": 5,
+          "exercise": "straddle_planche",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 8
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "straddle_planche.4",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "tuck_planche_floor": {
+      "id": "tuck_planche_floor",
+      "name": "Tuck planche on the floor (park)",
+      "goal": "Maintain planche on park days",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": "Real planche progress happens at home on parallettes; the floor version keeps the skill alive.",
+      "steps": [
+        {
+          "id": "tuck_planche_floor.1",
+          "index": 1,
+          "exercise": "tuck_planche_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche_floor.2",
+          "regress_to": null
+        },
+        {
+          "id": "tuck_planche_floor.2",
+          "index": 2,
+          "exercise": "tuck_planche_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "tuck_planche_floor.3",
+          "regress_to": "tuck_planche_floor.1"
+        },
+        {
+          "id": "tuck_planche_floor.3",
+          "index": 3,
+          "exercise": "tuck_planche_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 8
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "tuck_planche_floor.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "planche_lean": {
+      "id": "planche_lean",
+      "name": "Planche lean (warm-up)",
+      "goal": "Maintain",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "planche_lean.1",
+          "index": 1,
+          "exercise": "planche_lean",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "planche_lean.2",
+          "regress_to": null
+        },
+        {
+          "id": "planche_lean.2",
+          "index": 2,
+          "exercise": "planche_lean",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "planche_lean.3",
+          "regress_to": "planche_lean.1"
+        },
+        {
+          "id": "planche_lean.3",
+          "index": 3,
+          "exercise": "planche_lean",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 30
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "planche_lean.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "weighted_pull_up": {
+      "id": "weighted_pull_up",
+      "name": "Weighted pull-up load ladder",
+      "goal": "5 reps at +20 kg (muscle-up strength)",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": null,
+      "note": "Add load only after 4x5 is clean for 2 sessions. Load is extra weight, not bodyweight.",
+      "steps": [
+        {
+          "id": "weighted_pull_up.1",
+          "index": 1,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 10
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.2",
+          "regress_to": null
+        },
+        {
+          "id": "weighted_pull_up.2",
+          "index": 2,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 5,
+            "load_kg": 10
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.3",
+          "regress_to": "weighted_pull_up.1"
+        },
+        {
+          "id": "weighted_pull_up.3",
+          "index": 3,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 12.5
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.4",
+          "regress_to": "weighted_pull_up.2"
+        },
+        {
+          "id": "weighted_pull_up.4",
+          "index": 4,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 5,
+            "load_kg": 12.5
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.5",
+          "regress_to": "weighted_pull_up.3"
+        },
+        {
+          "id": "weighted_pull_up.5",
+          "index": 5,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 15
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.6",
+          "regress_to": "weighted_pull_up.4"
+        },
+        {
+          "id": "weighted_pull_up.6",
+          "index": 6,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 5,
+            "load_kg": 15
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.7",
+          "regress_to": "weighted_pull_up.5"
+        },
+        {
+          "id": "weighted_pull_up.7",
+          "index": 7,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 17.5
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.8",
+          "regress_to": "weighted_pull_up.6"
+        },
+        {
+          "id": "weighted_pull_up.8",
+          "index": 8,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 5,
+            "load_kg": 17.5
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.9",
+          "regress_to": "weighted_pull_up.7"
+        },
+        {
+          "id": "weighted_pull_up.9",
+          "index": 9,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 20
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pull_up.10",
+          "regress_to": "weighted_pull_up.8"
+        },
+        {
+          "id": "weighted_pull_up.10",
+          "index": 10,
+          "exercise": "weighted_pull_up",
+          "prescription": {
+            "sets": 4,
+            "reps": 5,
+            "load_kg": 20
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "weighted_pull_up.9",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "weighted_dip": {
+      "id": "weighted_dip",
+      "name": "Weighted dip load ladder",
+      "goal": "3 x 8 at +25 kg",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": null,
+      "note": "Your load cap depends on your equipment (dumbbell and backpack). If you cannot load more, slow the lowering to 4 s instead.",
+      "steps": [
+        {
+          "id": "weighted_dip.1",
+          "index": 1,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 15
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.2",
+          "regress_to": null
+        },
+        {
+          "id": "weighted_dip.2",
+          "index": 2,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "load_kg": 15
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.3",
+          "regress_to": "weighted_dip.1"
+        },
+        {
+          "id": "weighted_dip.3",
+          "index": 3,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 7,
+            "load_kg": 15
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.4",
+          "regress_to": "weighted_dip.2"
+        },
+        {
+          "id": "weighted_dip.4",
+          "index": 4,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 15
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.5",
+          "regress_to": "weighted_dip.3"
+        },
+        {
+          "id": "weighted_dip.5",
+          "index": 5,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 17.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.6",
+          "regress_to": "weighted_dip.4"
+        },
+        {
+          "id": "weighted_dip.6",
+          "index": 6,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "load_kg": 17.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.7",
+          "regress_to": "weighted_dip.5"
+        },
+        {
+          "id": "weighted_dip.7",
+          "index": 7,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 7,
+            "load_kg": 17.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.8",
+          "regress_to": "weighted_dip.6"
+        },
+        {
+          "id": "weighted_dip.8",
+          "index": 8,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 17.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.9",
+          "regress_to": "weighted_dip.7"
+        },
+        {
+          "id": "weighted_dip.9",
+          "index": 9,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 20
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.10",
+          "regress_to": "weighted_dip.8"
+        },
+        {
+          "id": "weighted_dip.10",
+          "index": 10,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "load_kg": 20
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.11",
+          "regress_to": "weighted_dip.9"
+        },
+        {
+          "id": "weighted_dip.11",
+          "index": 11,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 7,
+            "load_kg": 20
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.12",
+          "regress_to": "weighted_dip.10"
+        },
+        {
+          "id": "weighted_dip.12",
+          "index": 12,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 20
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.13",
+          "regress_to": "weighted_dip.11"
+        },
+        {
+          "id": "weighted_dip.13",
+          "index": 13,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 22.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.14",
+          "regress_to": "weighted_dip.12"
+        },
+        {
+          "id": "weighted_dip.14",
+          "index": 14,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "load_kg": 22.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.15",
+          "regress_to": "weighted_dip.13"
+        },
+        {
+          "id": "weighted_dip.15",
+          "index": 15,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 7,
+            "load_kg": 22.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.16",
+          "regress_to": "weighted_dip.14"
+        },
+        {
+          "id": "weighted_dip.16",
+          "index": 16,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 22.5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.17",
+          "regress_to": "weighted_dip.15"
+        },
+        {
+          "id": "weighted_dip.17",
+          "index": 17,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 25
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.18",
+          "regress_to": "weighted_dip.16"
+        },
+        {
+          "id": "weighted_dip.18",
+          "index": 18,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "load_kg": 25
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.19",
+          "regress_to": "weighted_dip.17"
+        },
+        {
+          "id": "weighted_dip.19",
+          "index": 19,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 7,
+            "load_kg": 25
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_dip.20",
+          "regress_to": "weighted_dip.18"
+        },
+        {
+          "id": "weighted_dip.20",
+          "index": 20,
+          "exercise": "weighted_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 25
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "weighted_dip.19",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "dumbbell_row": {
+      "id": "dumbbell_row",
+      "name": "Single-arm dumbbell row",
+      "goal": "Maintain upper-back volume",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": "Tempo is lowering-bottom pause-lifting-top pause, in seconds. The 20 kg start load is an estimate; adjust it.",
+      "steps": [
+        {
+          "id": "dumbbell_row.1",
+          "index": 1,
+          "exercise": "dumbbell_row_single_arm",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "dumbbell_row.2",
+          "regress_to": null
+        },
+        {
+          "id": "dumbbell_row.2",
+          "index": 2,
+          "exercise": "dumbbell_row_single_arm",
+          "prescription": {
+            "sets": 3,
+            "reps": 12,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "dumbbell_row.3",
+          "regress_to": "dumbbell_row.1"
+        },
+        {
+          "id": "dumbbell_row.3",
+          "index": 3,
+          "exercise": "dumbbell_row_single_arm",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "tempo": "3-0-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "dumbbell_row.4",
+          "regress_to": "dumbbell_row.2"
+        },
+        {
+          "id": "dumbbell_row.4",
+          "index": 4,
+          "exercise": "dumbbell_row_single_arm",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "tempo": "2-0-1-2",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "dumbbell_row.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "bulgarian": {
+      "id": "bulgarian",
+      "name": "Dumbbell Bulgarian split squat",
+      "goal": "Strong single-leg base",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": "Load is per hand (2 x 20 kg).",
+      "steps": [
+        {
+          "id": "bulgarian.1",
+          "index": 1,
+          "exercise": "bulgarian_split_squat_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 20,
+            "tempo": "3-0-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "bulgarian.2",
+          "regress_to": null
+        },
+        {
+          "id": "bulgarian.2",
+          "index": 2,
+          "exercise": "bulgarian_split_squat_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "tempo": "3-0-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "bulgarian.3",
+          "regress_to": "bulgarian.1"
+        },
+        {
+          "id": "bulgarian.3",
+          "index": 3,
+          "exercise": "bulgarian_split_squat_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "tempo": "3-2-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "bulgarian.4",
+          "regress_to": "bulgarian.2"
+        },
+        {
+          "id": "bulgarian.4",
+          "index": 4,
+          "exercise": "bulgarian_split_squat_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 20,
+            "tempo": "5-2-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": {
+            "chain": "weighted_pistol",
+            "step": 1,
+            "status": "optional"
+          },
+          "regress_to": "bulgarian.3"
+        }
+      ]
+    },
+    "weighted_pistol": {
+      "id": "weighted_pistol",
+      "name": "Pistol squat to weighted pistol (home)",
+      "goal": "Weighted pistol with 20 kg",
+      "status": "optional",
+      "kind": "goal",
+      "goal_step_id": "weighted_pistol.6",
+      "note": null,
+      "steps": [
+        {
+          "id": "weighted_pistol.1",
+          "index": 1,
+          "exercise": "pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "weighted_pistol.2",
+          "regress_to": null
+        },
+        {
+          "id": "weighted_pistol.2",
+          "index": 2,
+          "exercise": "pistol_squat_tempo",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "weighted_pistol.3",
+          "regress_to": "weighted_pistol.1"
+        },
+        {
+          "id": "weighted_pistol.3",
+          "index": 3,
+          "exercise": "weighted_pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pistol.4",
+          "regress_to": "weighted_pistol.2"
+        },
+        {
+          "id": "weighted_pistol.4",
+          "index": 4,
+          "exercise": "weighted_pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pistol.5",
+          "regress_to": "weighted_pistol.3"
+        },
+        {
+          "id": "weighted_pistol.5",
+          "index": 5,
+          "exercise": "weighted_pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 15,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "weighted_pistol.6",
+          "regress_to": "weighted_pistol.4"
+        },
+        {
+          "id": "weighted_pistol.6",
+          "index": 6,
+          "exercise": "weighted_pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "weighted_pistol.5",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "pistol_park": {
+      "id": "pistol_park",
+      "name": "Pistol squat (park, bodyweight only)",
+      "goal": "Maintain leg strength at the park",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "pistol_park.1",
+          "index": 1,
+          "exercise": "pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pistol_park.2",
+          "regress_to": null
+        },
+        {
+          "id": "pistol_park.2",
+          "index": 2,
+          "exercise": "pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pistol_park.3",
+          "regress_to": "pistol_park.1"
+        },
+        {
+          "id": "pistol_park.3",
+          "index": 3,
+          "exercise": "pistol_squat",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pistol_park.4",
+          "regress_to": "pistol_park.2"
+        },
+        {
+          "id": "pistol_park.4",
+          "index": 4,
+          "exercise": "pistol_squat_tempo",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "pistol_park.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "single_leg_calf": {
+      "id": "single_leg_calf",
+      "name": "Single-leg calf raise",
+      "goal": "Calf and Achilles strength",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "single_leg_calf.1",
+          "index": 1,
+          "exercise": "single_leg_calf_raise",
+          "prescription": {
+            "sets": 3,
+            "reps": 15,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "single_leg_calf.2",
+          "regress_to": null
+        },
+        {
+          "id": "single_leg_calf.2",
+          "index": 2,
+          "exercise": "single_leg_calf_raise",
+          "prescription": {
+            "sets": 3,
+            "reps": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "single_leg_calf.3",
+          "regress_to": "single_leg_calf.1"
+        },
+        {
+          "id": "single_leg_calf.3",
+          "index": 3,
+          "exercise": "single_leg_calf_raise_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 12,
+            "load_kg": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_calf.4",
+          "regress_to": "single_leg_calf.2"
+        },
+        {
+          "id": "single_leg_calf.4",
+          "index": 4,
+          "exercise": "single_leg_calf_raise_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 15,
+            "load_kg": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_calf.5",
+          "regress_to": "single_leg_calf.3"
+        },
+        {
+          "id": "single_leg_calf.5",
+          "index": 5,
+          "exercise": "single_leg_calf_raise_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 12,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_calf.6",
+          "regress_to": "single_leg_calf.4"
+        },
+        {
+          "id": "single_leg_calf.6",
+          "index": 6,
+          "exercise": "single_leg_calf_raise_dumbbell",
+          "prescription": {
+            "sets": 3,
+            "reps": 15,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "single_leg_calf.5",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "l_sit_parallettes": {
+      "id": "l_sit_parallettes",
+      "name": "L-sit on parallettes (home)",
+      "goal": "L-sit on parallettes: 4 sets of 20 s",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "l_sit_parallettes.3",
+      "note": null,
+      "steps": [
+        {
+          "id": "l_sit_parallettes.1",
+          "index": 1,
+          "exercise": "l_sit_parallettes",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_parallettes.2",
+          "regress_to": null
+        },
+        {
+          "id": "l_sit_parallettes.2",
+          "index": 2,
+          "exercise": "l_sit_parallettes",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 15
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_parallettes.3",
+          "regress_to": "l_sit_parallettes.1"
+        },
+        {
+          "id": "l_sit_parallettes.3",
+          "index": 3,
+          "exercise": "l_sit_parallettes",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 20
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": {
+            "chain": "straddle_v_sit",
+            "step": 1,
+            "status": "later"
+          },
+          "regress_to": "l_sit_parallettes.2"
+        }
+      ]
+    },
+    "l_sit_floor_ladder": {
+      "id": "l_sit_floor_ladder",
+      "name": "L-sit on the floor (park, no parallettes)",
+      "goal": "Floor L-sit: 4 sets of 15 s",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "l_sit_floor_ladder.11",
+      "note": "Steps 1-3 are compression drills; step 4 onward lifts the body.",
+      "steps": [
+        {
+          "id": "l_sit_floor_ladder.1",
+          "index": 1,
+          "exercise": "seated_one_leg_raise",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "l_sit_floor_ladder.2",
+          "regress_to": null
+        },
+        {
+          "id": "l_sit_floor_ladder.2",
+          "index": 2,
+          "exercise": "seated_both_leg_raise",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "l_sit_floor_ladder.3",
+          "regress_to": "l_sit_floor_ladder.1"
+        },
+        {
+          "id": "l_sit_floor_ladder.3",
+          "index": 3,
+          "exercise": "seated_v_sit_lowering",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "l_sit_floor_ladder.4",
+          "regress_to": "l_sit_floor_ladder.2"
+        },
+        {
+          "id": "l_sit_floor_ladder.4",
+          "index": 4,
+          "exercise": "l_sit_feet_on_ground",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.5",
+          "regress_to": "l_sit_floor_ladder.3"
+        },
+        {
+          "id": "l_sit_floor_ladder.5",
+          "index": 5,
+          "exercise": "tucked_l_sit",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.6",
+          "regress_to": "l_sit_floor_ladder.4"
+        },
+        {
+          "id": "l_sit_floor_ladder.6",
+          "index": 6,
+          "exercise": "tucked_l_sit",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 15
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.7",
+          "regress_to": "l_sit_floor_ladder.5"
+        },
+        {
+          "id": "l_sit_floor_ladder.7",
+          "index": 7,
+          "exercise": "one_leg_l_sit",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10,
+            "per_side": true
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.8",
+          "regress_to": "l_sit_floor_ladder.6"
+        },
+        {
+          "id": "l_sit_floor_ladder.8",
+          "index": 8,
+          "exercise": "one_leg_l_sit",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 15,
+            "per_side": true
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.9",
+          "regress_to": "l_sit_floor_ladder.7"
+        },
+        {
+          "id": "l_sit_floor_ladder.9",
+          "index": 9,
+          "exercise": "l_sit_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.10",
+          "regress_to": "l_sit_floor_ladder.8"
+        },
+        {
+          "id": "l_sit_floor_ladder.10",
+          "index": 10,
+          "exercise": "l_sit_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "l_sit_floor_ladder.11",
+          "regress_to": "l_sit_floor_ladder.9"
+        },
+        {
+          "id": "l_sit_floor_ladder.11",
+          "index": 11,
+          "exercise": "l_sit_floor",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 15
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "l_sit_floor_ladder.10",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "compression": {
+      "id": "compression",
+      "name": "Compression drill",
+      "goal": "Compression strength for L-sit and handstand",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "compression.1",
+          "index": 1,
+          "exercise": "seated_v_sit_lowering",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "compression.2",
+          "regress_to": null
+        },
+        {
+          "id": "compression.2",
+          "index": 2,
+          "exercise": "seated_v_sit_lowering",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "compression.3",
+          "regress_to": "compression.1"
+        },
+        {
+          "id": "compression.3",
+          "index": 3,
+          "exercise": "compression_lift_pike",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "compression.4",
+          "regress_to": "compression.2"
+        },
+        {
+          "id": "compression.4",
+          "index": 4,
+          "exercise": "straddle_lift_off",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "compression.5",
+          "regress_to": "compression.3"
+        },
+        {
+          "id": "compression.5",
+          "index": 5,
+          "exercise": "straddle_lift_off",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": {
+            "chain": "straddle_v_sit",
+            "step": 1,
+            "status": "later"
+          },
+          "regress_to": "compression.4"
+        }
+      ]
+    },
+    "straddle_v_sit": {
+      "id": "straddle_v_sit",
+      "name": "Straddle L-sit to straddle V-sit",
+      "goal": "Straddle V-sit: 3 sets of 5 s",
+      "status": "later",
+      "kind": "goal",
+      "goal_step_id": "straddle_v_sit.8",
+      "note": null,
+      "steps": [
+        {
+          "id": "straddle_v_sit.1",
+          "index": 1,
+          "exercise": "straddle_lift_off",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.2",
+          "regress_to": null
+        },
+        {
+          "id": "straddle_v_sit.2",
+          "index": 2,
+          "exercise": "straddle_l_sit_parallettes",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.3",
+          "regress_to": "straddle_v_sit.1"
+        },
+        {
+          "id": "straddle_v_sit.3",
+          "index": 3,
+          "exercise": "straddle_l_sit_parallettes",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.4",
+          "regress_to": "straddle_v_sit.2"
+        },
+        {
+          "id": "straddle_v_sit.4",
+          "index": 4,
+          "exercise": "straddle_l_sit_parallettes",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 15
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.5",
+          "regress_to": "straddle_v_sit.3"
+        },
+        {
+          "id": "straddle_v_sit.5",
+          "index": 5,
+          "exercise": "straddle_l_sit",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.6",
+          "regress_to": "straddle_v_sit.4"
+        },
+        {
+          "id": "straddle_v_sit.6",
+          "index": 6,
+          "exercise": "straddle_l_sit",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 15
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.7",
+          "regress_to": "straddle_v_sit.5"
+        },
+        {
+          "id": "straddle_v_sit.7",
+          "index": 7,
+          "exercise": "straddle_v_sit",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 3
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "straddle_v_sit.8",
+          "regress_to": "straddle_v_sit.6"
+        },
+        {
+          "id": "straddle_v_sit.8",
+          "index": 8,
+          "exercise": "straddle_v_sit",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "straddle_v_sit.7",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "nordic": {
+      "id": "nordic",
+      "name": "Nordic curl",
+      "goal": "Hamstring tendon health for sprinting",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": "If you cannot do 2 x 5, regress to the assisted Nordic curl (2 x 8).",
+      "steps": [
+        {
+          "id": "nordic.1",
+          "index": 1,
+          "exercise": "nordic_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "nordic.2",
+          "regress_to": null
+        },
+        {
+          "id": "nordic.2",
+          "index": 2,
+          "exercise": "nordic_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 6
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "nordic.3",
+          "regress_to": "nordic.1"
+        },
+        {
+          "id": "nordic.3",
+          "index": 3,
+          "exercise": "nordic_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "nordic.4",
+          "regress_to": "nordic.2"
+        },
+        {
+          "id": "nordic.4",
+          "index": 4,
+          "exercise": "nordic_curl",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "nordic.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "single_leg_hip_thrust": {
+      "id": "single_leg_hip_thrust",
+      "name": "Single-leg hip thrust",
+      "goal": "Posterior-chain strength",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "single_leg_hip_thrust.1",
+          "index": 1,
+          "exercise": "single_leg_hip_thrust",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.2",
+          "regress_to": null
+        },
+        {
+          "id": "single_leg_hip_thrust.2",
+          "index": 2,
+          "exercise": "single_leg_hip_thrust",
+          "prescription": {
+            "sets": 2,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.3",
+          "regress_to": "single_leg_hip_thrust.1"
+        },
+        {
+          "id": "single_leg_hip_thrust.3",
+          "index": 3,
+          "exercise": "single_leg_hip_thrust",
+          "prescription": {
+            "sets": 2,
+            "reps": 12,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.4",
+          "regress_to": "single_leg_hip_thrust.2"
+        },
+        {
+          "id": "single_leg_hip_thrust.4",
+          "index": 4,
+          "exercise": "single_leg_hip_thrust_dumbbell",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "load_kg": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.5",
+          "regress_to": "single_leg_hip_thrust.3"
+        },
+        {
+          "id": "single_leg_hip_thrust.5",
+          "index": 5,
+          "exercise": "single_leg_hip_thrust_dumbbell",
+          "prescription": {
+            "sets": 2,
+            "reps": 10,
+            "load_kg": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.6",
+          "regress_to": "single_leg_hip_thrust.4"
+        },
+        {
+          "id": "single_leg_hip_thrust.6",
+          "index": 6,
+          "exercise": "single_leg_hip_thrust_dumbbell",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "single_leg_hip_thrust.7",
+          "regress_to": "single_leg_hip_thrust.5"
+        },
+        {
+          "id": "single_leg_hip_thrust.7",
+          "index": 7,
+          "exercise": "single_leg_hip_thrust_dumbbell",
+          "prescription": {
+            "sets": 2,
+            "reps": 10,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "single_leg_hip_thrust.6",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "pike_push_up": {
+      "id": "pike_push_up",
+      "name": "Pike push-up progression (shoulder pressing for handstand)",
+      "goal": "Deep pike push-up on parallettes: 3 sets of 10",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "pike_push_up.9",
+      "note": "Starts at the feet-elevated step because you already do wall HSPU. Regress to the floor pike push-up if 3 x 6 breaks form. It shares the shoulders and wrists with planche, so keep it 2 reps from failure.",
+      "steps": [
+        {
+          "id": "pike_push_up.1",
+          "index": 1,
+          "exercise": "pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.2",
+          "regress_to": null
+        },
+        {
+          "id": "pike_push_up.2",
+          "index": 2,
+          "exercise": "pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.3",
+          "regress_to": "pike_push_up.1"
+        },
+        {
+          "id": "pike_push_up.3",
+          "index": 3,
+          "exercise": "pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 12
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.4",
+          "regress_to": "pike_push_up.2"
+        },
+        {
+          "id": "pike_push_up.4",
+          "index": 4,
+          "exercise": "elevated_pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 6
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.5",
+          "regress_to": "pike_push_up.3"
+        },
+        {
+          "id": "pike_push_up.5",
+          "index": 5,
+          "exercise": "elevated_pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.6",
+          "regress_to": "pike_push_up.4"
+        },
+        {
+          "id": "pike_push_up.6",
+          "index": 6,
+          "exercise": "elevated_pike_push_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.7",
+          "regress_to": "pike_push_up.5"
+        },
+        {
+          "id": "pike_push_up.7",
+          "index": 7,
+          "exercise": "deep_pike_push_up_parallettes",
+          "prescription": {
+            "sets": 3,
+            "reps": 6
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.8",
+          "regress_to": "pike_push_up.6"
+        },
+        {
+          "id": "pike_push_up.8",
+          "index": 8,
+          "exercise": "deep_pike_push_up_parallettes",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "pike_push_up.9",
+          "regress_to": "pike_push_up.7"
+        },
+        {
+          "id": "pike_push_up.9",
+          "index": 9,
+          "exercise": "deep_pike_push_up_parallettes",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "pike_push_up.8",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "face_pull": {
+      "id": "face_pull",
+      "name": "Band face pull",
+      "goal": "Rear delt and cuff volume",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "face_pull.1",
+          "index": 1,
+          "exercise": "face_pull_band",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": "Light band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "face_pull.2",
+          "regress_to": null
+        },
+        {
+          "id": "face_pull.2",
+          "index": 2,
+          "exercise": "face_pull_band",
+          "prescription": {
+            "sets": 2,
+            "reps": 20
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": "Light band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "face_pull.3",
+          "regress_to": "face_pull.1"
+        },
+        {
+          "id": "face_pull.3",
+          "index": 3,
+          "exercise": "face_pull_band",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "face_pull.4",
+          "regress_to": "face_pull.2"
+        },
+        {
+          "id": "face_pull.4",
+          "index": 4,
+          "exercise": "face_pull_band",
+          "prescription": {
+            "sets": 2,
+            "reps": 20
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "face_pull.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "copenhagen": {
+      "id": "copenhagen",
+      "name": "Copenhagen plank",
+      "goal": "Adductor and side-core strength",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "copenhagen.1",
+          "index": 1,
+          "exercise": "copenhagen_plank",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "copenhagen.2",
+          "regress_to": null
+        },
+        {
+          "id": "copenhagen.2",
+          "index": 2,
+          "exercise": "copenhagen_plank",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 30,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "copenhagen.3",
+          "regress_to": "copenhagen.1"
+        },
+        {
+          "id": "copenhagen.3",
+          "index": 3,
+          "exercise": "copenhagen_plank",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 40,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "copenhagen.4",
+          "regress_to": "copenhagen.2"
+        },
+        {
+          "id": "copenhagen.4",
+          "index": 4,
+          "exercise": "copenhagen_hip_raise",
+          "prescription": {
+            "sets": 2,
+            "reps": 6,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "copenhagen.5",
+          "regress_to": "copenhagen.3"
+        },
+        {
+          "id": "copenhagen.5",
+          "index": 5,
+          "exercise": "copenhagen_hip_raise",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "copenhagen.6",
+          "regress_to": "copenhagen.4"
+        },
+        {
+          "id": "copenhagen.6",
+          "index": 6,
+          "exercise": "copenhagen_hip_raise",
+          "prescription": {
+            "sets": 2,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "copenhagen.5",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "chest_to_bar": {
+      "id": "chest_to_bar",
+      "name": "Chest-to-bar pull-up (home balcony bar)",
+      "goal": "5 sets of 5 chest-to-bar pull-ups",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "chest_to_bar.3",
+      "note": null,
+      "steps": [
+        {
+          "id": "chest_to_bar.1",
+          "index": 1,
+          "exercise": "chest_to_bar_pull_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "chest_to_bar.2",
+          "regress_to": null
+        },
+        {
+          "id": "chest_to_bar.2",
+          "index": 2,
+          "exercise": "chest_to_bar_pull_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 4
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "chest_to_bar.3",
+          "regress_to": "chest_to_bar.1"
+        },
+        {
+          "id": "chest_to_bar.3",
+          "index": 3,
+          "exercise": "chest_to_bar_pull_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": {
+            "chain": "muscle_up",
+            "step": 1,
+            "status": "ready"
+          },
+          "regress_to": "chest_to_bar.2"
+        }
+      ]
+    },
+    "false_grip": {
+      "id": "false_grip",
+      "name": "False grip",
+      "goal": "False grip pull-up: 3 sets of 5",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "false_grip.5",
+      "note": null,
+      "steps": [
+        {
+          "id": "false_grip.1",
+          "index": 1,
+          "exercise": "false_grip_hang",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 15
+          },
+          "rest_s": 90,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "false_grip.2",
+          "regress_to": null
+        },
+        {
+          "id": "false_grip.2",
+          "index": 2,
+          "exercise": "false_grip_hang",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 20
+          },
+          "rest_s": 90,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "false_grip.3",
+          "regress_to": "false_grip.1"
+        },
+        {
+          "id": "false_grip.3",
+          "index": 3,
+          "exercise": "false_grip_hang",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 30
+          },
+          "rest_s": 90,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "false_grip.4",
+          "regress_to": "false_grip.2"
+        },
+        {
+          "id": "false_grip.4",
+          "index": 4,
+          "exercise": "false_grip_pull_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 3
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "false_grip.5",
+          "regress_to": "false_grip.3"
+        },
+        {
+          "id": "false_grip.5",
+          "index": 5,
+          "exercise": "false_grip_pull_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "false_grip.4",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "high_pull_up": {
+      "id": "high_pull_up",
+      "name": "High pull-up (park)",
+      "goal": "Explosive pull to the belt: 5 sets of 3",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "high_pull_up.4",
+      "note": "Explosive work: stop the set when bar speed drops.",
+      "steps": [
+        {
+          "id": "high_pull_up.1",
+          "index": 1,
+          "exercise": "high_pull_up_chest",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "high_pull_up.2",
+          "regress_to": null
+        },
+        {
+          "id": "high_pull_up.2",
+          "index": 2,
+          "exercise": "high_pull_up_chest",
+          "prescription": {
+            "sets": 5,
+            "reps": 4
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "high_pull_up.3",
+          "regress_to": "high_pull_up.1"
+        },
+        {
+          "id": "high_pull_up.3",
+          "index": 3,
+          "exercise": "high_pull_up_belt",
+          "prescription": {
+            "sets": 5,
+            "reps": 2
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "high_pull_up.4",
+          "regress_to": "high_pull_up.2"
+        },
+        {
+          "id": "high_pull_up.4",
+          "index": 4,
+          "exercise": "high_pull_up_belt",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "high_pull_up.3",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "muscle_up": {
+      "id": "muscle_up",
+      "name": "Muscle-up (park)",
+      "goal": "First strict muscle-up",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "muscle_up.5",
+      "note": null,
+      "steps": [
+        {
+          "id": "muscle_up.1",
+          "index": 1,
+          "exercise": "muscle_up_negative",
+          "prescription": {
+            "sets": 3,
+            "reps": 3,
+            "tempo": "5-0-0-0"
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.2",
+          "regress_to": null
+        },
+        {
+          "id": "muscle_up.2",
+          "index": 2,
+          "exercise": "muscle_up_negative",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "tempo": "5-0-0-0"
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.3",
+          "regress_to": "muscle_up.1"
+        },
+        {
+          "id": "muscle_up.3",
+          "index": 3,
+          "exercise": "band_assisted_muscle_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.4",
+          "regress_to": "muscle_up.2"
+        },
+        {
+          "id": "muscle_up.4",
+          "index": 4,
+          "exercise": "band_assisted_muscle_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 150,
+          "unit": "sessions",
+          "note": "Use a lighter band than the previous step",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.5",
+          "regress_to": "muscle_up.3"
+        },
+        {
+          "id": "muscle_up.5",
+          "index": 5,
+          "exercise": "strict_muscle_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 1
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.6",
+          "regress_to": "muscle_up.4"
+        },
+        {
+          "id": "muscle_up.6",
+          "index": 6,
+          "exercise": "strict_muscle_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 2
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "muscle_up.7",
+          "regress_to": "muscle_up.5"
+        },
+        {
+          "id": "muscle_up.7",
+          "index": 7,
+          "exercise": "strict_muscle_up",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 180,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "muscle_up.6",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "straight_bar_dip": {
+      "id": "straight_bar_dip",
+      "name": "Straight-bar dip (park)",
+      "goal": "Dip strength for the muscle-up transition",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "straight_bar_dip.1",
+          "index": 1,
+          "exercise": "straight_bar_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "tempo": "3-0-1-0"
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "straight_bar_dip.2",
+          "regress_to": null
+        },
+        {
+          "id": "straight_bar_dip.2",
+          "index": 2,
+          "exercise": "straight_bar_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "tempo": "3-0-1-0"
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "straight_bar_dip.3",
+          "regress_to": "straight_bar_dip.1"
+        },
+        {
+          "id": "straight_bar_dip.3",
+          "index": 3,
+          "exercise": "straight_bar_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "tempo": "3-0-1-0"
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "straight_bar_dip.4",
+          "regress_to": "straight_bar_dip.2"
+        },
+        {
+          "id": "straight_bar_dip.4",
+          "index": 4,
+          "exercise": "straight_bar_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "tempo": "5-0-1-0"
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "straight_bar_dip.5",
+          "regress_to": "straight_bar_dip.3"
+        },
+        {
+          "id": "straight_bar_dip.5",
+          "index": 5,
+          "exercise": "straight_bar_dip",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "tempo": "3-2-1-0"
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "straight_bar_dip.4",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "handstand": {
+      "id": "handstand",
+      "name": "Handstand",
+      "goal": "Freestanding handstand: 30 s",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "handstand.6",
+      "note": "Step 1 is the regression. Attempt steps are timed blocks (10 or 12 min) with 60 s rest between attempts.",
+      "steps": [
+        {
+          "id": "handstand.1",
+          "index": 1,
+          "exercise": "chest_to_wall_handstand",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 30
+          },
+          "rest_s": 120,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.2",
+          "regress_to": null
+        },
+        {
+          "id": "handstand.2",
+          "index": 2,
+          "exercise": "kick_up_practice",
+          "prescription": {
+            "attempts": 10,
+            "target_free_hold_s": 3
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 3,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.3",
+          "regress_to": "handstand.1"
+        },
+        {
+          "id": "handstand.3",
+          "index": 3,
+          "exercise": "freestanding_handstand",
+          "prescription": {
+            "attempts": 8,
+            "target_free_hold_s": 5
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 5,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.4",
+          "regress_to": "handstand.2"
+        },
+        {
+          "id": "handstand.4",
+          "index": 4,
+          "exercise": "freestanding_handstand",
+          "prescription": {
+            "attempts": 8,
+            "target_free_hold_s": 10
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 10,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.5",
+          "regress_to": "handstand.3"
+        },
+        {
+          "id": "handstand.5",
+          "index": 5,
+          "exercise": "freestanding_handstand",
+          "prescription": {
+            "attempts": 8,
+            "target_free_hold_s": 20
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 20,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.6",
+          "regress_to": "handstand.4"
+        },
+        {
+          "id": "handstand.6",
+          "index": 6,
+          "exercise": "freestanding_handstand",
+          "prescription": {
+            "attempts": 6,
+            "target_free_hold_s": 30
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 30,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "handstand.7",
+          "regress_to": "handstand.5"
+        },
+        {
+          "id": "handstand.7",
+          "index": 7,
+          "exercise": "freestanding_handstand",
+          "prescription": {
+            "attempts": 4,
+            "target_free_hold_s": 60
+          },
+          "rest_s": 60,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "metric": "best_free_hold_s",
+            "target": 60,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "handstand.6",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "sprint": {
+      "id": "sprint",
+      "name": "Sprint",
+      "goal": "Speed",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "sprint.1",
+          "index": 1,
+          "exercise": "sprint_30m",
+          "prescription": {
+            "sets": 6,
+            "distance_m": 30
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "sprint.2",
+          "regress_to": null
+        },
+        {
+          "id": "sprint.2",
+          "index": 2,
+          "exercise": "sprint_40m",
+          "prescription": {
+            "sets": 6,
+            "distance_m": 40
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "sprint.3",
+          "regress_to": "sprint.1"
+        },
+        {
+          "id": "sprint.3",
+          "index": 3,
+          "exercise": "sprint_40m",
+          "prescription": {
+            "sets": 8,
+            "distance_m": 40
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "sprint.4",
+          "regress_to": "sprint.2"
+        },
+        {
+          "id": "sprint.4",
+          "index": 4,
+          "exercise": "sprint_60m",
+          "prescription": {
+            "sets": 6,
+            "distance_m": 60
+          },
+          "rest_s": 120,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "sprint.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "broad_jump": {
+      "id": "broad_jump",
+      "name": "Jumps",
+      "goal": "Power",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "broad_jump.1",
+          "index": 1,
+          "exercise": "broad_jump",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "broad_jump.2",
+          "regress_to": null
+        },
+        {
+          "id": "broad_jump.2",
+          "index": 2,
+          "exercise": "broad_jump",
+          "prescription": {
+            "sets": 4,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "broad_jump.3",
+          "regress_to": "broad_jump.1"
+        },
+        {
+          "id": "broad_jump.3",
+          "index": 3,
+          "exercise": "box_jump",
+          "prescription": {
+            "sets": 4,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "broad_jump.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "scapular_pull_up": {
+      "id": "scapular_pull_up",
+      "name": "Scapular pull-up (warm-up)",
+      "goal": "Maintain",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "scapular_pull_up.1",
+          "index": 1,
+          "exercise": "scapular_pull_up",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "scapular_pull_up.2",
+          "regress_to": null
+        },
+        {
+          "id": "scapular_pull_up.2",
+          "index": 2,
+          "exercise": "scapular_pull_up",
+          "prescription": {
+            "sets": 2,
+            "reps": 10
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "scapular_pull_up.3",
+          "regress_to": "scapular_pull_up.1"
+        },
+        {
+          "id": "scapular_pull_up.3",
+          "index": 3,
+          "exercise": "scapular_pull_up",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 60,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "scapular_pull_up.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "inverted_row": {
+      "id": "inverted_row",
+      "name": "Inverted row (park, low bar)",
+      "goal": "Upper-back volume without weights",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "inverted_row.1",
+          "index": 1,
+          "exercise": "inverted_row",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "inverted_row.2",
+          "regress_to": null
+        },
+        {
+          "id": "inverted_row.2",
+          "index": 2,
+          "exercise": "inverted_row",
+          "prescription": {
+            "sets": 3,
+            "reps": 12
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "inverted_row.3",
+          "regress_to": "inverted_row.1"
+        },
+        {
+          "id": "inverted_row.3",
+          "index": 3,
+          "exercise": "inverted_row_feet_elevated",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "inverted_row.4",
+          "regress_to": "inverted_row.2"
+        },
+        {
+          "id": "inverted_row.4",
+          "index": 4,
+          "exercise": "inverted_row_feet_elevated",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "inverted_row.5",
+          "regress_to": "inverted_row.3"
+        },
+        {
+          "id": "inverted_row.5",
+          "index": 5,
+          "exercise": "inverted_row_pause",
+          "prescription": {
+            "sets": 3,
+            "reps": 8
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "inverted_row.6",
+          "regress_to": "inverted_row.4"
+        },
+        {
+          "id": "inverted_row.6",
+          "index": 6,
+          "exercise": "archer_row",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "inverted_row.5",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "glute_bridge": {
+      "id": "glute_bridge",
+      "name": "Single-leg glute bridge (park)",
+      "goal": "Posterior-chain work without weights",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "glute_bridge.1",
+          "index": 1,
+          "exercise": "single_leg_glute_bridge",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "glute_bridge.2",
+          "regress_to": null
+        },
+        {
+          "id": "glute_bridge.2",
+          "index": 2,
+          "exercise": "single_leg_glute_bridge",
+          "prescription": {
+            "sets": 3,
+            "reps": 12,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "glute_bridge.3",
+          "regress_to": "glute_bridge.1"
+        },
+        {
+          "id": "glute_bridge.3",
+          "index": 3,
+          "exercise": "single_leg_glute_bridge",
+          "prescription": {
+            "sets": 3,
+            "reps": 15,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": {
+            "chain": "single_leg_hip_thrust",
+            "step": 1,
+            "status": "optional"
+          },
+          "regress_to": "glute_bridge.2"
+        }
+      ]
+    },
+    "band_pull_apart": {
+      "id": "band_pull_apart",
+      "name": "Band pull-apart (prehab)",
+      "goal": "Maintain",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "band_pull_apart.1",
+          "index": 1,
+          "exercise": "band_pull_apart",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_pull_apart.2",
+          "regress_to": null
+        },
+        {
+          "id": "band_pull_apart.2",
+          "index": 2,
+          "exercise": "band_pull_apart",
+          "prescription": {
+            "sets": 2,
+            "reps": 20
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_pull_apart.3",
+          "regress_to": "band_pull_apart.1"
+        },
+        {
+          "id": "band_pull_apart.3",
+          "index": 3,
+          "exercise": "band_pull_apart",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_pull_apart.4",
+          "regress_to": "band_pull_apart.2"
+        },
+        {
+          "id": "band_pull_apart.4",
+          "index": 4,
+          "exercise": "band_pull_apart",
+          "prescription": {
+            "sets": 2,
+            "reps": 20
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "band_pull_apart.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "band_external_rotation": {
+      "id": "band_external_rotation",
+      "name": "Band external rotation (prehab)",
+      "goal": "Maintain",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "band_external_rotation.1",
+          "index": 1,
+          "exercise": "band_external_rotation",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_external_rotation.2",
+          "regress_to": null
+        },
+        {
+          "id": "band_external_rotation.2",
+          "index": 2,
+          "exercise": "band_external_rotation",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_external_rotation.3",
+          "regress_to": "band_external_rotation.1"
+        },
+        {
+          "id": "band_external_rotation.3",
+          "index": 3,
+          "exercise": "band_external_rotation",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "band_external_rotation.4",
+          "regress_to": "band_external_rotation.2"
+        },
+        {
+          "id": "band_external_rotation.4",
+          "index": 4,
+          "exercise": "band_external_rotation",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": "Next heavier band",
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "band_external_rotation.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "wrist_extensor_curl": {
+      "id": "wrist_extensor_curl",
+      "name": "Wrist extensor curl (prehab)",
+      "goal": "Maintain",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "wrist_extensor_curl.1",
+          "index": 1,
+          "exercise": "wrist_extensor_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 15,
+            "load_kg": 2.5
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "wrist_extensor_curl.2",
+          "regress_to": null
+        },
+        {
+          "id": "wrist_extensor_curl.2",
+          "index": 2,
+          "exercise": "wrist_extensor_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 20,
+            "load_kg": 2.5
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "wrist_extensor_curl.3",
+          "regress_to": "wrist_extensor_curl.1"
+        },
+        {
+          "id": "wrist_extensor_curl.3",
+          "index": 3,
+          "exercise": "wrist_extensor_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 15,
+            "load_kg": 5
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": "wrist_extensor_curl.4",
+          "regress_to": "wrist_extensor_curl.2"
+        },
+        {
+          "id": "wrist_extensor_curl.4",
+          "index": 4,
+          "exercise": "wrist_extensor_curl",
+          "prescription": {
+            "sets": 2,
+            "reps": 20,
+            "load_kg": 5
+          },
+          "rest_s": 45,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 1,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "wrist_extensor_curl.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "threshold_run": {
+      "id": "threshold_run",
+      "name": "Threshold run",
+      "goal": "Threshold: 3 x 10 min at 4:10/km",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "threshold_run.5",
+      "note": null,
+      "steps": [
+        {
+          "id": "threshold_run.1",
+          "index": 1,
+          "exercise": "threshold_run",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 3,
+            "work_min": 8,
+            "pace_per_km": "4:15",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "threshold_run.2",
+          "regress_to": null
+        },
+        {
+          "id": "threshold_run.2",
+          "index": 2,
+          "exercise": "threshold_run",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 4,
+            "work_min": 8,
+            "pace_per_km": "4:15",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "threshold_run.3",
+          "regress_to": "threshold_run.1"
+        },
+        {
+          "id": "threshold_run.3",
+          "index": 3,
+          "exercise": "threshold_run",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 3,
+            "work_min": 10,
+            "pace_per_km": "4:15",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "threshold_run.4",
+          "regress_to": "threshold_run.2"
+        },
+        {
+          "id": "threshold_run.4",
+          "index": 4,
+          "exercise": "threshold_run",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 4,
+            "work_min": 8,
+            "pace_per_km": "4:10",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": "threshold_run.5",
+          "regress_to": "threshold_run.3"
+        },
+        {
+          "id": "threshold_run.5",
+          "index": 5,
+          "exercise": "threshold_run",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 3,
+            "work_min": 10,
+            "pace_per_km": "4:10",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "unit": "sessions",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "sessions"
+          },
+          "next": null,
+          "regress_to": "threshold_run.4",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "easy_run": {
+      "id": "easy_run",
+      "name": "Easy run",
+      "goal": "Easy run: 60 min",
+      "status": "active",
+      "kind": "goal",
+      "goal_step_id": "easy_run.6",
+      "note": null,
+      "steps": [
+        {
+          "id": "easy_run.1",
+          "index": 1,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 30
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "easy_run.2",
+          "regress_to": null
+        },
+        {
+          "id": "easy_run.2",
+          "index": 2,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 35
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "easy_run.3",
+          "regress_to": "easy_run.1"
+        },
+        {
+          "id": "easy_run.3",
+          "index": 3,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 40
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "easy_run.4",
+          "regress_to": "easy_run.2"
+        },
+        {
+          "id": "easy_run.4",
+          "index": 4,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 45
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "easy_run.5",
+          "regress_to": "easy_run.3"
+        },
+        {
+          "id": "easy_run.5",
+          "index": 5,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 50
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "easy_run.6",
+          "regress_to": "easy_run.4"
+        },
+        {
+          "id": "easy_run.6",
+          "index": 6,
+          "exercise": "easy_run",
+          "prescription": {
+            "time_min": 60
+          },
+          "rest_s": null,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "easy_run.5",
+          "on_complete": {
+            "status": "goal_reached"
+          }
+        }
+      ]
+    },
+    "flex_pancake": {
+      "id": "flex_pancake",
+      "name": "Straddle flexibility (pancake)",
+      "goal": "Straddle lift-off: 2 sets of 10 s",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_pancake.1",
+          "index": 1,
+          "exercise": "seated_straddle_pancake",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 120
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pancake.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_pancake.2",
+          "index": 2,
+          "exercise": "seated_straddle_pancake",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 180
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pancake.3",
+          "regress_to": "flex_pancake.1"
+        },
+        {
+          "id": "flex_pancake.3",
+          "index": 3,
+          "exercise": "pancake_contract_relax",
+          "prescription": {
+            "sets": 1,
+            "reps": 4,
+            "push_s": 5
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pancake.4",
+          "regress_to": "flex_pancake.2"
+        },
+        {
+          "id": "flex_pancake.4",
+          "index": 4,
+          "exercise": "straddle_lift_off",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 5
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pancake.5",
+          "regress_to": "flex_pancake.3"
+        },
+        {
+          "id": "flex_pancake.5",
+          "index": 5,
+          "exercise": "straddle_lift_off",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 10
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_pancake.4",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_frog": {
+      "id": "flex_frog",
+      "name": "Frog and adductors",
+      "goal": "Frog rocks: 15 reps",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_frog.1",
+          "index": 1,
+          "exercise": "frog_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 90
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_frog.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_frog.2",
+          "index": 2,
+          "exercise": "frog_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 120
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_frog.3",
+          "regress_to": "flex_frog.1"
+        },
+        {
+          "id": "flex_frog.3",
+          "index": 3,
+          "exercise": "frog_rocks",
+          "prescription": {
+            "sets": 1,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_frog.4",
+          "regress_to": "flex_frog.2"
+        },
+        {
+          "id": "flex_frog.4",
+          "index": 4,
+          "exercise": "frog_rocks",
+          "prescription": {
+            "sets": 1,
+            "reps": 15
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_frog.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_shoulder": {
+      "id": "flex_shoulder",
+      "name": "Shoulder flexion (handstand line)",
+      "goal": "Overhead hang stretch: 2 x 30 s",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_shoulder.1",
+          "index": 1,
+          "exercise": "wall_shoulder_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 90
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_shoulder.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_shoulder.2",
+          "index": 2,
+          "exercise": "wall_shoulder_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 120
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_shoulder.3",
+          "regress_to": "flex_shoulder.1"
+        },
+        {
+          "id": "flex_shoulder.3",
+          "index": 3,
+          "exercise": "wall_slide",
+          "prescription": {
+            "sets": 2,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_shoulder.4",
+          "regress_to": "flex_shoulder.2"
+        },
+        {
+          "id": "flex_shoulder.4",
+          "index": 4,
+          "exercise": "broomstick_pass_through",
+          "prescription": {
+            "sets": 2,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_shoulder.5",
+          "regress_to": "flex_shoulder.3"
+        },
+        {
+          "id": "flex_shoulder.5",
+          "index": 5,
+          "exercise": "overhead_hang_stretch",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 30
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_shoulder.4",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_hip_flexor": {
+      "id": "flex_hip_flexor",
+      "name": "Hip flexors (handstand line)",
+      "goal": "Couch stretch: 90 s per side",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_hip_flexor.1",
+          "index": 1,
+          "exercise": "low_lunge",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 30,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_hip_flexor.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_hip_flexor.2",
+          "index": 2,
+          "exercise": "low_lunge",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 45,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_hip_flexor.3",
+          "regress_to": "flex_hip_flexor.1"
+        },
+        {
+          "id": "flex_hip_flexor.3",
+          "index": 3,
+          "exercise": "couch_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 45,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_hip_flexor.4",
+          "regress_to": "flex_hip_flexor.2"
+        },
+        {
+          "id": "flex_hip_flexor.4",
+          "index": 4,
+          "exercise": "couch_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 60,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_hip_flexor.5",
+          "regress_to": "flex_hip_flexor.3"
+        },
+        {
+          "id": "flex_hip_flexor.5",
+          "index": 5,
+          "exercise": "couch_stretch",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 90,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_hip_flexor.4",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_wrist": {
+      "id": "flex_wrist",
+      "name": "Wrist conditioning",
+      "goal": "Loaded wrist lean: 2 x 30 s",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_wrist.1",
+          "index": 1,
+          "exercise": "wrist_rocks",
+          "prescription": {
+            "sets": 2,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_wrist.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_wrist.2",
+          "index": 2,
+          "exercise": "loaded_wrist_extension_lean",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_wrist.3",
+          "regress_to": "flex_wrist.1"
+        },
+        {
+          "id": "flex_wrist.3",
+          "index": 3,
+          "exercise": "loaded_wrist_extension_lean",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 30
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_wrist.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_ankle": {
+      "id": "flex_ankle",
+      "name": "Ankle mobility (pistol and squat depth)",
+      "goal": "Ankle rocks: 20 per side",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_ankle.1",
+          "index": 1,
+          "exercise": "knee_over_toe_ankle_rock",
+          "prescription": {
+            "sets": 1,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_ankle.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_ankle.2",
+          "index": 2,
+          "exercise": "knee_over_toe_ankle_rock",
+          "prescription": {
+            "sets": 1,
+            "reps": 15,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_ankle.3",
+          "regress_to": "flex_ankle.1"
+        },
+        {
+          "id": "flex_ankle.3",
+          "index": 3,
+          "exercise": "knee_over_toe_ankle_rock",
+          "prescription": {
+            "sets": 1,
+            "reps": 20,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_ankle.2",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    },
+    "flex_pike": {
+      "id": "flex_pike",
+      "name": "Pike compression",
+      "goal": "Pike compression lift: 2 x 8",
+      "status": "active",
+      "kind": "maintenance",
+      "goal_step_id": null,
+      "note": null,
+      "steps": [
+        {
+          "id": "flex_pike.1",
+          "index": 1,
+          "exercise": "seated_forward_fold",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 120
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pike.2",
+          "regress_to": null
+        },
+        {
+          "id": "flex_pike.2",
+          "index": 2,
+          "exercise": "seated_forward_fold",
+          "prescription": {
+            "sets": 1,
+            "hold_s": 180
+          },
+          "rest_s": 0,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pike.3",
+          "regress_to": "flex_pike.1"
+        },
+        {
+          "id": "flex_pike.3",
+          "index": 3,
+          "exercise": "compression_lift_pike",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": "flex_pike.4",
+          "regress_to": "flex_pike.2"
+        },
+        {
+          "id": "flex_pike.4",
+          "index": 4,
+          "exercise": "compression_lift_pike",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 45,
+          "unit": "weeks",
+          "note": null,
+          "plus": null,
+          "advance_when": {
+            "complete_prescription": true,
+            "form_clean": true,
+            "consecutive": 2,
+            "unit": "weeks"
+          },
+          "next": null,
+          "regress_to": "flex_pike.3",
+          "on_complete": {
+            "status": "maintain"
+          }
+        }
+      ]
+    }
+  },
+  "seed_current_steps": {
+    "tuck_planche": "tuck_planche.1",
+    "straddle_planche": "straddle_planche.1",
+    "tuck_planche_floor": "tuck_planche_floor.1",
+    "planche_lean": "planche_lean.1",
+    "weighted_pull_up": "weighted_pull_up.1",
+    "weighted_dip": "weighted_dip.1",
+    "dumbbell_row": "dumbbell_row.1",
+    "bulgarian": "bulgarian.1",
+    "weighted_pistol": "weighted_pistol.1",
+    "pistol_park": "pistol_park.1",
+    "single_leg_calf": "single_leg_calf.1",
+    "l_sit_parallettes": "l_sit_parallettes.1",
+    "l_sit_floor_ladder": "l_sit_floor_ladder.5",
+    "compression": "compression.1",
+    "straddle_v_sit": "straddle_v_sit.1",
+    "nordic": "nordic.1",
+    "single_leg_hip_thrust": "single_leg_hip_thrust.1",
+    "pike_push_up": "pike_push_up.4",
+    "face_pull": "face_pull.1",
+    "copenhagen": "copenhagen.1",
+    "chest_to_bar": "chest_to_bar.1",
+    "false_grip": "false_grip.1",
+    "high_pull_up": "high_pull_up.1",
+    "muscle_up": "muscle_up.1",
+    "straight_bar_dip": "straight_bar_dip.1",
+    "handstand": "handstand.2",
+    "sprint": "sprint.1",
+    "broad_jump": "broad_jump.1",
+    "scapular_pull_up": "scapular_pull_up.1",
+    "inverted_row": "inverted_row.1",
+    "glute_bridge": "glute_bridge.1",
+    "band_pull_apart": "band_pull_apart.1",
+    "band_external_rotation": "band_external_rotation.1",
+    "wrist_extensor_curl": "wrist_extensor_curl.1",
+    "threshold_run": "threshold_run.1",
+    "easy_run": "easy_run.1",
+    "flex_pancake": "flex_pancake.4",
+    "flex_frog": "flex_frog.3",
+    "flex_shoulder": "flex_shoulder.4",
+    "flex_hip_flexor": "flex_hip_flexor.3",
+    "flex_wrist": "flex_wrist.1",
+    "flex_ankle": "flex_ankle.1",
+    "flex_pike": "flex_pike.1"
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101311">
+    <meta name="description" content="Browse planned exercises and review their current and suggested progression steps.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <script src="./startup.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <title>EXERCISE LIBRARY — TRAINING LOG</title>
+  </head>
+  <body>
+    <div class="loading-screen" role="status" aria-label="Loading app"><div class="loading-content"><span class="loading-mark" aria-hidden="true">E</span><span class="loading-label">READY</span><span class="loading-bar" aria-hidden="true"><span></span></span></div></div>
+    <div class="app-shell exercise-library-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Training log home"><span class="brand-mark" aria-hidden="true">E</span><span>TRAINING</span></a>
+        <span class="privacy-badge"><span aria-hidden="true"></span> PRIVATE ON THIS DEVICE</span>
+      </header>
+      <main>
+        <section class="hero library-hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">TRAINING REFERENCE / MOVEMENT INDEX</p>
+            <h1 id="page-title">Exercise<br><span>library.</span></h1>
+          <p class="hero-copy">Browse all 334 movements, target muscles, equipment, tendon load and progression paths.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><span class="hero-art-ring"></span><span class="hero-art-mark">▦</span></div>
+        </section>
+        <section class="library-tools" aria-label="Filter exercise library">
+          <label class="exercise-search"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search exercises</span><input id="exercise-search" type="search" placeholder="Search exercises, muscles, equipment or progressions…" autocomplete="off"></label>
+          <div id="exercise-count" class="exercise-count" aria-live="polite">Loading exercises…</div>
+        </section>
+        <section class="library-filters" aria-label="Exercise filters">
+          <label class="library-filter-field"><span>DIFFICULTY</span><select id="exercise-difficulty"><option value="all">All levels</option><option value="easy">Easy · 1–3</option><option value="medium">Moderate · 4–6</option><option value="hard">Hard · 7–10</option></select></label>
+          <label class="library-filter-field"><span>TARGET MUSCLE</span><select id="exercise-muscle"><option value="all">All muscles</option></select></label>
+          <div class="difficulty-shape" aria-label="Difficulty scale, easiest to hardest">
+            <div class="difficulty-shape-label"><span>EASIER</span><span>MORE DIFFICULT</span></div>
+            <div class="difficulty-shape-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </section>
+        <div id="exercise-library-error" class="notice notice-error" role="alert" hidden></div>
+        <section id="exercise-library-grid" class="exercise-library-grid" aria-label="Exercises"></section>
+        <p id="exercise-library-empty" class="library-empty" hidden>No exercises match this search.</p>
+      </main>
+      <nav class="bottom-nav" aria-label="Nabigazio nagusia">
+        <a class="bottom-nav-link" href="./index.html"><span class="bottom-nav-icon" aria-hidden="true">⌂</span><span>HASIERA</span></a>
+        <a class="bottom-nav-link" href="./log.html"><span class="bottom-nav-icon" aria-hidden="true">+</span><span>SAIOA</span></a>
+        <a class="bottom-nav-link" href="./history.html"><span class="bottom-nav-icon" aria-hidden="true">◷</span><span>AZKEN SAIOAK</span></a>
+        <a class="bottom-nav-link" href="./skills.html"><span class="bottom-nav-icon" aria-hidden="true">↗</span><span>TREBETASUNAK</span></a>
+        <a class="bottom-nav-link is-active" href="./exercise-library.html" aria-current="page"><span class="bottom-nav-icon" aria-hidden="true">▦</span><span>ARIKETAK</span></a>
+      </nav>
+      <footer class="footer"><span>LONG-TERM GOALS, BUILT ONE SESSION AT A TIME.</span><span>YOUR WORKOUTS STAY ON THIS DEVICE.</span></footer>
+    </div>
+    <script src="./exercise-library.js" defer></script>
+  </body>
+</html>

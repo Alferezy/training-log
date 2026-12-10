@@ -1,0 +1,2416 @@
+{
+  "meta": {
+    "version": 2,
+    "links": {
+      "progressions": "progressions.json",
+      "library": "exercise_library.json"
+    },
+    "conventions": "All prescriptions are single values. Where earlier ranges existed, the lower value is the start and the upper value is the advance criterion in progressions.json. Load is extra weight (per hand for dumbbells). Rest is in seconds. Unilateral work is per side.",
+    "priority_goals": [
+      "advanced tuck planche",
+      "handstand",
+      "muscle-up",
+      "L-sit (floor)"
+    ],
+    "later": [
+      "HSPU",
+      "tuck front lever",
+      "archer pull-ups",
+      "straddle planche",
+      "press to handstand",
+      "straddle V-sit"
+    ],
+    "achieved": [
+      "pistol squat"
+    ],
+    "rules": [
+      "Planche and HSPU never in the same session. Pike push-ups (HSPU prep) sit in the same sessions as planche by choice: keep them 2 reps from failure and watch shoulders and wrists",
+      "Band prehab 3 times a week (warm-ups plus Sunday)",
+      "If elbows or biceps tendons ache the day after planche, drop to one planche session that week",
+      "Deload every 5th week: halve planche, handstand-pressing and weighted volume",
+      "Retest every 6 weeks: wall HSPU reps, planche hold, strict pull-ups, L-sit hold, 5k"
+    ],
+    "equipment": {
+      "home": [
+        "bench, box or chair",
+        "bodyweight",
+        "dumbbells",
+        "loaded backpack",
+        "parallettes",
+        "pull-up bar",
+        "resistance bands",
+        "sliders or towel"
+      ],
+      "park": [
+        "bench, box or chair",
+        "bodyweight",
+        "high pull-up bar",
+        "low bar",
+        "open space",
+        "pull-up bar",
+        "wall"
+      ]
+    },
+    "volume_rule": "volume_level is high when a session has more than 22 counted working sets; warm-ups, optional items, mobility and running are not counted.",
+    "weekly_volume_note": "weekly_muscle_sets counts primary sets as 1 and secondary as 0.5 and uses the easy-run park block on Saturday. Compare with muscles[].weekly_sets in the library."
+  },
+  "sessions": {
+    "home_a": {
+      "id": "home_a",
+      "name": "Home A: planche + weighted strength",
+      "location": "home",
+      "duration_min": 65,
+      "role": "Heaviest session: planche, weighted pulling and dips, quad-focus legs",
+      "total_working_sets": 27,
+      "volume_level": "high",
+      "target_muscles": [
+        "triceps",
+        "anterior_delts",
+        "biceps",
+        "abs",
+        "quads",
+        "lats",
+        "serratus",
+        "forearm_flexors",
+        "hip_flexors",
+        "pecs",
+        "mid_back",
+        "grip",
+        "brachialis",
+        "glutes",
+        "calves"
+      ],
+      "muscle_sets": {
+        "triceps": 10.5,
+        "anterior_delts": 10.0,
+        "biceps": 9.5,
+        "abs": 8.5,
+        "quads": 8.0,
+        "lats": 7.0,
+        "serratus": 6.5,
+        "forearm_flexors": 6.5,
+        "hip_flexors": 6.0,
+        "pecs": 5.5,
+        "mid_back": 5.0,
+        "grip": 5.0,
+        "brachialis": 4.0,
+        "glutes": 3.0,
+        "calves": 3.0,
+        "teres_major": 2.0,
+        "lower_traps": 2.0,
+        "rear_delts": 1.5,
+        "obliques": 1.5,
+        "lower_back": 1.5,
+        "adductors": 1.5,
+        "hamstrings": 1.5,
+        "abductors": 1.5,
+        "tibialis": 1.5
+      },
+      "high_tendon_sets_by_area": {
+        "elbows": 12.0,
+        "biceps tendons": 9.0,
+        "wrists": 5.0,
+        "shoulders": 3.0
+      },
+      "tendon_load": "high",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 120
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Wrist prep: circles, palm and finger stretches"
+        },
+        {
+          "exercise": "band_pull_apart",
+          "name": "Band pull-apart",
+          "chain": "band_pull_apart",
+          "current_step_id": "band_pull_apart.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "band_external_rotation",
+          "name": "Band external rotation",
+          "chain": "band_external_rotation",
+          "current_step_id": "band_external_rotation.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "planche_lean",
+          "name": "Planche lean",
+          "chain": "planche_lean",
+          "current_step_id": "planche_lean.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tuck_planche",
+          "name": "Tuck planche",
+          "chain": "tuck_planche",
+          "current_step_id": "tuck_planche.1",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "weighted_pull_up",
+          "name": "Weighted pull-up",
+          "chain": "weighted_pull_up",
+          "current_step_id": "weighted_pull_up.1",
+          "prescription": {
+            "sets": 4,
+            "reps": 4,
+            "load_kg": 10
+          },
+          "rest_s": 180,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "weighted_dip",
+          "name": "Weighted dip",
+          "chain": "weighted_dip",
+          "current_step_id": "weighted_dip.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "load_kg": 15
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": "On parallettes"
+        },
+        {
+          "exercise": "dumbbell_row_single_arm",
+          "name": "Single-arm dumbbell row",
+          "chain": "dumbbell_row",
+          "current_step_id": "dumbbell_row.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "bulgarian_split_squat_dumbbell",
+          "name": "Dumbbell Bulgarian split squat",
+          "chain": "bulgarian",
+          "current_step_id": "bulgarian.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 8,
+            "load_kg": 20,
+            "tempo": "3-0-1-0",
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": "Load is per hand; rear foot on a chair"
+        },
+        {
+          "exercise": "single_leg_calf_raise",
+          "name": "Single-leg calf raise",
+          "chain": "single_leg_calf",
+          "current_step_id": "single_leg_calf.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 15,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "l_sit_parallettes",
+          "name": "L-sit (parallettes)",
+          "chain": "l_sit_parallettes",
+          "current_step_id": "l_sit_parallettes.1",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "seated_v_sit_lowering",
+          "name": "Seated V-sit with slow leg lowering",
+          "chain": "compression",
+          "current_step_id": "compression.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "home_b": {
+      "id": "home_b",
+      "name": "Home B: planche, pulling and posterior legs (two-home weeks)",
+      "location": "home",
+      "duration_min": 60,
+      "role": "Second home session in weeks without a park visit",
+      "total_working_sets": 31,
+      "volume_level": "high",
+      "target_muscles": [
+        "abs",
+        "biceps",
+        "lats",
+        "triceps",
+        "anterior_delts",
+        "forearm_flexors",
+        "grip",
+        "serratus",
+        "hip_flexors",
+        "mid_back",
+        "teres_major",
+        "quads",
+        "pecs",
+        "rear_delts",
+        "glutes",
+        "obliques",
+        "hamstrings"
+      ],
+      "muscle_sets": {
+        "abs": 13.0,
+        "biceps": 12.0,
+        "lats": 11.0,
+        "triceps": 10.5,
+        "anterior_delts": 10.0,
+        "forearm_flexors": 7.5,
+        "grip": 7.0,
+        "serratus": 6.5,
+        "hip_flexors": 6.0,
+        "mid_back": 5.5,
+        "teres_major": 5.0,
+        "quads": 5.0,
+        "pecs": 4.0,
+        "rear_delts": 4.0,
+        "glutes": 4.0,
+        "obliques": 3.5,
+        "hamstrings": 3.0,
+        "lower_traps": 2.0,
+        "abductors": 2.0,
+        "adductors": 2.0,
+        "quadratus_lumborum": 2.0,
+        "upper_traps": 1.5,
+        "lower_back": 1.5,
+        "rotator_cuff": 1.5,
+        "calves": 1.0
+      },
+      "high_tendon_sets_by_area": {
+        "elbows": 10.0,
+        "biceps tendons": 10.0,
+        "wrists": 5.0,
+        "knees (patellar tendon)": 2.0,
+        "hamstring tendons": 2.0
+      },
+      "tendon_load": "high",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 120
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Wrist prep: circles, palm and finger stretches"
+        },
+        {
+          "exercise": "band_pull_apart",
+          "name": "Band pull-apart",
+          "chain": "band_pull_apart",
+          "current_step_id": "band_pull_apart.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "band_external_rotation",
+          "name": "Band external rotation",
+          "chain": "band_external_rotation",
+          "current_step_id": "band_external_rotation.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "planche_lean",
+          "name": "Planche lean",
+          "chain": "planche_lean",
+          "current_step_id": "planche_lean.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tuck_planche",
+          "name": "Tuck planche",
+          "chain": "tuck_planche",
+          "current_step_id": "tuck_planche.1",
+          "prescription": {
+            "sets": 5,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "chest_to_bar_pull_up",
+          "name": "Chest-to-bar pull-up",
+          "chain": "chest_to_bar",
+          "current_step_id": "chest_to_bar.1",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": "As high as the balcony bar allows"
+        },
+        {
+          "exercise": "elevated_pike_push_up",
+          "name": "Feet-elevated pike push-up",
+          "chain": "pike_push_up",
+          "current_step_id": "pike_push_up.4",
+          "prescription": {
+            "sets": 3,
+            "reps": 6
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": "Shoulder pressing for handstand; stop 2 reps before failure"
+        },
+        {
+          "exercise": "dumbbell_row_single_arm",
+          "name": "Single-arm dumbbell row",
+          "chain": "dumbbell_row",
+          "current_step_id": "dumbbell_row.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "false_grip_hang",
+          "name": "False grip hang",
+          "chain": "false_grip",
+          "current_step_id": "false_grip.1",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 15
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "l_sit_parallettes",
+          "name": "L-sit (parallettes)",
+          "chain": "l_sit_parallettes",
+          "current_step_id": "l_sit_parallettes.1",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "seated_v_sit_lowering",
+          "name": "Seated V-sit with slow leg lowering",
+          "chain": "compression",
+          "current_step_id": "compression.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "single_leg_hip_thrust",
+          "name": "Single-leg hip thrust",
+          "chain": "single_leg_hip_thrust",
+          "current_step_id": "single_leg_hip_thrust.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "nordic_curl",
+          "name": "Nordic curl",
+          "chain": "nordic",
+          "current_step_id": "nordic.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "copenhagen_plank",
+          "name": "Copenhagen plank",
+          "chain": "copenhagen",
+          "current_step_id": "copenhagen.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "pike_hold_parallettes",
+          "name": "Pike hold on parallettes",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 3,
+            "hold_s": 30
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Optional 5 min handstand prep: no freestanding work is possible at home"
+        },
+        {
+          "exercise": "pike_shoulder_tap",
+          "name": "Pike shoulder tap",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "home_c": {
+      "id": "home_c",
+      "name": "Home C: planche (light) + posterior legs (three-session weeks, Friday)",
+      "location": "home",
+      "duration_min": 50,
+      "role": "Lightest session; the day before Saturday's run",
+      "total_working_sets": 20,
+      "volume_level": "low",
+      "target_muscles": [
+        "anterior_delts",
+        "triceps",
+        "abs",
+        "mid_back",
+        "serratus",
+        "biceps",
+        "glutes",
+        "rear_delts",
+        "obliques",
+        "pecs",
+        "forearm_flexors",
+        "lats",
+        "hamstrings",
+        "hip_flexors",
+        "quads"
+      ],
+      "muscle_sets": {
+        "anterior_delts": 7.5,
+        "triceps": 7.5,
+        "abs": 6.5,
+        "mid_back": 5.0,
+        "serratus": 4.5,
+        "biceps": 4.5,
+        "glutes": 4.0,
+        "rear_delts": 3.5,
+        "obliques": 3.5,
+        "pecs": 3.0,
+        "forearm_flexors": 3.0,
+        "lats": 3.0,
+        "hamstrings": 3.0,
+        "hip_flexors": 3.0,
+        "quads": 3.0,
+        "upper_traps": 2.5,
+        "lower_traps": 2.5,
+        "rotator_cuff": 2.0,
+        "abductors": 2.0,
+        "adductors": 2.0,
+        "quadratus_lumborum": 2.0,
+        "grip": 1.5,
+        "lower_back": 1.5,
+        "calves": 1.0
+      },
+      "high_tendon_sets_by_area": {
+        "wrists": 3.0,
+        "elbows": 3.0,
+        "biceps tendons": 3.0,
+        "knees (patellar tendon)": 2.0,
+        "hamstring tendons": 2.0
+      },
+      "tendon_load": "high",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 120
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Wrist prep"
+        },
+        {
+          "exercise": "band_external_rotation",
+          "name": "Band external rotation",
+          "chain": "band_external_rotation",
+          "current_step_id": "band_external_rotation.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "planche_lean",
+          "name": "Planche lean",
+          "chain": "planche_lean",
+          "current_step_id": "planche_lean.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tuck_planche",
+          "name": "Tuck planche",
+          "chain": "tuck_planche",
+          "current_step_id": "tuck_planche.1",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 6
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": "Reduced to 3 sets before Saturday's run"
+        },
+        {
+          "exercise": "dumbbell_row_single_arm",
+          "name": "Single-arm dumbbell row",
+          "chain": "dumbbell_row",
+          "current_step_id": "dumbbell_row.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "load_kg": 20,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "elevated_pike_push_up",
+          "name": "Feet-elevated pike push-up",
+          "chain": "pike_push_up",
+          "current_step_id": "pike_push_up.4",
+          "prescription": {
+            "sets": 3,
+            "reps": 6
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": "Shoulder pressing for handstand; stop 2 reps before failure"
+        },
+        {
+          "exercise": "face_pull_band",
+          "name": "Band face pull",
+          "chain": "face_pull",
+          "current_step_id": "face_pull.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": "Light band"
+        },
+        {
+          "exercise": "nordic_curl",
+          "name": "Nordic curl",
+          "chain": "nordic",
+          "current_step_id": "nordic.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": "Stop 2 reps before failure on threshold-run weeks"
+        },
+        {
+          "exercise": "single_leg_hip_thrust",
+          "name": "Single-leg hip thrust",
+          "chain": "single_leg_hip_thrust",
+          "current_step_id": "single_leg_hip_thrust.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 8,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "copenhagen_plank",
+          "name": "Copenhagen plank",
+          "chain": "copenhagen",
+          "current_step_id": "copenhagen.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20,
+            "per_side": true
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "l_sit_parallettes",
+          "name": "L-sit (parallettes)",
+          "chain": "l_sit_parallettes",
+          "current_step_id": "l_sit_parallettes.1",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "park_a": {
+      "id": "park_a",
+      "name": "Park A: handstand, muscle-up, sprints",
+      "location": "park",
+      "duration_min": 65,
+      "role": "Skill session: handstand, explosive pulling, muscle-up",
+      "total_working_sets": 34,
+      "volume_level": "high",
+      "target_muscles": [
+        "abs",
+        "triceps",
+        "lats",
+        "quads",
+        "anterior_delts",
+        "biceps",
+        "glutes",
+        "hamstrings",
+        "hip_flexors",
+        "calves",
+        "grip",
+        "pecs",
+        "forearm_flexors",
+        "teres_major",
+        "serratus"
+      ],
+      "muscle_sets": {
+        "abs": 17.0,
+        "triceps": 16.0,
+        "lats": 12.5,
+        "quads": 12.0,
+        "anterior_delts": 9.5,
+        "biceps": 9.5,
+        "glutes": 9.0,
+        "hamstrings": 9.0,
+        "hip_flexors": 9.0,
+        "calves": 7.5,
+        "grip": 7.0,
+        "pecs": 6.0,
+        "forearm_flexors": 5.5,
+        "teres_major": 5.0,
+        "serratus": 4.0,
+        "forearm_extensors": 2.5,
+        "mid_back": 2.5,
+        "rear_delts": 2.5,
+        "lower_traps": 2.0,
+        "rotator_cuff": 1.5
+      },
+      "high_tendon_sets_by_area": {
+        "elbows": 8.0,
+        "biceps tendons": 8.0,
+        "hamstring tendons": 6.0,
+        "Achilles tendons": 6.0,
+        "shoulders": 3.0
+      },
+      "tendon_load": "high",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 60
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Wrists and shoulders prep"
+        },
+        {
+          "exercise": "scapular_pull_up",
+          "name": "Scapular pull-up",
+          "chain": "scapular_pull_up",
+          "current_step_id": "scapular_pull_up.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "sprint_30m",
+          "name": "30 m sprint",
+          "chain": "sprint",
+          "current_step_id": "sprint.1",
+          "prescription": {
+            "sets": 6,
+            "distance_m": 30
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 6,
+          "skip_if": [
+            "hamstrings feel heavy after MMA"
+          ],
+          "note": null
+        },
+        {
+          "exercise": "broad_jump",
+          "name": "Broad jump",
+          "chain": "broad_jump",
+          "current_step_id": "broad_jump.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": [
+            "MMA is the next day",
+            "hamstrings feel heavy after MMA"
+          ],
+          "note": null
+        },
+        {
+          "exercise": "kick_up_practice",
+          "name": "Kick-up practice",
+          "chain": "handstand",
+          "current_step_id": "handstand.2",
+          "prescription": {
+            "attempts": 10,
+            "target_free_hold_s": 3,
+            "time_min": 12
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": "Done fresh; 60 s rest between attempts"
+        },
+        {
+          "exercise": "high_pull_up_chest",
+          "name": "High pull-up to chest",
+          "chain": "high_pull_up",
+          "current_step_id": "high_pull_up.1",
+          "prescription": {
+            "sets": 5,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "muscle_up_negative",
+          "name": "Muscle-up negative",
+          "chain": "muscle_up",
+          "current_step_id": "muscle_up.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 3,
+            "tempo": "5-0-0-0"
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "false_grip_hang",
+          "name": "False grip hang",
+          "chain": "false_grip",
+          "current_step_id": "false_grip.1",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 15
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "straight_bar_dip",
+          "name": "Straight-bar dip",
+          "chain": "straight_bar_dip",
+          "current_step_id": "straight_bar_dip.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "tempo": "3-0-1-0"
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tucked_l_sit",
+          "name": "Tucked L-sit",
+          "chain": "l_sit_floor_ladder",
+          "current_step_id": "l_sit_floor_ladder.5",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": "Floor L-sit work at your current floor step"
+        },
+        {
+          "exercise": "seated_v_sit_lowering",
+          "name": "Seated V-sit with slow leg lowering",
+          "chain": "compression",
+          "current_step_id": "compression.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "park_b": {
+      "id": "park_b",
+      "name": "Park B: handstand, planche on the floor, pulling (two-park weeks)",
+      "location": "park",
+      "duration_min": 65,
+      "role": "Second park session in weeks without a home session",
+      "total_working_sets": 35,
+      "volume_level": "high",
+      "target_muscles": [
+        "abs",
+        "triceps",
+        "lats",
+        "biceps",
+        "anterior_delts",
+        "pecs",
+        "serratus",
+        "grip",
+        "forearm_flexors",
+        "hip_flexors",
+        "quads",
+        "glutes",
+        "mid_back",
+        "rear_delts",
+        "teres_major",
+        "lower_traps",
+        "adductors",
+        "hamstrings"
+      ],
+      "muscle_sets": {
+        "abs": 18.0,
+        "triceps": 17.0,
+        "lats": 13.5,
+        "biceps": 13.0,
+        "anterior_delts": 12.5,
+        "pecs": 8.0,
+        "serratus": 7.5,
+        "grip": 7.0,
+        "forearm_flexors": 6.0,
+        "hip_flexors": 6.0,
+        "quads": 6.0,
+        "glutes": 6.0,
+        "mid_back": 5.0,
+        "rear_delts": 5.0,
+        "teres_major": 4.0,
+        "lower_traps": 3.5,
+        "adductors": 3.0,
+        "hamstrings": 3.0,
+        "forearm_extensors": 2.0,
+        "lower_back": 1.5,
+        "calves": 1.5,
+        "tibialis": 1.5,
+        "abductors": 1.5,
+        "rotator_cuff": 1.0
+      },
+      "high_tendon_sets_by_area": {
+        "elbows": 11.0,
+        "biceps tendons": 11.0,
+        "wrists": 4.0,
+        "shoulders": 3.0
+      },
+      "tendon_load": "high",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 60
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Wrists and shoulders prep"
+        },
+        {
+          "exercise": "scapular_pull_up",
+          "name": "Scapular pull-up",
+          "chain": "scapular_pull_up",
+          "current_step_id": "scapular_pull_up.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 8
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "planche_lean",
+          "name": "Planche lean",
+          "chain": "planche_lean",
+          "current_step_id": "planche_lean.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 60,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "kick_up_practice",
+          "name": "Kick-up practice",
+          "chain": "handstand",
+          "current_step_id": "handstand.2",
+          "prescription": {
+            "attempts": 10,
+            "target_free_hold_s": 3,
+            "time_min": 10
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": "Done fresh; 60 s rest between attempts"
+        },
+        {
+          "exercise": "tuck_planche_floor",
+          "name": "Tuck planche (floor)",
+          "chain": "tuck_planche_floor",
+          "current_step_id": "tuck_planche_floor.1",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 5
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "high_pull_up_chest",
+          "name": "High pull-up to chest",
+          "chain": "high_pull_up",
+          "current_step_id": "high_pull_up.1",
+          "prescription": {
+            "sets": 4,
+            "reps": 3
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "muscle_up_negative",
+          "name": "Muscle-up negative",
+          "chain": "muscle_up",
+          "current_step_id": "muscle_up.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 3,
+            "tempo": "5-0-0-0"
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "false_grip_hang",
+          "name": "False grip hang",
+          "chain": "false_grip",
+          "current_step_id": "false_grip.1",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 15
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "straight_bar_dip",
+          "name": "Straight-bar dip",
+          "chain": "straight_bar_dip",
+          "current_step_id": "straight_bar_dip.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 6,
+            "tempo": "3-0-1-0"
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "inverted_row",
+          "name": "Inverted row",
+          "chain": "inverted_row",
+          "current_step_id": "inverted_row.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 10
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tucked_l_sit",
+          "name": "Tucked L-sit",
+          "chain": "l_sit_floor_ladder",
+          "current_step_id": "l_sit_floor_ladder.5",
+          "prescription": {
+            "sets": 4,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "seated_v_sit_lowering",
+          "name": "Seated V-sit with slow leg lowering",
+          "chain": "compression",
+          "current_step_id": "compression.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "pistol_squat",
+          "name": "Pistol squat",
+          "chain": "pistol_park",
+          "current_step_id": "pistol_park.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 5,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "single_leg_glute_bridge",
+          "name": "Single-leg glute bridge",
+          "chain": "glute_bridge",
+          "current_step_id": "glute_bridge.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "sprint_30m",
+          "name": "30 m sprint",
+          "chain": "sprint",
+          "current_step_id": "sprint.1",
+          "prescription": {
+            "sets": 6,
+            "distance_m": 30
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": [
+            "MMA is the next day",
+            "hamstrings feel heavy after MMA"
+          ],
+          "note": null
+        },
+        {
+          "exercise": "broad_jump",
+          "name": "Broad jump",
+          "chain": "broad_jump",
+          "current_step_id": "broad_jump.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 5
+          },
+          "rest_s": 90,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": [
+            "MMA is the next day",
+            "hamstrings feel heavy after MMA"
+          ],
+          "note": null
+        }
+      ]
+    },
+    "park_block_easy": {
+      "id": "park_block_easy",
+      "name": "Park block before an easy run",
+      "location": "park",
+      "duration_min": 35,
+      "role": "Bonus skill touch; no sprints, jumps or leg work; keep 1-2 reps in reserve",
+      "total_working_sets": 11,
+      "volume_level": "low",
+      "target_muscles": [
+        "triceps",
+        "abs",
+        "anterior_delts",
+        "lats",
+        "pecs",
+        "biceps",
+        "hip_flexors"
+      ],
+      "muscle_sets": {
+        "triceps": 11.0,
+        "abs": 7.0,
+        "anterior_delts": 6.5,
+        "lats": 3.0,
+        "pecs": 3.0,
+        "biceps": 3.0,
+        "hip_flexors": 3.0,
+        "serratus": 2.5,
+        "forearm_flexors": 2.5,
+        "forearm_extensors": 2.5,
+        "grip": 1.5,
+        "lower_traps": 1.5,
+        "quads": 1.5
+      },
+      "high_tendon_sets_by_area": {
+        "elbows": 3.0,
+        "biceps tendons": 3.0,
+        "shoulders": 3.0
+      },
+      "tendon_load": "moderate",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 60
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "kick_up_practice",
+          "name": "Kick-up practice",
+          "chain": "handstand",
+          "current_step_id": "handstand.2",
+          "prescription": {
+            "attempts": 10,
+            "target_free_hold_s": 3,
+            "time_min": 12
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 5,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "muscle_up_negative",
+          "name": "Muscle-up negative",
+          "chain": "muscle_up",
+          "current_step_id": "muscle_up.1",
+          "prescription": {
+            "sets": 3,
+            "reps": 2,
+            "tempo": "5-0-0-0"
+          },
+          "rest_s": 150,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "tucked_l_sit",
+          "name": "Tucked L-sit",
+          "chain": "l_sit_floor_ladder",
+          "current_step_id": "l_sit_floor_ladder.5",
+          "prescription": {
+            "sets": 3,
+            "hold_s": 10
+          },
+          "rest_s": 120,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 3,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "park_block_threshold": {
+      "id": "park_block_threshold",
+      "name": "Park block before a threshold run",
+      "location": "park",
+      "duration_min": 15,
+      "role": "Handstand only, so running quality stays high",
+      "total_working_sets": 4,
+      "volume_level": "low",
+      "target_muscles": [
+        "anterior_delts",
+        "triceps"
+      ],
+      "muscle_sets": {
+        "anterior_delts": 4.0,
+        "triceps": 4.0,
+        "serratus": 2.0,
+        "abs": 2.0,
+        "forearm_flexors": 2.0,
+        "forearm_extensors": 2.0
+      },
+      "high_tendon_sets_by_area": {},
+      "tendon_load": "low",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 60
+          },
+          "rest_s": null,
+          "warmup": true,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "kick_up_practice",
+          "name": "Kick-up practice",
+          "chain": "handstand",
+          "current_step_id": "handstand.2",
+          "prescription": {
+            "attempts": 10,
+            "target_free_hold_s": 3,
+            "time_min": 10
+          },
+          "rest_s": 60,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 4,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "saturday_run_threshold": {
+      "id": "saturday_run_threshold",
+      "name": "Saturday threshold run",
+      "location": "outdoors",
+      "duration_min": 50,
+      "role": "Alternate with easy-run weeks",
+      "total_working_sets": 0,
+      "volume_level": "low",
+      "target_muscles": [],
+      "muscle_sets": {},
+      "high_tendon_sets_by_area": {},
+      "tendon_load": "low",
+      "entries": [
+        {
+          "exercise": "threshold_run",
+          "name": "Threshold run",
+          "chain": "threshold_run",
+          "current_step_id": "threshold_run.1",
+          "prescription": {
+            "warmup_min": 10,
+            "reps": 3,
+            "work_min": 8,
+            "pace_per_km": "4:15",
+            "jog_rest_min": 2,
+            "cooldown_min": 10
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "saturday_run_easy": {
+      "id": "saturday_run_easy",
+      "name": "Saturday easy run",
+      "location": "outdoors",
+      "duration_min": 30,
+      "role": "After the park block; conversational pace",
+      "total_working_sets": 0,
+      "volume_level": "low",
+      "target_muscles": [],
+      "muscle_sets": {},
+      "high_tendon_sets_by_area": {},
+      "tendon_load": "low",
+      "entries": [
+        {
+          "exercise": "easy_run",
+          "name": "Easy run",
+          "chain": "easy_run",
+          "current_step_id": "easy_run.1",
+          "prescription": {
+            "time_min": 30
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    },
+    "sunday_mobility": {
+      "id": "sunday_mobility",
+      "name": "Sunday active mobility",
+      "location": "home",
+      "duration_min": 20,
+      "role": "Third band prehab session of the week",
+      "total_working_sets": 2,
+      "volume_level": "low",
+      "target_muscles": [],
+      "muscle_sets": {
+        "hip_flexors": 2.0,
+        "adductors": 2.0,
+        "quads": 2.0,
+        "abs": 1.0
+      },
+      "high_tendon_sets_by_area": {},
+      "tendon_load": "low",
+      "entries": [
+        {
+          "exercise": "straddle_lift_off",
+          "name": "Straddle lift-off",
+          "chain": "flex_pancake",
+          "current_step_id": "flex_pancake.4",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 10
+          },
+          "rest_s": 45,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": "Active strength in the open position"
+        },
+        {
+          "exercise": "pancake_contract_relax",
+          "name": "Pancake contract-relax",
+          "chain": "flex_pancake",
+          "current_step_id": "flex_pancake.3",
+          "prescription": {
+            "sets": 1,
+            "reps": 4,
+            "push_s": 5
+          },
+          "rest_s": 0,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "4 reps: push 5 s, relax, go deeper"
+        },
+        {
+          "exercise": "frog_rocks",
+          "name": "Frog rocks",
+          "chain": "flex_frog",
+          "current_step_id": "flex_frog.3",
+          "prescription": {
+            "sets": 1,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "broomstick_pass_through",
+          "name": "Broomstick pass-through",
+          "chain": "flex_shoulder",
+          "current_step_id": "flex_shoulder.4",
+          "prescription": {
+            "sets": 2,
+            "reps": 10
+          },
+          "rest_s": 0,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "couch_stretch",
+          "name": "Couch stretch",
+          "chain": "flex_hip_flexor",
+          "current_step_id": "flex_hip_flexor.3",
+          "prescription": {
+            "sets": 2,
+            "hold_s": 45,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "knee_over_toe_ankle_rock",
+          "name": "Knee-over-toe ankle rock",
+          "chain": "flex_ankle",
+          "current_step_id": "flex_ankle.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 10,
+            "per_side": true
+          },
+          "rest_s": 0,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "band_pull_apart",
+          "name": "Band pull-apart",
+          "chain": "band_pull_apart",
+          "current_step_id": "band_pull_apart.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 15
+          },
+          "rest_s": 45,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "band_external_rotation",
+          "name": "Band external rotation",
+          "chain": "band_external_rotation",
+          "current_step_id": "band_external_rotation.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 12
+          },
+          "rest_s": 45,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "wrist_extensor_curl",
+          "name": "Wrist extensor curl",
+          "chain": "wrist_extensor_curl",
+          "current_step_id": "wrist_extensor_curl.1",
+          "prescription": {
+            "sets": 2,
+            "reps": 15,
+            "load_kg": 2.5
+          },
+          "rest_s": 45,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "easy_run",
+          "name": "Easy run",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "time_min": 30
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": "Optional easy jog if your legs feel fine"
+        }
+      ]
+    }
+  },
+  "week_types": {
+    "three_sessions": {
+      "label": "Three sessions (full week)",
+      "layout": {
+        "Mon": "MMA",
+        "Tue": [
+          "home_a"
+        ],
+        "Wed": "MMA",
+        "Thu": [
+          "park_a"
+        ],
+        "Fri": [
+          "home_c"
+        ],
+        "Sat": [
+          "park_block_easy | park_block_threshold",
+          "saturday_run_easy | saturday_run_threshold | padel"
+        ],
+        "Sun": [
+          "sunday_mobility"
+        ]
+      },
+      "sessions": [
+        "home_a",
+        "park_a",
+        "home_c",
+        "park_block_easy",
+        "sunday_mobility"
+      ],
+      "loses": null,
+      "weekly_muscle_sets": {
+        "triceps": 45.0,
+        "abs": 40.0,
+        "anterior_delts": 33.5,
+        "biceps": 26.5,
+        "quads": 26.5,
+        "lats": 25.5,
+        "hip_flexors": 23.0,
+        "serratus": 17.5,
+        "forearm_flexors": 17.5,
+        "pecs": 17.5,
+        "glutes": 16.0,
+        "grip": 15.0,
+        "hamstrings": 13.5,
+        "mid_back": 12.5,
+        "calves": 11.5,
+        "lower_traps": 8.0,
+        "rear_delts": 7.5,
+        "teres_major": 7.0,
+        "adductors": 5.5,
+        "obliques": 5.0,
+        "forearm_extensors": 5.0,
+        "brachialis": 4.0,
+        "abductors": 3.5,
+        "rotator_cuff": 3.5,
+        "lower_back": 3.0,
+        "upper_traps": 2.5,
+        "quadratus_lumborum": 2.0,
+        "tibialis": 1.5
+      },
+      "muscles_below_maintenance": [
+        "lateral_delts",
+        "tibialis",
+        "upper_traps"
+      ]
+    },
+    "two_home_park": {
+      "label": "Two sessions: 1 home + 1 park (best option)",
+      "layout": {
+        "Mon": "MMA",
+        "Tue": [
+          "home_a"
+        ],
+        "Wed": "MMA",
+        "Thu": [
+          "park_a"
+        ],
+        "Fri": "rest",
+        "Sat": [
+          "park_block_easy | park_block_threshold",
+          "saturday_run_easy | saturday_run_threshold | padel"
+        ],
+        "Sun": [
+          "sunday_mobility"
+        ]
+      },
+      "sessions": [
+        "home_a",
+        "park_a",
+        "park_block_easy",
+        "sunday_mobility"
+      ],
+      "loses": "Second planche session",
+      "weekly_muscle_sets": {
+        "triceps": 37.5,
+        "abs": 33.5,
+        "anterior_delts": 26.0,
+        "quads": 23.5,
+        "lats": 22.5,
+        "biceps": 22.0,
+        "hip_flexors": 20.0,
+        "forearm_flexors": 14.5,
+        "pecs": 14.5,
+        "grip": 13.5,
+        "serratus": 13.0,
+        "glutes": 12.0,
+        "calves": 10.5,
+        "hamstrings": 10.5,
+        "mid_back": 7.5,
+        "teres_major": 7.0,
+        "lower_traps": 5.5,
+        "forearm_extensors": 5.0,
+        "brachialis": 4.0,
+        "rear_delts": 4.0,
+        "adductors": 3.5,
+        "obliques": 1.5,
+        "lower_back": 1.5,
+        "abductors": 1.5,
+        "tibialis": 1.5,
+        "rotator_cuff": 1.5
+      },
+      "muscles_below_maintenance": [
+        "abductors",
+        "lateral_delts",
+        "lower_back",
+        "obliques",
+        "quadratus_lumborum",
+        "rotator_cuff",
+        "tibialis",
+        "upper_traps"
+      ]
+    },
+    "two_home": {
+      "label": "Two sessions: 2 home",
+      "layout": {
+        "Mon": "MMA",
+        "Tue": [
+          "home_a"
+        ],
+        "Wed": "MMA",
+        "Thu": [
+          "home_b"
+        ],
+        "Fri": "rest",
+        "Sat": [
+          "saturday_run_easy | saturday_run_threshold | padel"
+        ],
+        "Sun": [
+          "sunday_mobility"
+        ]
+      },
+      "sessions": [
+        "home_a",
+        "home_b",
+        "sunday_mobility"
+      ],
+      "loses": "Freestanding handstand, high pulls, muscle-up work and sprints",
+      "weekly_muscle_sets": {
+        "abs": 22.5,
+        "biceps": 21.5,
+        "triceps": 21.0,
+        "anterior_delts": 20.0,
+        "lats": 18.0,
+        "quads": 15.0,
+        "forearm_flexors": 14.0,
+        "hip_flexors": 14.0,
+        "serratus": 13.0,
+        "grip": 12.0,
+        "mid_back": 10.5,
+        "pecs": 9.5,
+        "glutes": 7.0,
+        "teres_major": 7.0,
+        "rear_delts": 5.5,
+        "adductors": 5.5,
+        "obliques": 5.0,
+        "hamstrings": 4.5,
+        "brachialis": 4.0,
+        "calves": 4.0,
+        "lower_traps": 4.0,
+        "abductors": 3.5,
+        "lower_back": 3.0,
+        "quadratus_lumborum": 2.0,
+        "tibialis": 1.5,
+        "upper_traps": 1.5,
+        "rotator_cuff": 1.5
+      },
+      "muscles_below_maintenance": [
+        "forearm_extensors",
+        "lateral_delts",
+        "rotator_cuff",
+        "tibialis",
+        "upper_traps"
+      ]
+    },
+    "two_park": {
+      "label": "Two sessions: 2 park",
+      "layout": {
+        "Mon": "MMA",
+        "Tue": [
+          "park_a"
+        ],
+        "Wed": "MMA",
+        "Thu": [
+          "park_b"
+        ],
+        "Fri": "rest",
+        "Sat": [
+          "saturday_run_easy | saturday_run_threshold | padel"
+        ],
+        "Sun": [
+          "sunday_mobility"
+        ]
+      },
+      "sessions": [
+        "park_a",
+        "park_b",
+        "sunday_mobility"
+      ],
+      "loses": "Weighted strength, parallettes planche and posterior-chain depth",
+      "weekly_muscle_sets": {
+        "abs": 36.0,
+        "triceps": 33.0,
+        "lats": 26.0,
+        "biceps": 22.5,
+        "anterior_delts": 22.0,
+        "quads": 20.0,
+        "hip_flexors": 17.0,
+        "glutes": 15.0,
+        "grip": 14.0,
+        "pecs": 14.0,
+        "hamstrings": 12.0,
+        "forearm_flexors": 11.5,
+        "serratus": 11.5,
+        "calves": 9.0,
+        "teres_major": 9.0,
+        "mid_back": 7.5,
+        "rear_delts": 7.5,
+        "lower_traps": 5.5,
+        "adductors": 5.0,
+        "forearm_extensors": 4.5,
+        "rotator_cuff": 2.5,
+        "lower_back": 1.5,
+        "tibialis": 1.5,
+        "abductors": 1.5
+      },
+      "muscles_below_maintenance": [
+        "abductors",
+        "brachialis",
+        "lateral_delts",
+        "lower_back",
+        "obliques",
+        "quadratus_lumborum",
+        "rotator_cuff",
+        "tibialis",
+        "upper_traps"
+      ]
+    }
+  },
+  "events": {
+    "mma": {
+      "days": [
+        "Mon",
+        "Wed"
+      ],
+      "library_id": "mma_session"
+    },
+    "padel": {
+      "replaces": "Saturday run",
+      "library_id": "padel"
+    }
+  },
+  "daily_routines": {
+    "morning": {
+      "duration_min": 5,
+      "rule": "Gentle; about 50% effort; no failure.",
+      "entries": [
+        {
+          "exercise": "wrist_circles",
+          "name": "Wrist circles",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 45
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "cat_cow",
+          "name": "Cat-cow",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 45
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "dead_hang",
+          "name": "Dead hang",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 30
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 1,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "hollow_body_hold",
+          "name": "Hollow body hold",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 2,
+            "hold_s": 20
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 2,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "deep_squat_hold",
+          "name": "Deep squat hold",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 60
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "low_lunge",
+          "name": "Low lunge hip flexor stretch",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 30,
+            "per_side": true
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "knee_over_toe_ankle_rock",
+          "name": "Knee-over-toe ankle rock",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 30,
+            "per_side": true
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "push_up",
+          "name": "Push-up",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "reps": 8
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": true,
+          "counted_sets": 0,
+          "skip_if": [
+            "Tue, Thu and Fri when shoulders or wrists feel tired"
+          ],
+          "note": "Stop well before failure"
+        }
+      ]
+    },
+    "night": {
+      "duration_min": 10,
+      "full_version_after": [
+        "Tue",
+        "Thu",
+        "Fri"
+      ],
+      "short_version": [
+        "wrist_extension_stretch",
+        "wall_shoulder_stretch",
+        "seated_straddle_pancake",
+        "belly_breathing"
+      ],
+      "entries": [
+        {
+          "exercise": "wrist_extension_stretch",
+          "name": "Wrist extension stretch (palms down)",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 60
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "wall_shoulder_stretch",
+          "name": "Wall shoulder stretch (chest sinking)",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 90
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "seated_straddle_pancake",
+          "name": "Seated straddle fold (pancake)",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 120
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "frog_stretch",
+          "name": "Frog stretch",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 90
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "pigeon_stretch",
+          "name": "Pigeon stretch",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 45,
+            "per_side": true
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "low_lunge",
+          "name": "Low lunge hip flexor stretch",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "hold_s": 30,
+            "per_side": true
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        },
+        {
+          "exercise": "belly_breathing",
+          "name": "Slow belly breathing",
+          "chain": null,
+          "current_step_id": null,
+          "prescription": {
+            "sets": 1,
+            "time_s": 60
+          },
+          "rest_s": null,
+          "warmup": false,
+          "optional": false,
+          "counted_sets": 0,
+          "skip_if": null,
+          "note": null
+        }
+      ]
+    }
+  }
+}

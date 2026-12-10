@@ -1,0 +1,1093 @@
+{
+ "meta": {
+  "version": 2,
+  "links": {
+   "library": "exercise_library.json",
+   "progressions": "progressions.json",
+   "plan": "training_plan.json",
+   "skills_catalog": "calisthenics_skills.json (tier list; use skill_catalog_map to connect it to chains)"
+  },
+  "skill_catalog_map": {
+   "tuck_planche": "tuck_planche",
+   "adv_tuck_planche": "tuck_planche",
+   "straddle_planche": "straddle_planche",
+   "muscle_up": "muscle_up",
+   "freestanding_handstand": "handstand",
+   "l_sit_floor": "l_sit_floor_ladder",
+   "straddle_lsit": "straddle_v_sit",
+   "v_sit": "straddle_v_sit",
+   "pistol_squat": null,
+   "note": "pistol_squat is achieved; it only appears as leg work (pistol_park chain)."
+  },
+  "conventions": {
+   "dates": "ISO 8601 (YYYY-MM-DD)",
+   "durations": "seconds for holds and runs, minutes for session length",
+   "load": "added_load_kg is extra weight only, not bodyweight; for dumbbells it is per hand",
+   "ids": "UUID strings for logs; chain_id, step_id, exercise_id and session_id come from the other files"
+  }
+ },
+ "collections": {
+  "user_profile": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "birth_year": "integer",
+    "bodyweight_kg": "number",
+    "created_at": "date",
+    "default_week_type": "enum: three_sessions | two_home_park | two_home | two_park"
+   }
+  },
+  "week_log": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "start_date": "date (Monday)",
+    "week_type": "enum: three_sessions | two_home_park | two_home | two_park",
+    "cycle_week": "integer 1-5 (week 5 = deload)",
+    "is_deload": "boolean",
+    "saturday_option": "enum: run_threshold | run_easy | padel | none",
+    "mma_sessions_done": "integer 0-2",
+    "prehab_sessions": "integer (target 3)",
+    "avg_sleep_h": "number | null",
+    "notes": "string | null"
+   }
+  },
+  "session_log": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "week_id": "ref week_log.id",
+    "date": "date",
+    "session_id": "enum: home_a | home_b | home_c | park_a | park_b | park_block_easy | park_block_threshold | saturday_run_threshold | saturday_run_easy | sunday_mobility",
+    "status": "enum: done | partial | skipped",
+    "skipped_reason": "enum: fatigue | pain | time | weather | mma_next_day | other | null",
+    "duration_min": "integer | null",
+    "session_rpe": "integer 1-10 | null",
+    "before_mma_or_run": "enum: mma | run | none",
+    "notes": "string | null"
+   }
+  },
+  "set_log": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "session_log_id": "ref session_log.id",
+    "exercise_id": "ref library exercise id",
+    "chain_id": "string | null",
+    "step_id": "string | null (the step the set was performed at)",
+    "set_index": "integer",
+    "reps": "integer | null",
+    "hold_s": "number | null",
+    "added_load_kg": "number | null",
+    "best_free_hold_s": "number | null (handstand attempts)",
+    "reps_in_reserve": "integer 0-5 | null",
+    "form_clean": "boolean",
+    "notes": "string | null"
+   }
+  },
+  "chain_progress": {
+   "key": "chain_id",
+   "fields": {
+    "chain_id": "ref progressions chain id",
+    "status": "enum: locked | available | in_progress | maintenance | achieved | paused",
+    "current_step_id": "ref progressions step id",
+    "counter": {
+     "unit": "enum: sessions | weeks",
+     "required": "integer",
+     "clean_count": "integer"
+    },
+    "started_date": "date | null",
+    "achieved_date": "date | null",
+    "best": {
+     "reps": "integer | null",
+     "hold_s": "number | null",
+     "added_load_kg": "number | null"
+    },
+    "confirmed": "boolean (false = starting step is a guess; ask the user on first launch)",
+    "history": "array of { date, from_step_id, to_step_id, event: advanced | regressed | paused | resumed | goal_reached, note }"
+   }
+  },
+  "retest": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "date": "date",
+    "week_id": "ref week_log.id | null",
+    "results": {
+     "strict_pullups": "integer",
+     "pullups_chest_to_bar": "integer | null",
+     "weighted_pullup_kg_x5": "number | null",
+     "weighted_dip_kg_x5": "number | null",
+     "wall_hspu_reps": "integer",
+     "elevated_pike_push_up_reps": "integer | null",
+     "tuck_planche_hold_s": "number",
+     "adv_tuck_planche_hold_s": "number | null",
+     "l_sit_floor_hold_s": "number | null",
+     "l_sit_parallettes_hold_s": "number | null",
+     "freestanding_handstand_s": "number | null",
+     "run_5k_s": "integer | null"
+    },
+    "notes": "string | null"
+   }
+  },
+  "readiness_log": {
+   "key": "date",
+   "fields": {
+    "date": "date",
+    "sleep_h": "number | null",
+    "readiness": "integer 1-5",
+    "bodyweight_kg": "number | null",
+    "soreness": "object: legs, shoulders, back (0-5 each)",
+    "joint_pain": "object: wrist, elbow, shoulder, biceps_tendon (0-10 each)",
+    "pain_after_planche": "boolean | null",
+    "notes": "string | null"
+   }
+  },
+  "routine_log": {
+   "key": "date",
+   "fields": {
+    "date": "date",
+    "morning_done": "boolean",
+    "night_done": "boolean",
+    "night_version": "enum: full | short | null",
+    "prehab_done": "boolean"
+   }
+  },
+  "flexibility_log": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "date": "date",
+    "measure": "enum: straddle_chest_to_floor_cm | pike_reach_cm | wall_overhead_arm_gap_cm | deep_squat_hold_s | frog_depth_cm",
+    "value": "number",
+    "media_ref": "string | null"
+   }
+  }
+ },
+ "derived_rules": {
+  "chain_advance": {
+   "description": "Move up a step using the current step's advance_when.",
+   "loaded_steps": "Steps with load_kg advance after 1 session where every set of that exercise meets the prescription with form_clean = true.",
+   "other_steps": "Holds, skills and flexibility need 2 consecutive weeks; bodyweight rep ladders and runs need 2 consecutive sessions.",
+   "attempt_steps": "Handstand steps advance when best_free_hold_s reaches the target in 2 consecutive weeks.",
+   "count_rules": "A deload week or a skipped week neither adds to nor resets chain_progress.counter.clean_count.",
+   "on_pass": "history event 'advanced'; current_step_id = step.next; clean_count = 0. If next is an object, switch to that chain and step. If next is null, set status to achieved (goal chains) or maintenance."
+  },
+  "chain_regress": {
+   "description": "Suggest regressing when form breaks down.",
+   "check": "2 consecutive sessions with form_clean = false on the main sets of a chain, or joint_pain elbow, wrist or biceps_tendon >= 4 the day after.",
+   "on_trigger": "Suggest current_step.regress_to; add history event 'regressed'."
+  },
+  "planche_hspu_conflict": {
+   "description": "Planche and HSPU must never be in the same session.",
+   "check": "A set in a planche chain (tuck_planche, straddle_planche, tuck_planche_floor) and a set from an HSPU exercise (wall_hspu, freestanding_hspu and variants) in the same session_log.",
+   "on_trigger": "Block or warn."
+  },
+  "pike_with_planche_warning": {
+   "description": "Pike push-ups are scheduled with planche by choice; warn about stacked shoulder and wrist load.",
+   "check": "pike_push_up chain sets and planche sets in the same session, and joint_pain wrist or shoulder >= 3 in the last 7 days.",
+   "on_trigger": "Suggest cutting pike push-ups to 2 sets and keeping 3 reps in reserve."
+  },
+  "tendon_rule": {
+   "description": "If elbows or biceps tendons ache the day after planche, drop to one planche session that week.",
+   "check": "readiness_log.pain_after_planche = true OR joint_pain.elbow >= 3 OR joint_pain.biceps_tendon >= 3 the day after a planche session.",
+   "on_trigger": "Remove remaining planche work this week and flag week_log."
+  },
+  "deload": {
+   "description": "Every 5th week is a deload.",
+   "check": "week_log.cycle_week == 5",
+   "on_trigger": "is_deload = true; halve sets for planche, pike push-ups and weighted exercises; keep the current step."
+  },
+  "retest_due": {
+   "description": "Retest every 6 weeks.",
+   "check": "weeks since the last retest >= 6",
+   "on_trigger": "Prompt the retest list."
+  },
+  "prehab_target": {
+   "description": "Band prehab 3 times a week.",
+   "check": "week_log.prehab_sessions < 3 on Saturday evening",
+   "on_trigger": "Remind on Sunday."
+  },
+  "skip_if": {
+   "description": "Use plan entries' skip_if conditions.",
+   "inputs": [
+    "readiness_log.soreness.legs >= 3",
+    "session_log.before_mma_or_run == 'mma' on the next day"
+   ],
+   "on_trigger": "Hide sprints and jumps or mark them optional."
+  },
+  "weekly_muscle_check": {
+   "description": "Compare logged weekly sets per muscle with the library's weekly_sets landmarks.",
+   "count": "1 set per primary muscle, 0.5 per secondary muscle, from set_log joined to the library; warm-up sets excluded.",
+   "on_trigger": "Show muscles below maintenance (see week_types[].muscles_below_maintenance in the plan for expected gaps)."
+  },
+  "volume_flag": {
+   "description": "Warn when pushing stacks up.",
+   "check": "More than 2 planche sessions in 7 days, or pressing sessions on consecutive days.",
+   "on_trigger": "Show a recovery warning."
+  }
+ },
+ "seed": {
+  "user_profile": {
+   "id": "user-1",
+   "birth_year": 2005,
+   "bodyweight_kg": 67,
+   "created_at": "2026-12-10",
+   "default_week_type": "three_sessions"
+  },
+  "achieved_skills": [
+   {
+    "skill_id": "pistol_squat",
+    "date": null,
+    "note": "Self-reported; kept as leg work only"
+   }
+  ],
+  "chain_progress": [
+   {
+    "chain_id": "tuck_planche",
+    "status": "in_progress",
+    "current_step_id": "tuck_planche.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": 8,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "straddle_planche",
+    "status": "locked",
+    "current_step_id": "straddle_planche.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": null,
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "tuck_planche_floor",
+    "status": "maintenance",
+    "current_step_id": "tuck_planche_floor.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "planche_lean",
+    "status": "maintenance",
+    "current_step_id": "planche_lean.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "weighted_pull_up",
+    "status": "in_progress",
+    "current_step_id": "weighted_pull_up.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 1,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": 5,
+     "hold_s": null,
+     "added_load_kg": 10
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "weighted_dip",
+    "status": "in_progress",
+    "current_step_id": "weighted_dip.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 1,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": 5,
+     "hold_s": null,
+     "added_load_kg": 20
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "dumbbell_row",
+    "status": "maintenance",
+    "current_step_id": "dumbbell_row.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 1,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "bulgarian",
+    "status": "maintenance",
+    "current_step_id": "bulgarian.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 1,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "weighted_pistol",
+    "status": "available",
+    "current_step_id": "weighted_pistol.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": null,
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "pistol_park",
+    "status": "maintenance",
+    "current_step_id": "pistol_park.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "single_leg_calf",
+    "status": "maintenance",
+    "current_step_id": "single_leg_calf.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "l_sit_parallettes",
+    "status": "in_progress",
+    "current_step_id": "l_sit_parallettes.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "l_sit_floor_ladder",
+    "status": "in_progress",
+    "current_step_id": "l_sit_floor_ladder.5",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "compression",
+    "status": "maintenance",
+    "current_step_id": "compression.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "straddle_v_sit",
+    "status": "locked",
+    "current_step_id": "straddle_v_sit.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": null,
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "nordic",
+    "status": "maintenance",
+    "current_step_id": "nordic.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "single_leg_hip_thrust",
+    "status": "maintenance",
+    "current_step_id": "single_leg_hip_thrust.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "pike_push_up",
+    "status": "in_progress",
+    "current_step_id": "pike_push_up.4",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "face_pull",
+    "status": "maintenance",
+    "current_step_id": "face_pull.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "copenhagen",
+    "status": "maintenance",
+    "current_step_id": "copenhagen.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "chest_to_bar",
+    "status": "in_progress",
+    "current_step_id": "chest_to_bar.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "false_grip",
+    "status": "in_progress",
+    "current_step_id": "false_grip.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "high_pull_up",
+    "status": "in_progress",
+    "current_step_id": "high_pull_up.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "muscle_up",
+    "status": "in_progress",
+    "current_step_id": "muscle_up.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "straight_bar_dip",
+    "status": "maintenance",
+    "current_step_id": "straight_bar_dip.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "handstand",
+    "status": "in_progress",
+    "current_step_id": "handstand.2",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "history": []
+   },
+   {
+    "chain_id": "sprint",
+    "status": "maintenance",
+    "current_step_id": "sprint.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "broad_jump",
+    "status": "maintenance",
+    "current_step_id": "broad_jump.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "scapular_pull_up",
+    "status": "maintenance",
+    "current_step_id": "scapular_pull_up.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "inverted_row",
+    "status": "maintenance",
+    "current_step_id": "inverted_row.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "glute_bridge",
+    "status": "maintenance",
+    "current_step_id": "glute_bridge.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "band_pull_apart",
+    "status": "maintenance",
+    "current_step_id": "band_pull_apart.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "band_external_rotation",
+    "status": "maintenance",
+    "current_step_id": "band_external_rotation.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "wrist_extensor_curl",
+    "status": "maintenance",
+    "current_step_id": "wrist_extensor_curl.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 1,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "threshold_run",
+    "status": "in_progress",
+    "current_step_id": "threshold_run.1",
+    "counter": {
+     "unit": "sessions",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "easy_run",
+    "status": "in_progress",
+    "current_step_id": "easy_run.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_pancake",
+    "status": "maintenance",
+    "current_step_id": "flex_pancake.4",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_frog",
+    "status": "maintenance",
+    "current_step_id": "flex_frog.3",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_shoulder",
+    "status": "maintenance",
+    "current_step_id": "flex_shoulder.4",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_hip_flexor",
+    "status": "maintenance",
+    "current_step_id": "flex_hip_flexor.3",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_wrist",
+    "status": "maintenance",
+    "current_step_id": "flex_wrist.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_ankle",
+    "status": "maintenance",
+    "current_step_id": "flex_ankle.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   },
+   {
+    "chain_id": "flex_pike",
+    "status": "maintenance",
+    "current_step_id": "flex_pike.1",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": true,
+    "history": []
+   }
+  ],
+  "retest": [
+   {
+    "id": "retest-baseline",
+    "date": "2026-12-10",
+    "week_id": null,
+    "results": {
+     "strict_pullups": 9,
+     "pullups_chest_to_bar": null,
+     "weighted_pullup_kg_x5": 10,
+     "weighted_dip_kg_x5": 20,
+     "wall_hspu_reps": 5,
+     "elevated_pike_push_up_reps": null,
+     "tuck_planche_hold_s": 8,
+     "adv_tuck_planche_hold_s": null,
+     "l_sit_floor_hold_s": null,
+     "l_sit_parallettes_hold_s": null,
+     "freestanding_handstand_s": null,
+     "run_5k_s": 1200
+    },
+    "notes": "Baseline from self-reported numbers; re-measure at the first retest. Other known times: 1k 3:33, 10k 48:00, half marathon 1:45, VO2 58 (watch estimate)."
+   }
+  ],
+  "week_log": [],
+  "session_log": [],
+  "set_log": [],
+  "readiness_log": [],
+  "routine_log": [],
+  "flexibility_log": []
+ }
+}

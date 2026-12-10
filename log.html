@@ -135,6 +135,36 @@
         </div>
       </form>
     </dialog>
+    <dialog id="post-workout-dialog" class="post-workout-dialog" aria-labelledby="post-workout-title">
+      <div class="post-workout-content">
+        <p class="eyebrow">SESSION COMPLETE</p>
+        <h2 id="post-workout-title">Your training recap</h2>
+        <section aria-labelledby="muscle-summary-title">
+          <h3 id="muscle-summary-title" class="summary-section-title">TARGETED MUSCLES</h3>
+          <p class="summary-intro">Bars show the plan’s estimated set focus for this session; brighter red means more planned work.</p>
+          <div id="post-workout-muscles" class="muscle-summary-list"></div>
+        </section>
+        <section aria-labelledby="progression-summary-title">
+          <h3 id="progression-summary-title" class="summary-section-title">PROGRESSION REVIEW</h3>
+          <p class="summary-intro">Review each suggestion. Approve a step to use it next time, or stay at your current step.</p>
+          <div id="post-workout-progressions" class="post-workout-progression-list"></div>
+        </section>
+        <button id="post-workout-close" class="submit-button" type="button"><span>DONE</span><span aria-hidden="true">✓</span></button>
+      </div>
+    </dialog>
+    <dialog id="prerequisite-review-dialog" class="progression-confirmation-dialog" aria-labelledby="prerequisite-review-title" aria-describedby="prerequisite-review-copy">
+      <form id="prerequisite-review-form">
+        <p class="eyebrow">FIRST TRAINING CHECK-IN</p>
+        <h2 id="prerequisite-review-title">Review your prerequisites</h2>
+        <p id="prerequisite-review-copy" class="progression-dialog-copy">Mark the prerequisites you already meet. Leave the others unchecked; you can still log the session and work toward them at your current level.</p>
+        <div id="prerequisite-review-fields" class="prerequisite-review-fields"></div>
+        <p id="prerequisite-review-error" class="notice notice-error" role="alert" hidden></p>
+        <div class="progression-dialog-actions">
+          <button id="prerequisite-review-cancel" class="progression-later-button" type="button">NOT NOW</button>
+          <button class="submit-button" type="submit"><span>SAVE AND CONTINUE</span><span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </dialog>
     <script src="./app.js" defer></script>
   </body>
 </html>

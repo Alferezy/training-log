@@ -3,6 +3,7 @@
 const appStartedAt = performance.now();
 const STORAGE_KEY = "training-log-workouts-v1";
 const PROGRESSION_STORAGE_KEY = "training-log-progression-steps-v1";
+const TRACKING_STORAGE_KEY = "training-log-progress-tracking-v2";
 const PROGRESSION_SOURCES = ["plan", "skills_file", "none"];
 const SECONDS_PER_REP = 3;
 const DEFAULT_REST_SECONDS = 120;
@@ -24,7 +25,17 @@ const progressionDialog = document.querySelector("#progression-confirmation-dial
 const progressionDialogForm = document.querySelector("#progression-confirmation-form");
 const progressionDialogFields = document.querySelector("#progression-confirmation-fields");
 const progressionDialogError = document.querySelector("#progression-dialog-error");
+const prerequisiteReviewDialog = document.querySelector("#prerequisite-review-dialog");
+const prerequisiteReviewForm = document.querySelector("#prerequisite-review-form");
+const prerequisiteReviewFields = document.querySelector("#prerequisite-review-fields");
 let trainingPlan = null;
+let progressionChains = {};
+let chainProgressState = {};
+let updatedExerciseNames = {};
+let progressTrackingTemplate = null;
+let progressTrackingState = null;
+let prerequisiteSkillCatalog = new Map();
+let awaitingPrerequisiteReview = false;
 let skillsLibrary = null;
 let progressionSeed = null;
 let progressionState = null;
@@ -153,6 +164,207 @@ function isValidTrainingPlan(plan) {
   });
 }
 
+function formatUpdatedPrescription(prescription = {}) {
+  if (prescription.warmup_min || prescription.work_min || prescription.time_min) {
+    const parts = [];
+    if (prescription.warmup_min) parts.push(`${prescription.warmup_min} min warm-up`);
+    if (prescription.reps && prescription.work_min) parts.push(`${prescription.reps} × ${prescription.work_min} min`);
+    if (prescription.pace_per_km) parts.push(`${prescription.pace_per_km}/km`);
+    if (prescription.time_min) parts.push(`${prescription.time_min} min easy`);
+    if (prescription.jog_rest_min) parts.push(`${prescription.jog_rest_min} min jog rest`);
+    if (prescription.cooldown_min) parts.push(`${prescription.cooldown_min} min cooldown`);
+    return parts.join(" · ");
+  }
+  const sets = Number(prescription.sets) || 1;
+  const measure = prescription.hold_s ?? prescription.time_s ?? prescription.reps ?? prescription.distance_m;
+  const unit = prescription.hold_s !== undefined || prescription.time_s !== undefined
+    ? "s"
+    : (prescription.distance_m !== undefined ? "m" : "reps");
+  const load = Number.isFinite(prescription.load_kg) ? ` @ +${prescription.load_kg} kg` : "";
+  const tempo = prescription.tempo ? ` · tempo ${prescription.tempo}` : "";
+  return measure === undefined ? "As desired" : `${sets}x ${measure} ${unit}${load}${tempo}`;
+}
+
+function normalizeUpdatedTrainingPlan(data) {
+  if (!data?.sessions || !data.meta) return data;
+  const sessions = {};
+  const runOptions = [];
+  const runMuscles = {};
+  updatedExerciseNames = Object.fromEntries(Object.values(data.sessions)
+    .flatMap((session) => session.entries || [])
+    .map((entry) => [entry.exercise, entry.name]));
+  for (const [id, source] of Object.entries(data.sessions)) {
+    if (id.startsWith("saturday_run_")) {
+      runOptions.push({
+        id: id.endsWith("easy") ? "easy" : "threshold",
+        name: source.name,
+        prescription: source.entries.map((entry) => formatUpdatedPrescription(entry.prescription)).join(" · "),
+        rawMuscleSets: source.muscle_sets || {},
+        rawEntries: source.entries || [],
+      });
+      for (const [muscle, sets] of Object.entries(source.muscle_sets || {})) {
+        runMuscles[muscle] = (runMuscles[muscle] || 0) + sets;
+      }
+      continue;
+    }
+    if (id.startsWith("saturday_run")) continue;
+    const groups = new Map();
+    for (const entry of source.entries || []) {
+      const group = entry.warmup ? "Warm-up" : (entry.optional ? "Optional" : "Main work");
+      if (!groups.has(group)) groups.set(group, []);
+      const chainId = entry.chain;
+      const stepId = chainId ? (chainProgressState[chainId] || entry.current_step_id) : null;
+      const step = chainId ? progressionChains[chainId]?.steps.find((item) => item.id === stepId) : null;
+      const prescription = step?.prescription || entry.prescription || {};
+      const loadKg = Number.isFinite(prescription.load_kg) ? prescription.load_kg : null;
+      groups.get(group).push({
+        name: updatedExerciseNames[step?.exercise] || entry.name,
+        exerciseId: entry.exercise,
+        prescription: formatUpdatedPrescription(prescription),
+        note: entry.note || "",
+        optional: Boolean(entry.optional),
+        skip_if: entry.skip_if || "",
+        rest: Number.isFinite(entry.rest_s) ? `${entry.rest_s} sec` : "",
+        chainId,
+        currentStepId: stepId,
+        load: loadKg === null ? undefined : {
+          baselineKg: loadKg,
+          incrementKg: 1,
+          label: "ADDED LOAD (KG)",
+        },
+      });
+    }
+    sessions[id] = {
+      ...source,
+      name: source.name,
+      focus: source.target_muscles || [],
+      blocks: [...groups.entries()].map(([name, exercises]) => ({ name, exercises })),
+      rawMuscleSets: source.muscle_sets || {},
+      rawEntries: source.entries || [],
+    };
+  }
+  sessions.saturday_run = { name: "Saturday run", options: runOptions, rawMuscleSets: runMuscles };
+  return { ...data, sessions };
+}
+
+function loadChainProgressState(progressions, tracking) {
+  progressionChains = progressions?.chains || {};
+  const defaults = progressions?.seed_current_steps || {};
+  progressTrackingTemplate = tracking;
+  try {
+    const saved = localStorage.getItem(TRACKING_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    progressTrackingState = parsed?.seed ? parsed : JSON.parse(JSON.stringify(tracking));
+    const seededSteps = Object.fromEntries((progressTrackingState?.seed?.chain_progress || [])
+      .filter((entry) => entry?.chain_id && entry?.current_step_id)
+      .map((entry) => [entry.chain_id, entry.current_step_id]));
+    const legacy = JSON.parse(localStorage.getItem("training-log-chain-progress-v1") || "{}");
+    chainProgressState = { ...defaults, ...seededSteps, ...(legacy?.steps || {}) };
+  } catch (error) {
+    console.error("Could not load progression choices.", error);
+    progressTrackingState = JSON.parse(JSON.stringify(tracking));
+    chainProgressState = { ...defaults };
+  }
+}
+
+function persistProgressTracking() {
+  if (!progressTrackingState) return false;
+  try {
+    localStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(progressTrackingState));
+    return true;
+  } catch (error) {
+    console.error("Could not save the progress tracking log.", error);
+    const notice = document.querySelector("#progression-storage-error");
+    if (notice) {
+      notice.textContent = "Progress tracking could not be saved in this browser.";
+      notice.hidden = false;
+    }
+    return false;
+  }
+}
+
+function newTrackingId(prefix) {
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}`;
+}
+
+function recordWorkoutInProgressTracking(workout) {
+  if (!progressTrackingState?.seed) return;
+  const seed = progressTrackingState.seed;
+  seed.session_log ||= [];
+  seed.set_log ||= [];
+  seed.week_log ||= [];
+  const date = new Date(`${workout.date}T00:00:00Z`);
+  const day = date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() - ((day + 6) % 7));
+  const weekStart = date.toISOString().slice(0, 10);
+  const weekId = `week-${weekStart}`;
+  if (!seed.week_log.some((week) => week.id === weekId)) {
+    seed.week_log.push({
+      id: weekId,
+      start_date: weekStart,
+      week_type: seed.user_profile?.default_week_type || "three_sessions",
+      cycle_week: 1,
+      is_deload: false,
+      saturday_option: workout.type === "running" ? (workout.runOptionId === "easy" ? "run_easy" : "run_threshold") : "none",
+      mma_sessions_done: 0,
+      prehab_sessions: 0,
+      avg_sleep_h: null,
+      notes: null,
+    });
+  }
+  const sessionId = workout.type === "running"
+    ? `saturday_run_${workout.runOptionId || "threshold"}`
+    : workout.sessionId;
+  const sessionLogId = newTrackingId("session");
+  seed.session_log.push({
+    id: sessionLogId,
+    week_id: weekId,
+    date: workout.date,
+    session_id: sessionId,
+    status: workout.skippedExerciseIndexes?.length ? "partial" : "done",
+    skipped_reason: null,
+    duration_min: workout.duration,
+    session_rpe: null,
+    before_mma_or_run: "none",
+    notes: workout.notes || null,
+  });
+  for (const exercise of workout.exercises || []) {
+    for (const set of exercise.sets || []) {
+      seed.set_log.push({
+        id: newTrackingId("set"),
+        session_log_id: sessionLogId,
+        exercise_id: exercise.exerciseId || exercise.exerciseKey,
+        chain_id: exercise.chainId || null,
+        step_id: exercise.currentStepId || null,
+        set_index: set.setIndex,
+        ...(Number.isFinite(set.reps) ? { reps: set.reps } : {}),
+        ...(Number.isFinite(set.holdS) ? { hold_s: set.holdS } : {}),
+        ...(Number.isFinite(exercise.loadKg) ? { added_load_kg: exercise.loadKg } : {}),
+        notes: null,
+      });
+    }
+  }
+  persistProgressTracking();
+}
+
+function updateTrackedChainStep(chainId, step, status = "in_progress") {
+  if (!progressTrackingState?.seed?.chain_progress || !chainId || !step) return;
+  let state = progressTrackingState.seed.chain_progress.find((entry) => entry.chain_id === chainId);
+  if (!state) {
+    state = { chain_id: chainId, status, current_step_id: step.id, counter: { unit: step.unit || "sessions", required: 1, clean_count: 0 }, history: [] };
+    progressTrackingState.seed.chain_progress.push(state);
+  }
+  const previousStepId = state.current_step_id;
+  state.current_step_id = step.id;
+  state.status = status;
+  if (state.counter) state.counter.clean_count = 0;
+  if (previousStepId !== step.id) {
+    state.history ||= [];
+    state.history.push({ date: localDateString(), event: "approved", from: previousStepId, to: step.id });
+  }
+  chainProgressState[chainId] = step.id;
+}
+
 function isValidExerciseLog(exercise) {
   if (
     !exercise ||
@@ -168,6 +380,8 @@ function isValidExerciseLog(exercise) {
     (exercise.trainingProgressionText !== undefined && typeof exercise.trainingProgressionText !== "string") ||
     (exercise.loadKg !== undefined && (!Number.isFinite(exercise.loadKg) || exercise.loadKg < 0)) ||
     (exercise.loadLabel !== undefined && typeof exercise.loadLabel !== "string") ||
+    (exercise.chainId !== undefined && typeof exercise.chainId !== "string") ||
+    (exercise.currentStepId !== undefined && typeof exercise.currentStepId !== "string") ||
     (exercise.goalAchieved !== undefined && typeof exercise.goalAchieved !== "boolean") ||
     (exercise.sets.length === 0 && exercise.goalAchieved !== true)
   ) return false;
@@ -623,6 +837,13 @@ function getLastExerciseLog(exercise) {
 function getExerciseLoadTarget(exercise) {
   if (!exercise.load) return null;
   const last = getLastExerciseLog(exercise);
+  if (exercise.chainId) {
+    return {
+      loadKg: exercise.load.baselineKg,
+      previous: last,
+      increased: false,
+    };
+  }
   let loadKg = Number.isFinite(last?.exercise.loadKg)
     ? last.exercise.loadKg
     : exercise.load.baselineKg;
@@ -1410,6 +1631,179 @@ function renderDashboard() {
   skillList.replaceChildren(...skillCards);
 }
 
+const muscleLabels = {
+  triceps: "Triceps", anterior_delts: "Anterior delts", biceps: "Biceps", abs: "Abs",
+  quads: "Quads", lats: "Lats", serratus: "Serratus", forearm_flexors: "Forearm flexors",
+  hip_flexors: "Hip flexors", pecs: "Pecs", mid_back: "Mid back", grip: "Grip",
+  brachialis: "Brachialis", glutes: "Glutes", calves: "Calves", teres_major: "Teres major",
+  lower_traps: "Lower traps", rear_delts: "Rear delts", obliques: "Obliques",
+  lower_back: "Lower back", adductors: "Adductors", hamstrings: "Hamstrings",
+  abductors: "Abductors", tibialis: "Tibialis", shoulders: "Shoulders",
+};
+
+function displayProgressionPrescription(prescription = {}) {
+  const sets = prescription.sets ? `${prescription.sets} × ` : "";
+  const value = prescription.hold_s !== undefined
+    ? `${prescription.hold_s} sec hold`
+    : (prescription.reps !== undefined ? `${prescription.reps} reps` : formatUpdatedPrescription(prescription));
+  const load = Number.isFinite(prescription.load_kg) ? ` at +${prescription.load_kg} kg` : "";
+  return `${sets}${value}${load}`;
+}
+
+function applyApprovedStepToWorkoutPlan(chainId, step) {
+  if (!trainingPlan || !step) return;
+  for (const session of Object.values(trainingPlan.sessions)) {
+    for (const block of session.blocks || []) {
+      for (const exercise of block.exercises || []) {
+        if (exercise.chainId !== chainId) continue;
+        exercise.name = updatedExerciseNames[step.exercise] || exercise.name;
+        exercise.currentStepId = step.id;
+        exercise.prescription = formatUpdatedPrescription(step.prescription);
+        const loadKg = step.prescription?.load_kg;
+        exercise.load = Number.isFinite(loadKg) ? {
+          baselineKg: loadKg,
+          incrementKg: 1,
+          label: "ADDED LOAD (KG)",
+        } : undefined;
+      }
+    }
+  }
+}
+
+function renderPostWorkoutSummary(workout) {
+  const dialog = document.querySelector("#post-workout-dialog");
+  const muscles = document.querySelector("#post-workout-muscles");
+  const progressionList = document.querySelector("#post-workout-progressions");
+  if (!dialog || !muscles || !progressionList) return;
+  const session = trainingPlan?.sessions?.[workout.sessionId];
+  const runOption = workout.type === "running"
+    ? session?.options?.find((option) => option.id === workout.runOptionId)
+    : null;
+  const muscleSets = runOption?.rawMuscleSets || session?.rawMuscleSets || {};
+  const rankedMuscles = Object.entries(muscleSets)
+    .filter(([, value]) => Number.isFinite(value) && value > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (rankedMuscles.length) {
+    const maximum = Math.max(...rankedMuscles.map(([, value]) => value));
+    muscles.replaceChildren(...rankedMuscles.map(([key, value]) => {
+      const row = document.createElement("div");
+      row.className = "muscle-summary-row";
+      const label = document.createElement("span");
+      label.textContent = muscleLabels[key] || key.replace(/_/g, " ");
+      const amount = document.createElement("small");
+      amount.textContent = `${value} sets`;
+      const track = document.createElement("div");
+      track.className = "muscle-summary-track";
+      const fill = document.createElement("span");
+      fill.style.width = `${Math.max(8, value / maximum * 100)}%`;
+      fill.style.opacity = String(.4 + .6 * value / maximum);
+      track.append(fill);
+      row.append(label, amount, track);
+      return row;
+    }));
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "summary-empty";
+    empty.textContent = "There are no muscle set estimates for this session.";
+    muscles.replaceChildren(empty);
+  }
+
+  const proposalEntries = runOption?.rawEntries || session?.rawEntries || [];
+  const proposals = proposalEntries
+    .map((entry, index) => {
+      if (!entry.chain) return null;
+      const logged = (workout.exercises || []).find((exercise) => exercise.chainId === entry.chain);
+      const skipped = workout.skippedExerciseIndexes?.includes(index);
+      return {
+        exerciseName: entry.name,
+        chainId: entry.chain,
+        currentStepId: chainProgressState[entry.chain] || entry.current_step_id,
+        logged,
+        skipped,
+      };
+    })
+    .filter(Boolean);
+  if (!proposals.length) {
+    const empty = document.createElement("p");
+    empty.className = "summary-empty";
+    empty.textContent = "This session has no progression chains to review.";
+    progressionList.replaceChildren(empty);
+  } else {
+    progressionList.replaceChildren(...proposals.map((exercise) => {
+      const item = document.createElement("article");
+      item.className = "post-progression-card";
+      const title = document.createElement("h3");
+      title.textContent = exercise.exerciseName;
+      const chain = progressionChains[exercise.chainId];
+      const currentId = chainProgressState[exercise.chainId] || exercise.currentStepId;
+      const current = chain?.steps.find((step) => step.id === currentId);
+      const complete = Boolean(exercise.logged && isExerciseGoalMet(exercise.logged));
+      const nextRef = current?.next;
+      let nextChainId = exercise.chainId;
+      let nextStepId = typeof nextRef === "string" ? nextRef : null;
+      if (nextRef && typeof nextRef === "object") {
+        nextChainId = nextRef.chain || exercise.chainId;
+        nextStepId = nextRef.step || null;
+      }
+      const next = progressionChains[nextChainId]?.steps.find((step) => step.id === nextStepId);
+      const advanceRule = current?.advance_when;
+      const advanceGuidance = next && advanceRule?.consecutive
+        ? ` · Plan guide: ${advanceRule.consecutive} consecutive ${advanceRule.unit}${advanceRule.form_clean ? ", clean form" : ""}`
+        : "";
+      const detail = document.createElement("p");
+      detail.className = "post-progression-detail";
+      detail.textContent = exercise.skipped
+        ? "This exercise was skipped. No progression change is suggested."
+        : (next && complete
+        ? `Suggested: ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}${advanceGuidance}`
+        : (current ? `Stay at: ${current.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(current.prescription)}${complete ? " · final step" : (exercise.logged ? " · current target not yet met" : " · no sets were logged")}` : "No progression step found."));
+      const actions = document.createElement("div");
+      actions.className = "post-progression-actions";
+      const stay = document.createElement("button");
+      stay.type = "button";
+      stay.className = "progression-stay-button";
+      stay.textContent = "STAY HERE";
+      stay.addEventListener("click", () => {
+        stay.textContent = "STAYING HERE ✓";
+        stay.disabled = true;
+        item.querySelector(".progression-approve-button")?.setAttribute("disabled", "");
+      });
+      actions.append(stay);
+      if (next && complete && !exercise.skipped) {
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "progression-approve-button";
+        approve.textContent = "APPROVE STEP";
+        approve.addEventListener("click", () => {
+          const previous = chainProgressState[nextChainId];
+          const progressSnapshot = JSON.parse(JSON.stringify(progressTrackingState));
+          updateTrackedChainStep(nextChainId, next);
+          try {
+            localStorage.setItem("training-log-chain-progress-v1", JSON.stringify({ steps: chainProgressState }));
+            if (!persistProgressTracking()) throw new Error("Progress tracking storage is unavailable.");
+            applyApprovedStepToWorkoutPlan(nextChainId, next);
+            approve.textContent = "APPROVED ✓";
+            approve.disabled = true;
+            stay.disabled = true;
+            detail.textContent = `Approved: ${next.exercise.replace(/_/g, " ")} · ${displayProgressionPrescription(next.prescription)}`;
+          } catch (error) {
+            chainProgressState[nextChainId] = previous;
+            progressTrackingState = progressSnapshot;
+            detail.textContent = "Could not save this step. Check browser storage and try again.";
+          }
+        });
+        actions.append(approve);
+      } else {
+        stay.classList.add("is-emphasized");
+      }
+      item.append(title, detail, actions);
+      return item;
+    }));
+  }
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
 function formatLoggedSet(set) {
   if (Number.isFinite(set.reps)) return `${set.reps} errep.`;
   if (Number.isFinite(set.holdS)) {
@@ -1613,6 +2007,9 @@ function collectExerciseLogs(sessionId) {
       grouped.set(key, {
         exerciseKey: exerciseKey(entry.exercise.name, exerciseIndex),
         exerciseName: entry.exercise.name,
+        exerciseId: entry.exercise.exerciseId || null,
+        chainId: entry.exercise.chainId || undefined,
+        currentStepId: entry.exercise.currentStepId || undefined,
         skillId: entry.exercise.skill || null,
         prescription: entry.exercise.load
           ? formatExercisePrescription(entry.exercise, loadKg)
@@ -1664,6 +2061,84 @@ function collectExerciseLogs(sessionId) {
   }));
 }
 
+function renderPrerequisiteReview() {
+  if (!prerequisiteReviewFields || !progressTrackingState) return;
+  const data = new FormData(form);
+  let entries = [];
+  let selectedSessionId = String(data.get("sessionId") || "");
+  if (selectedType() === "running") {
+    const optionId = String(data.get("runOptionId") || "");
+    const option = trainingPlan?.sessions?.saturday_run?.options.find((item) => item.id === optionId);
+    entries = option?.rawEntries || [];
+    selectedSessionId = optionId === "easy" ? "saturday_run_easy" : "saturday_run_threshold";
+  } else {
+    entries = trainingPlan?.sessions?.[selectedSessionId]?.rawEntries || [];
+  }
+  const catalogMap = progressTrackingTemplate?.meta?.skill_catalog_map || {};
+  const skillIds = [...new Set(entries.flatMap((entry) => {
+    const mapped = catalogMap[entry.chain] || catalogMap[entry.exercise] || entry.chain || entry.exercise;
+    const aliases = {
+      l_sit_floor_ladder: "l_sit_floor",
+      straddle_v_sit: "straddle_lsit",
+      handstand: "freestanding_handstand",
+    };
+    const skillId = aliases[mapped] || mapped;
+    return prerequisiteSkillCatalog.has(skillId) ? [skillId] : [];
+  }))];
+  const fieldset = document.createElement("section");
+  fieldset.className = "prerequisite-review-list";
+  if (skillIds.length) {
+    for (const skillId of skillIds) {
+      const skill = prerequisiteSkillCatalog.get(skillId);
+      const group = document.createElement("div");
+      group.className = "prerequisite-review-group";
+      const title = document.createElement("h3");
+      title.textContent = skill.name;
+      group.append(title);
+      for (const [index, prerequisite] of (skill.prerequisites || []).entries()) {
+        const label = document.createElement("label");
+        label.className = "prerequisite-review-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.skillId = skillId;
+        checkbox.dataset.prerequisiteIndex = String(index);
+        const text = document.createElement("span");
+        text.textContent = prerequisite;
+        label.append(checkbox, text);
+        group.append(label);
+      }
+      fieldset.append(group);
+    }
+  } else {
+    const note = document.createElement("p");
+    note.className = "summary-empty";
+    note.textContent = "No prerequisite list is linked to this session. Use your judgment and adapt movements to your current ability.";
+    fieldset.append(note);
+    const label = document.createElement("label");
+    label.className = "prerequisite-review-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.required = true;
+    checkbox.dataset.sessionReadiness = "true";
+    const text = document.createElement("span");
+    text.textContent = "I have reviewed the session and will adjust it to my current level.";
+    label.append(checkbox, text);
+    fieldset.append(label);
+  }
+  prerequisiteReviewFields.replaceChildren(fieldset);
+  prerequisiteReviewFields.dataset.sessionId = selectedSessionId;
+  prerequisiteReviewFields.dataset.skillIds = JSON.stringify(skillIds);
+}
+
+function openPrerequisiteReview(resumeSubmission = true) {
+  if (!prerequisiteReviewDialog || !prerequisiteReviewForm) return false;
+  renderPrerequisiteReview();
+  awaitingPrerequisiteReview = resumeSubmission;
+  if (typeof prerequisiteReviewDialog.showModal === "function") prerequisiteReviewDialog.showModal();
+  else prerequisiteReviewDialog.setAttribute("open", "");
+  return true;
+}
+
 if (form) {
   form.addEventListener("input", (event) => {
     if (event.target.matches(".exercise-set-input")) {
@@ -1698,6 +2173,8 @@ if (form) {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
+    if (!progressTrackingState?.seed?.prerequisite_review && !awaitingPrerequisiteReview && openPrerequisiteReview()) return;
+
     const data = new FormData(form);
     const type = String(data.get("type"));
     const workout = {
@@ -1721,6 +2198,9 @@ if (form) {
         workout.sessionId = sessionId;
         workout.sessionName = session.name;
         workout.exercises = collectExerciseLogs(sessionId);
+        workout.skippedExerciseIndexes = [...exerciseSkippedDrafts.entries()]
+          .filter(([key, skipped]) => skipped && key.startsWith(`${sessionId}:`))
+          .map(([key]) => Number(key.slice(sessionId.length + 1)));
       }
     } else if (type === "running") {
       const optionId = String(data.get("runOptionId") || "");
@@ -1740,6 +2220,7 @@ if (form) {
     const previousWorkouts = workouts;
     workouts = [...workouts, workout];
     if (saveWorkouts()) {
+      recordWorkoutInProgressTracking(workout);
       expandedWorkoutId = workout.id;
       form.reset();
       form.elements.type.value = type;
@@ -1752,6 +2233,7 @@ if (form) {
       if (dateInput) dateInput.value = localDateString();
       renderTypeDetail();
       render();
+      renderPostWorkoutSummary(workout);
     } else {
       workouts = previousWorkouts;
     }
@@ -1759,6 +2241,44 @@ if (form) {
 }
 
 filter?.addEventListener("change", renderHistory);
+
+document.querySelector("#prerequisite-review-cancel")?.addEventListener("click", () => {
+  awaitingPrerequisiteReview = false;
+  prerequisiteReviewDialog?.close();
+});
+
+prerequisiteReviewForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const answers = [...prerequisiteReviewFields.querySelectorAll("input[type=checkbox]")].map((input) => ({
+    skill_id: input.dataset.skillId || null,
+    prerequisite_index: input.dataset.prerequisiteIndex === undefined ? null : Number(input.dataset.prerequisiteIndex),
+    prerequisite: input.dataset.skillId
+      ? prerequisiteSkillCatalog.get(input.dataset.skillId)?.prerequisites?.[Number(input.dataset.prerequisiteIndex)] || ""
+      : "session_readiness",
+    met: input.checked,
+  }));
+  progressTrackingState.seed.prerequisite_review = {
+    completed_at: localDateString(),
+    session_id: prerequisiteReviewFields.dataset.sessionId || "unknown",
+    answers,
+  };
+  persistProgressTracking();
+  const resumeSubmission = awaitingPrerequisiteReview;
+  awaitingPrerequisiteReview = false;
+  if (typeof prerequisiteReviewDialog.close === "function") prerequisiteReviewDialog.close();
+  else prerequisiteReviewDialog.removeAttribute("open");
+  if (resumeSubmission) form.requestSubmit();
+});
+
+document.querySelector("#post-workout-close")?.addEventListener("click", () => {
+  const dialog = document.querySelector("#post-workout-dialog");
+  if (typeof dialog?.close === "function") dialog.close();
+  else dialog?.removeAttribute("open");
+});
+
+document.querySelector("#post-workout-dialog")?.addEventListener("close", () => {
+  if (trainingPlan) renderTypeDetail();
+});
 
 document.querySelector("#progression-confirmation-later")
   ?.addEventListener("click", closeProgressionConfirmation);
@@ -1786,9 +2306,21 @@ progressionDialogForm?.addEventListener("submit", (event) => {
 
 async function initializeApp() {
   try {
-    const response = await fetch("./training-plan.json");
-    if (!response.ok) throw new Error(`Could not load training plan (${response.status}).`);
-    const plan = await response.json();
+    const [planResponse, progressionResponse, trackingResponse, prerequisiteResponse] = await Promise.all([
+      fetch("./training_plan.json"),
+      fetch("./progressions.json"),
+      fetch("./progress_tracking.json"),
+      fetch("./skills-data.json"),
+    ]);
+    if (!planResponse.ok) throw new Error(`Could not load training plan (${planResponse.status}).`);
+    if (!progressionResponse.ok) throw new Error(`Could not load progression chains (${progressionResponse.status}).`);
+    if (!trackingResponse.ok) throw new Error(`Could not load progress tracking (${trackingResponse.status}).`);
+    const [sourcePlan, progressions, tracking, prerequisiteData] = await Promise.all([
+      planResponse.json(), progressionResponse.json(), trackingResponse.json(), prerequisiteResponse.json(),
+    ]);
+    prerequisiteSkillCatalog = new Map((prerequisiteData.skills || []).map((skill) => [skill.id, skill]));
+    loadChainProgressState(progressions, tracking);
+    const plan = normalizeUpdatedTrainingPlan(sourcePlan);
     if (!isValidTrainingPlan(plan)) throw new Error("Training plan data has an invalid shape.");
     trainingPlan = plan;
   } catch (error) {
@@ -1806,12 +2338,17 @@ async function initializeApp() {
   if (dateInput) dateInput.value = localDateString();
   renderTypeDetail();
   render();
+  if (!progressTrackingState?.seed?.prerequisite_review) {
+    const showPrerequisites = () => openPrerequisiteReview(false);
+    if (progressionDialog?.open) progressionDialog.addEventListener("close", showPrerequisites, { once: true });
+    else showPrerequisites();
+  }
   revealApp();
 }
 
 initializeApp();
 
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !window.TRAINING_LIVE_PREVIEW) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch((error) => {
       console.error("Could not register the offline app worker.", error);

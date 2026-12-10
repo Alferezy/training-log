@@ -973,7 +973,7 @@ document.addEventListener("keydown", (event) => {
 });
 loadSkills();
 
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !window.TRAINING_LIVE_PREVIEW) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch((error) => {
       console.error("Could not register the offline app worker.", error);
