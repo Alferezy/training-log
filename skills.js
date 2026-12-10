@@ -4,6 +4,7 @@ const appStartedAt = performance.now();
 const skillGrid = document.querySelector("#skill-grid");
 const searchInput = document.querySelector("#skill-search");
 const tierButtons = [...document.querySelectorAll(".tier-filter")];
+const muscleGroupFilter = document.querySelector("#skill-muscle-filter");
 const resultsCount = document.querySelector("#results-count");
 const noResults = document.querySelector("#no-results");
 const skillDialog = document.querySelector("#skill-dialog");
@@ -79,6 +80,24 @@ const muscleRegionRules = [
   { pattern: /\badduktoreak\b/i, regions: ["adductors"] },
   { pattern: /\btxahalak\b/i, regions: ["calves"] },
 ];
+const muscleGroupRules = [
+  { id: "chest", label: "BULAR", regions: ["chest"] },
+  { id: "back", label: "BIZKARRA", regions: ["upper-back", "lats", "lower-back"] },
+  { id: "arms", label: "BESOAK", regions: ["biceps", "triceps", "forearms"] },
+  { id: "shoulders", label: "SORBALDAK", regions: ["shoulders", "serratus"] },
+  { id: "core", label: "SABELA", regions: ["core", "obliques"] },
+  { id: "hips", label: "ALDAKAK ETA IPURMASAILAK", regions: ["hip-flexors", "glutes"] },
+  { id: "legs", label: "HANKAK", regions: ["quads", "adductors", "hamstrings", "calves"] },
+];
+function getMuscleGroups(muscles) {
+  const activeRegions = new Set();
+  for (const muscle of muscles) {
+    for (const rule of muscleRegionRules) {
+      if (rule.pattern.test(muscle)) rule.regions.forEach((region) => activeRegions.add(region));
+    }
+  }
+  return muscleGroupRules.filter((group) => group.regions.some((region) => activeRegions.has(region)));
+}
 const skillNameAliases = {
   freestanding_hspu: ["freestanding hspu"],
   hspu_wall: ["wall hspu"],
@@ -748,23 +767,17 @@ function renderSkillProfile(skill) {
   skillDialogFocus.className = `focus-badge focus-${focusKey}`;
   skillDialogFocusNote.textContent = focus.note;
 
-  const activeRegions = new Set();
-  for (const muscle of skill.muscles) {
-    for (const rule of muscleRegionRules) {
-      if (rule.pattern.test(muscle)) {
-        rule.regions.forEach((region) => activeRegions.add(region));
-      }
-    }
-  }
+  const activeRegions = new Set(getMuscleGroups(skill.muscles).flatMap((group) => group.regions));
   for (const region of skillBodyMap.querySelectorAll("[data-region]")) {
     region.classList.toggle("is-active", activeRegions.has(region.dataset.region));
   }
+  const muscleGroups = getMuscleGroups(skill.muscles);
   skillBodyMap.querySelector("#body-map-description").textContent =
-    `${skill.name} trebetasunean gehien erabiltzen diren guneak: ${skill.muscles.join(", ")}.`;
-  skillDialogMuscles.replaceChildren(...skill.muscles.map((muscle) => {
+    `${skill.name} trebetasunean lantzen diren gihar-taldeak: ${muscleGroups.map((group) => group.label.toLocaleLowerCase()).join(", ")}.`;
+  skillDialogMuscles.replaceChildren(...muscleGroups.map((group) => {
     const tag = document.createElement("span");
     tag.className = "muscle-tag";
-    tag.textContent = muscle;
+    tag.textContent = group.label;
     return tag;
   }));
 
@@ -801,6 +814,8 @@ function renderSkills() {
   const visible = skills
     .map((skill, index) => ({ skill, index }))
     .filter(({ skill }) => activeTier === "all" || skill.tier === activeTier)
+    .filter(({ skill }) => muscleGroupFilter.value === "all"
+      || getMuscleGroups(skill.muscles).some((group) => group.id === muscleGroupFilter.value))
     .filter(({ skill }) => {
       if (!query) return true;
       const searchable = [
@@ -964,6 +979,7 @@ skillDialog.addEventListener("close", () => {
   activeSkill = null;
 });
 searchInput.addEventListener("input", renderSkills);
+muscleGroupFilter.addEventListener("change", renderSkills);
 tierButtons.forEach((button) => button.addEventListener("click", () => setTier(button.dataset.tier)));
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {

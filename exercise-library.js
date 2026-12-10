@@ -8,6 +8,15 @@ const muscleFilter = document.querySelector("#exercise-muscle");
 const emptyLabel = document.querySelector("#exercise-library-empty");
 const errorLabel = document.querySelector("#exercise-library-error");
 let libraryEntries = [];
+const muscleGroupRules = {
+  chest: ["pecs", "upper_chest"],
+  back: ["lats", "teres_major", "traps", "upper_back", "lower_back", "rhomboids"],
+  arms: ["biceps", "triceps", "brachialis", "forearms", "grip"],
+  shoulders: ["anterior_delts", "lateral_delts", "rear_delts", "delts", "serratus"],
+  core: ["abs", "obliques", "core", "quadratus_lumborum"],
+  hips: ["glutes", "hip_flexors", "adductors"],
+  legs: ["quads", "hamstrings", "calves", "tibialis", "adductors"],
+};
 
 function showLibraryPage() {
   const firstOpen = document.documentElement.dataset.firstOpen === "true";
@@ -37,7 +46,8 @@ function renderLibrary() {
       || (difficulty === "medium" && entry.difficulty >= 4 && entry.difficulty <= 6)
       || (difficulty === "hard" && entry.difficulty >= 7);
     const muscleMatches = muscle === "all"
-      || [...(entry.muscles.primary || []), ...(entry.muscles.secondary || [])].includes(muscle);
+      || [...(entry.muscles.primary || []), ...(entry.muscles.secondary || [])]
+        .some((id) => muscleGroupRules[muscle]?.includes(id));
     return textMatches && difficultyMatches && muscleMatches;
   });
   countLabel.textContent = `${visible.length} / ${libraryEntries.length} EXERCISES`;
@@ -164,12 +174,6 @@ async function loadLibrary() {
       muscle.id,
       muscle.name || muscle.id.replace(/_/g, " "),
     ]));
-    for (const muscle of [...(library.muscles || [])].sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id))) {
-      const option = document.createElement("option");
-      option.value = muscle.id;
-      option.textContent = muscle.name || muscle.id.replace(/_/g, " ");
-      muscleFilter.append(option);
-    }
     libraryEntries = (library.exercises || []).map((exercise) => {
       const planInfo = planned.get(exercise.id);
       const progression = progressionByExercise.get(exercise.id);
