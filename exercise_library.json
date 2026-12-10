@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": 1,
-  "count": 334,
+  "count": 336,
   "how_to_use": "Filter by muscles (primary/secondary), suitable_locations and tendon.level. Count a set as 1 for each primary muscle and 0.5 for each secondary muscle. Use suggested_sets_per_session to pick high or low volume.",
   "set_counting": {
    "primary": 1.0,
@@ -14447,6 +14447,92 @@
     "high_volume": 8
    },
    "notes": null
+  },
+  {
+   "id": "planche_lean_deep",
+   "name": "Deep planche lean (toes light)",
+   "category": "skill",
+   "pattern": "straight_arm_push",
+   "type": "hold_s",
+   "muscles": {
+    "primary": [
+     "anterior_delts",
+     "serratus"
+    ],
+    "secondary": [
+     "pecs",
+     "biceps",
+     "abs",
+     "forearm_flexors"
+    ]
+   },
+   "equipment": [
+    "bodyweight"
+   ],
+   "equipment_codes": [
+    "bw"
+   ],
+   "suitable_locations": [
+    "home",
+    "park"
+   ],
+   "difficulty": 4,
+   "tendon": {
+    "level": "high",
+    "areas": [
+     "wrists",
+     "biceps tendons",
+     "shoulders"
+    ],
+    "comment": "High tendon stress: wrists, biceps tendons, shoulders."
+   },
+   "fatigue": "moderate",
+   "suggested_sets_per_session": {
+    "low_volume": 2,
+    "high_volume": 5
+   },
+   "notes": "Shoulders far in front of the wrists, toes barely touching"
+  },
+  {
+   "id": "protracted_plank",
+   "name": "Protracted plank",
+   "category": "skill",
+   "pattern": "straight_arm_push",
+   "type": "hold_s",
+   "muscles": {
+    "primary": [
+     "serratus",
+     "abs"
+    ],
+    "secondary": [
+     "anterior_delts",
+     "pecs"
+    ]
+   },
+   "equipment": [
+    "bodyweight"
+   ],
+   "equipment_codes": [
+    "bw"
+   ],
+   "suitable_locations": [
+    "home",
+    "park"
+   ],
+   "difficulty": 1,
+   "tendon": {
+    "level": "low",
+    "areas": [
+     "wrists"
+    ],
+    "comment": "Low tendon stress: wrists."
+   },
+   "fatigue": "low",
+   "suggested_sets_per_session": {
+    "low_volume": 2,
+    "high_volume": 8
+   },
+   "notes": "Push the floor away and round the upper back; regression for the lean"
   }
  ]
 }

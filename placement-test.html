@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="eu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101311">
+    <meta name="description" content="Neurtu zure indar-trebetasunetako abiapuntua eta eguneratu entrenamendu-progresioa.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <script src="./startup.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./placement-test.css">
+    <title>MAILA PROBATU — ENTRENAMENDU EGUNKARIA</title>
+  </head>
+  <body>
+    <div class="loading-screen" role="status" aria-label="Aplikazioa kargatzen">
+      <div class="loading-content"><span class="loading-mark" aria-hidden="true">E</span><span class="loading-label">INDARRA ERAIKITZEN</span><span class="loading-copy">AURRERAPENA EGUNERO · PROBA PRESTATZEN</span><span class="loading-bar" aria-hidden="true"><span></span></span></div>
+    </div>
+    <div class="app-shell placement-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Hasiera"><span class="brand-mark" aria-hidden="true">E</span><span>ENTRENAMENDU</span></a>
+        <span class="privacy-badge"><span aria-hidden="true"></span> ZURE GAILUAN GORDETZEN DA</span>
+      </header>
+      <main>
+        <section class="placement-hero">
+          <div>
+            <p class="eyebrow">ZURE PROGRESIOA, ZURE NEURRIAN</p>
+            <h1>Ezagutu<br><span>abiapuntua.</span></h1>
+            <p class="hero-copy">Aukeratu proba-saio bat. Emaitzak berrikusi eta baieztatu ondoren, entrenamenduetako progresio-mailak eguneratuko dira.</p>
+          </div>
+          <div class="placement-hero-mark" aria-hidden="true"><span>01</span><b>↗</b><span>HURRENGO URRATSA</span></div>
+        </section>
+        <div id="placement-error" class="notice notice-error" role="alert" hidden></div>
+        <div id="placement-success" class="notice notice-success" role="status" hidden></div>
+        <section id="placement-session-picker" class="placement-panel" aria-labelledby="placement-session-title">
+          <div class="placement-section-heading"><div><p class="eyebrow">AUKERATU SAIOA</p><h2 id="placement-session-title">Zer probatu nahi duzu?</h2></div><span class="placement-session-count" id="placement-session-count"></span></div>
+          <p class="placement-muted">Egin ditzakezu banan-banan, zure ordutegira egokituta. Probak nahi adina aldiz errepika ditzakezu.</p>
+          <div id="placement-session-grid" class="placement-session-grid"></div>
+        </section>
+        <section id="placement-workspace" class="placement-panel" aria-live="polite" hidden></section>
+      </main>
+      <nav class="bottom-nav" aria-label="Nabigazio nagusia">
+        <a class="bottom-nav-link" href="./index.html"><span class="bottom-nav-icon" aria-hidden="true">⌂</span><span>HASIERA</span></a>
+        <a class="bottom-nav-link" href="./log.html"><span class="bottom-nav-icon" aria-hidden="true">+</span><span>SAIOA</span></a>
+        <a class="bottom-nav-link" href="./history.html"><span class="bottom-nav-icon" aria-hidden="true">◷</span><span>AZKEN SAIOAK</span></a>
+        <a class="bottom-nav-link" href="./skills.html"><span class="bottom-nav-icon" aria-hidden="true">↗</span><span>TREBETASUNAK</span></a>
+        <a class="bottom-nav-link" href="./exercise-library.html"><span class="bottom-nav-icon" aria-hidden="true">▦</span><span>ARIKETAK</span></a>
+        <a class="bottom-nav-link is-active" href="./placement-test.html" aria-current="page"><span class="bottom-nav-icon" aria-hidden="true">⌁</span><span>MAILA PROBATU</span></a>
+      </nav>
+      <footer class="footer"><span>MAILAZ MAILA, ZURE ERRITMOAN.</span><span>PROGRESIOA GAILU HONETAN GORDETZEN DA.</span></footer>
+    </div>
+    <script type="module" src="./placement-test.js"></script>
+  </body>
+</html>

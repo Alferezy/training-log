@@ -5,7 +5,8 @@
    "library": "exercise_library.json",
    "progressions": "progressions.json",
    "plan": "training_plan.json",
-   "skills_catalog": "calisthenics_skills.json (tier list; use skill_catalog_map to connect it to chains)"
+   "skills_catalog": "calisthenics_skills.json (tier list; use skill_catalog_map to connect it to chains)",
+   "placement_tests": "placement_tests.json"
   },
   "skill_catalog_map": {
    "tuck_planche": "tuck_planche",
@@ -104,7 +105,8 @@
      "added_load_kg": "number | null"
     },
     "confirmed": "boolean (false = starting step is a guess; ask the user on first launch)",
-    "history": "array of { date, from_step_id, to_step_id, event: advanced | regressed | paused | resumed | goal_reached, note }"
+    "prescription_overrides": "object | null (for example { load_kg: 15 } when the placement load differs from the plan)",
+    "history": "array of { date, from_step_id, to_step_id, event: placed | advanced | regressed | paused | resumed | goal_reached, note }"
    }
   },
   "retest": {
@@ -122,6 +124,7 @@
      "elevated_pike_push_up_reps": "integer | null",
      "tuck_planche_hold_s": "number",
      "adv_tuck_planche_hold_s": "number | null",
+     "planche_lean_hold_s_10cm": "number | null",
      "l_sit_floor_hold_s": "number | null",
      "l_sit_parallettes_hold_s": "number | null",
      "freestanding_handstand_s": "number | null",
@@ -162,6 +165,26 @@
     "value": "number",
     "media_ref": "string | null"
    }
+  },
+  "placement_log": {
+   "key": "id",
+   "fields": {
+    "id": "string",
+    "date": "date",
+    "placement_session_id": "ref placement_tests placement_sessions key",
+    "chain_id": "string",
+    "node_id": "string",
+    "exercise_id": "ref library exercise id",
+    "metric": "string",
+    "attempt_values": "number[]",
+    "best_value": "number",
+    "unit": "string",
+    "reps_in_reserve": "integer | null",
+    "derived_step_id": "string | null",
+    "load_kg_override": "number | null",
+    "pain_flag": "boolean",
+    "notes": "string | null"
+   }
   }
  },
  "derived_rules": {
@@ -177,6 +200,11 @@
    "description": "Suggest regressing when form breaks down.",
    "check": "2 consecutive sessions with form_clean = false on the main sets of a chain, or joint_pain elbow, wrist or biceps_tendon >= 4 the day after.",
    "on_trigger": "Suggest current_step.regress_to; add history event 'regressed'."
+  },
+  "chain_gating": {
+   "description": "Respect gating objects on chains.",
+   "check": "Before advancing from gating.blocks_transition.from, the required chain's current step index must be at or above gating.requires.min_step_id.",
+   "on_trigger": "Keep the current step and show the reason (for example: advanced tuck planche needs planche lean step 6)."
   },
   "planche_hspu_conflict": {
    "description": "Planche and HSPU must never be in the same session.",
@@ -225,6 +253,17 @@
    "description": "Warn when pushing stacks up.",
    "check": "More than 2 planche sessions in 7 days, or pressing sessions on consecutive days.",
    "on_trigger": "Show a recovery warning."
+  },
+  "placement_apply": {
+   "description": "Turn test results into starting steps.",
+   "steps": [
+    "For each chain, read tests[chain].root and evaluate its branches from highest if_at_least to lowest using best_value.",
+    "If the matching branch has goto, run that node next; if it has start_step_id, finish.",
+    "Set chain_progress.current_step_id = start_step_id, counter.clean_count = 0, confirmed = true; add a history event 'placed'.",
+    "Save best marks (best hold, max reps, heaviest load) to chain_progress.best and to retest.results where a field exists.",
+    "Chains in no_test_chains start at step 1 and are marked confirmed."
+   ],
+   "skip": "Skip any chain whose chain_progress.confirmed is already true."
   }
  },
  "seed": {
@@ -259,7 +298,8 @@
      "hold_s": 8,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -278,7 +318,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -297,13 +338,14 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
-    "chain_id": "planche_lean",
+    "chain_id": "planche_lean_warmup",
     "status": "maintenance",
-    "current_step_id": "planche_lean.1",
+    "current_step_id": "planche_lean_warmup.1",
     "counter": {
      "unit": "weeks",
      "required": 2,
@@ -316,7 +358,28 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
+    "history": []
+   },
+   {
+    "chain_id": "planche_lean",
+    "status": "in_progress",
+    "current_step_id": "planche_lean.2",
+    "counter": {
+     "unit": "weeks",
+     "required": 2,
+     "clean_count": 0
+    },
+    "started_date": "2026-12-10",
+    "achieved_date": null,
+    "best": {
+     "reps": null,
+     "hold_s": null,
+     "added_load_kg": null
+    },
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -335,7 +398,8 @@
      "hold_s": null,
      "added_load_kg": 10
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -354,7 +418,8 @@
      "hold_s": null,
      "added_load_kg": 20
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -373,7 +438,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -392,7 +458,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -411,7 +478,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -430,7 +498,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -449,7 +518,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -469,6 +539,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -488,6 +559,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -506,7 +578,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -525,7 +598,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -544,7 +618,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -563,7 +638,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -583,6 +659,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -601,7 +678,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -620,7 +698,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -639,7 +718,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -659,6 +739,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -678,6 +759,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -697,6 +779,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -715,7 +798,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -735,6 +819,7 @@
      "added_load_kg": null
     },
     "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -753,7 +838,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -772,7 +858,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -791,7 +878,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -810,7 +898,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -829,7 +918,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -848,7 +938,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -867,7 +958,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -886,7 +978,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -905,7 +998,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -924,7 +1018,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -943,7 +1038,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -962,7 +1058,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -981,7 +1078,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -1000,7 +1098,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -1019,7 +1118,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -1038,7 +1138,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    },
    {
@@ -1057,7 +1158,8 @@
      "hold_s": null,
      "added_load_kg": null
     },
-    "confirmed": true,
+    "confirmed": false,
+    "prescription_overrides": null,
     "history": []
    }
   ],
@@ -1075,6 +1177,7 @@
      "elevated_pike_push_up_reps": null,
      "tuck_planche_hold_s": 8,
      "adv_tuck_planche_hold_s": null,
+     "planche_lean_hold_s_10cm": null,
      "l_sit_floor_hold_s": null,
      "l_sit_parallettes_hold_s": null,
      "freestanding_handstand_s": null,

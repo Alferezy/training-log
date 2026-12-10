@@ -1,0 +1,1621 @@
+{
+ "meta": {
+  "version": 1,
+  "links": {
+   "progressions": "progressions.json",
+   "library": "exercise_library.json",
+   "tracking": "progress_tracking.json",
+   "plan": "training_plan.json"
+  },
+  "purpose": "Find your starting step in each progression chain before the normal plan begins.",
+  "how_it_works": [
+   "Each test block measures one number (best hold, max reps or heaviest load).",
+   "The decision tree picks the first branch whose if_at_least is at or below your result, checking branches from highest to lowest.",
+   "A branch gives either a start_step_id (final) or a goto to the next node (a harder or easier test).",
+   "Starting steps prescribe holds at about 75% of your best hold and reps at about 80% of your max reps, so the first sessions leave reserve.",
+   "A chain that is already placed is skipped in later tests (skip_if_placed).",
+   "A session may list conditions: a test node is skipped when another chain was placed below a stated step, and the else_start_step_id is used instead."
+  ],
+  "schedule": [
+   "Day 1: skills_test_home (or skills_test_park if you are at the park).",
+   "At least 48 h later: the other skills test. Do not test planche and heavy pulling on consecutive days.",
+   "Then run each normal session once as its test version (test_*) in week 1 or 2, in place of that session."
+  ],
+  "safety_rules": [
+   "Warm up fully; stop any test at elbow, wrist, biceps-tendon or shoulder pain of 4/10 or more.",
+   "Max holds end when form breaks (hips drop, arms bend), never by grinding.",
+   "Rest 3 min between max efforts (2 min for L-sits); keep 1 rep in reserve on rep tests.",
+   "Loaded ramps stop at the first load that fails 5 clean reps.",
+   "Respect each test's cap: a result at the cap is a safe stop, not a limit.",
+   "Do not run a leg or heavy-pull test the day before MMA."
+  ],
+  "after_each_test_session": "Run the remaining planned exercises at the placed step and record reps_in_reserve: if 4 or more on a main set, move up one step; if 0 on the first set, move down one step.",
+  "disclaimer": "Thresholds are rough guidelines, not validated standards."
+ },
+ "tests": {
+  "planche_lean": {
+   "chain_id": "planche_lean",
+   "location": "home",
+   "root": "lean0",
+   "nodes": {
+    "lean0": {
+     "exercise": "planche_lean",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Planche lean with the shoulders directly over the wrists (0 cm): arms straight, shoulders pushed away from the floor, hips level with the shoulders.",
+      "3 attempts, 2 min rest, record the best; cap 40 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 27,
+       "goto": "lean5"
+      },
+      {
+       "if_at_least": 15,
+       "start_step_id": "planche_lean.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "planche_lean.1",
+       "note": "Below 15 s: start with the protracted plank and wrist prep."
+      }
+     ]
+    },
+    "lean5": {
+     "exercise": "planche_lean",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Same lean with the shoulders about 5 cm in front of the wrists (film from the side or mark the floor 5 cm ahead of the fingertips).",
+      "3 attempts, 2 min rest, record the best; cap 40 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 27,
+       "goto": "lean10"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "planche_lean.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "planche_lean.2"
+      }
+     ]
+    },
+    "lean10": {
+     "exercise": "planche_lean",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Same lean with the shoulders about 10 cm in front of the wrists.",
+      "3 attempts, 2 min rest, record the best; cap 40 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 27,
+       "goto": "deep"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "planche_lean.5"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "planche_lean.4"
+      }
+     ]
+    },
+    "deep": {
+     "exercise": "planche_lean_deep",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Deep lean: shoulders about 15 cm in front of the wrists, toes barely touching the floor.",
+      "3 attempts, 2 min rest, record the best; cap 40 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 27,
+       "start_step_id": "planche_lean.9"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "planche_lean.8"
+      },
+      {
+       "if_at_least": 14,
+       "start_step_id": "planche_lean.7"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "planche_lean.6"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": "A weak lean limits the tuck planche tests below; see the conditions on skills_test_home."
+  },
+  "tuck_planche": {
+   "chain_id": "tuck_planche",
+   "location": "home",
+   "root": "tuck",
+   "nodes": {
+    "tuck": {
+     "exercise": "tuck_planche",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 180,
+     "cap": 30,
+     "protocol": [
+      "On parallettes, tuck planche with hips level with the shoulders.",
+      "Stop the clock when the hips drop or the arms bend.",
+      "3 attempts, 3 min rest, record the best."
+     ],
+     "branches": [
+      {
+       "if_at_least": 11,
+       "goto": "adv"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "tuck_planche.1",
+       "note": "Below 8 s: cut the work sets from 5 to 4."
+      }
+     ]
+    },
+    "adv": {
+     "exercise": "adv_tuck_planche",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 180,
+     "cap": 20,
+     "protocol": [
+      "Advanced tuck planche on parallettes: back flat, hips open slightly.",
+      "3 attempts, 3 min rest, record the best."
+     ],
+     "branches": [
+      {
+       "if_at_least": 11,
+       "start_step_id": "tuck_planche.6"
+      },
+      {
+       "if_at_least": 9,
+       "start_step_id": "tuck_planche.5"
+      },
+      {
+       "if_at_least": 7,
+       "start_step_id": "tuck_planche.4"
+      },
+      {
+       "if_at_least": 6,
+       "start_step_id": "tuck_planche.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "tuck_planche.2"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "l_sit_parallettes": {
+   "chain_id": "l_sit_parallettes",
+   "location": "home",
+   "root": "lsit",
+   "nodes": {
+    "lsit": {
+     "exercise": "l_sit_parallettes",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "L-sit on parallettes, legs straight and together, shoulders pushed down.",
+      "3 attempts, 2 min rest, record the best."
+     ],
+     "branches": [
+      {
+       "if_at_least": 27,
+       "start_step_id": "l_sit_parallettes.3"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "l_sit_parallettes.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "l_sit_parallettes.1",
+       "note": "Below 10 s: do tucked L-sits on the parallettes first."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "false_grip": {
+   "chain_id": "false_grip",
+   "location": "home",
+   "root": "hang",
+   "nodes": {
+    "hang": {
+     "exercise": "false_grip_hang",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 45,
+     "protocol": [
+      "Hang on the bar with a false grip (wrist over the bar) with no strain on the elbows.",
+      "1 attempt, record the time; stop at 45 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 40,
+       "goto": "pull"
+      },
+      {
+       "if_at_least": 27,
+       "start_step_id": "false_grip.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "false_grip.1"
+      }
+     ]
+    },
+    "pull": {
+     "exercise": "false_grip_pull_up",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 10,
+     "protocol": [
+      "False grip pull-ups to the chest, no kipping.",
+      "1 set, stop 1 rep before form breaks; cap 10."
+     ],
+     "branches": [
+      {
+       "if_at_least": 7,
+       "start_step_id": "false_grip.5"
+      },
+      {
+       "if_at_least": 4,
+       "start_step_id": "false_grip.4"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "false_grip.3"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "pike_push_up": {
+   "chain_id": "pike_push_up",
+   "location": "home",
+   "root": "elev",
+   "nodes": {
+    "elev": {
+     "exercise": "elevated_pike_push_up",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 20,
+     "protocol": [
+      "Feet elevated on a chair, hips high, head touches the floor between the hands.",
+      "1 set, stop 1 rep before form breaks; cap 20."
+     ],
+     "branches": [
+      {
+       "if_at_least": 16,
+       "start_step_id": "pike_push_up.7"
+      },
+      {
+       "if_at_least": 13,
+       "start_step_id": "pike_push_up.6"
+      },
+      {
+       "if_at_least": 10,
+       "start_step_id": "pike_push_up.5"
+      },
+      {
+       "if_at_least": 8,
+       "start_step_id": "pike_push_up.4"
+      },
+      {
+       "if_at_least": 6,
+       "start_step_id": "pike_push_up.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "pike_push_up.2",
+       "note": "The floor steps are inferred; confirm in the first session."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "chest_to_bar": {
+   "chain_id": "chest_to_bar",
+   "location": "home",
+   "root": "ctb",
+   "nodes": {
+    "ctb": {
+     "exercise": "chest_to_bar_pull_up",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 12,
+     "protocol": [
+      "Strict chest-to-bar pull-ups on the balcony bar (as high as it allows).",
+      "1 set, stop 1 rep before form breaks; cap 12."
+     ],
+     "branches": [
+      {
+       "if_at_least": 8,
+       "start_step_id": "chest_to_bar.3"
+      },
+      {
+       "if_at_least": 6,
+       "start_step_id": "chest_to_bar.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "chest_to_bar.1",
+       "note": "Below 3 reps: use the weighted pull-up chain at the lowest load until you reach 5."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "compression": {
+   "chain_id": "compression",
+   "location": "home",
+   "root": "vsit",
+   "nodes": {
+    "vsit": {
+     "exercise": "seated_v_sit_lowering",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 12,
+     "protocol": [
+      "Sit, lift the legs to a V, lower them slowly in 5 s without touching the floor.",
+      "1 set, cap 12."
+     ],
+     "branches": [
+      {
+       "if_at_least": 10,
+       "start_step_id": "compression.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "compression.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "handstand": {
+   "chain_id": "handstand",
+   "location": "park",
+   "root": "wall",
+   "nodes": {
+    "wall": {
+     "exercise": "chest_to_wall_handstand",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 60,
+     "protocol": [
+      "Chest-to-wall handstand, body straight.",
+      "1 attempt, cap 60 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 30,
+       "goto": "free"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "handstand.1"
+      }
+     ]
+    },
+    "free": {
+     "exercise": "freestanding_handstand",
+     "metric": "best_free_hold_s",
+     "unit": "s",
+     "attempts": 10,
+     "rest_s": 60,
+     "cap": 90,
+     "protocol": [
+      "Kick up away from the wall; record the longest free hold (no wall contact).",
+      "10 attempts, 60 s rest, cap 90 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 30,
+       "start_step_id": "handstand.7"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "handstand.6"
+      },
+      {
+       "if_at_least": 10,
+       "start_step_id": "handstand.5"
+      },
+      {
+       "if_at_least": 5,
+       "start_step_id": "handstand.4"
+      },
+      {
+       "if_at_least": 3,
+       "start_step_id": "handstand.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "handstand.2"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "muscle_up": {
+   "chain_id": "muscle_up",
+   "location": "park",
+   "root": "neg",
+   "nodes": {
+    "neg": {
+     "exercise": "muscle_up_negative",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 8,
+     "protocol": [
+      "From above the bar, lower slowly in 5 s to a dead hang.",
+      "1 set, cap 8; if you fall in under 3 s the rep does not count."
+     ],
+     "branches": [
+      {
+       "if_at_least": 8,
+       "goto": "strict"
+      },
+      {
+       "if_at_least": 7,
+       "start_step_id": "muscle_up.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "muscle_up.1",
+       "note": "Below 3 reps: do negatives from the low bar with a jump first."
+      }
+     ]
+    },
+    "strict": {
+     "exercise": "strict_muscle_up",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 3,
+     "rest_s": 180,
+     "cap": 3,
+     "protocol": [
+      "Strict muscle-up attempts, no kipping.",
+      "3 attempts, 3 min rest, cap 3."
+     ],
+     "branches": [
+      {
+       "if_at_least": 1,
+       "start_step_id": "muscle_up.5"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "muscle_up.3"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "high_pull_up": {
+   "chain_id": "high_pull_up",
+   "location": "park",
+   "root": "chest",
+   "nodes": {
+    "chest": {
+     "exercise": "high_pull_up_chest",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 8,
+     "protocol": [
+      "Explosive pull-ups, chest to the bar.",
+      "1 set, stop when the speed drops; cap 8."
+     ],
+     "branches": [
+      {
+       "if_at_least": 6,
+       "goto": "belt"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "high_pull_up.1"
+      }
+     ]
+    },
+    "belt": {
+     "exercise": "high_pull_up_belt",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 6,
+     "protocol": [
+      "Explosive pull-ups, bar to the belt.",
+      "1 set, stop when the speed drops; cap 6."
+     ],
+     "branches": [
+      {
+       "if_at_least": 5,
+       "start_step_id": "high_pull_up.4"
+      },
+      {
+       "if_at_least": 3,
+       "start_step_id": "high_pull_up.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "high_pull_up.2"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "straight_bar_dip": {
+   "chain_id": "straight_bar_dip",
+   "location": "park",
+   "root": "dip",
+   "nodes": {
+    "dip": {
+     "exercise": "straight_bar_dip",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 20,
+     "protocol": [
+      "Straight-bar dips to a full lockout, chest over the bar.",
+      "1 set, stop 1 rep before form breaks; cap 20."
+     ],
+     "branches": [
+      {
+       "if_at_least": 13,
+       "start_step_id": "straight_bar_dip.3"
+      },
+      {
+       "if_at_least": 10,
+       "start_step_id": "straight_bar_dip.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "straight_bar_dip.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "l_sit_floor_ladder": {
+   "chain_id": "l_sit_floor_ladder",
+   "location": "park",
+   "root": "tucked",
+   "nodes": {
+    "tucked": {
+     "exercise": "tucked_l_sit",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Tucked L-sit on the floor.",
+      "3 attempts, 2 min rest, record the best."
+     ],
+     "branches": [
+      {
+       "if_at_least": 20,
+       "goto": "oneleg"
+      },
+      {
+       "if_at_least": 14,
+       "start_step_id": "l_sit_floor_ladder.5"
+      },
+      {
+       "if_at_least": 0,
+       "goto": "feet"
+      }
+     ]
+    },
+    "oneleg": {
+     "exercise": "one_leg_l_sit",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "One-leg L-sit on the floor (test each leg, record the weaker).",
+      "3 attempts, 2 min rest."
+     ],
+     "branches": [
+      {
+       "if_at_least": 20,
+       "goto": "floor"
+      },
+      {
+       "if_at_least": 14,
+       "start_step_id": "l_sit_floor_ladder.7"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "l_sit_floor_ladder.6"
+      }
+     ]
+    },
+    "floor": {
+     "exercise": "l_sit_floor",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Full L-sit on the floor.",
+      "3 attempts, 2 min rest."
+     ],
+     "branches": [
+      {
+       "if_at_least": 20,
+       "start_step_id": "l_sit_floor_ladder.11"
+      },
+      {
+       "if_at_least": 14,
+       "start_step_id": "l_sit_floor_ladder.10"
+      },
+      {
+       "if_at_least": 7,
+       "start_step_id": "l_sit_floor_ladder.9"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "l_sit_floor_ladder.8"
+      }
+     ]
+    },
+    "feet": {
+     "exercise": "l_sit_feet_on_ground",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": 40,
+     "protocol": [
+      "Hips lifted, heels on the floor, legs straight.",
+      "3 attempts, 2 min rest."
+     ],
+     "branches": [
+      {
+       "if_at_least": 14,
+       "start_step_id": "l_sit_floor_ladder.4"
+      },
+      {
+       "if_at_least": 0,
+       "goto": "seated"
+      }
+     ]
+    },
+    "seated": {
+     "exercise": "seated_v_sit_lowering",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 10,
+     "protocol": [
+      "Lift the legs to a V and lower them in 5 s.",
+      "1 set, cap 10."
+     ],
+     "branches": [
+      {
+       "if_at_least": 7,
+       "start_step_id": "l_sit_floor_ladder.3"
+      },
+      {
+       "if_at_least": 0,
+       "goto": "raise"
+      }
+     ]
+    },
+    "raise": {
+     "exercise": "seated_both_leg_raise",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 12,
+     "protocol": [
+      "Seated, lift both straight legs off the floor.",
+      "1 set, cap 12."
+     ],
+     "branches": [
+      {
+       "if_at_least": 10,
+       "start_step_id": "l_sit_floor_ladder.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "l_sit_floor_ladder.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "tuck_planche_floor": {
+   "chain_id": "tuck_planche_floor",
+   "location": "park",
+   "root": "floor",
+   "nodes": {
+    "floor": {
+     "exercise": "tuck_planche_floor",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 15,
+     "protocol": [
+      "Tuck planche on the floor (flat hands): wrist-heavy, so 1 attempt only.",
+      "Stop at the first sign of wrist pain; cap 15 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 11,
+       "start_step_id": "tuck_planche_floor.3"
+      },
+      {
+       "if_at_least": 8,
+       "start_step_id": "tuck_planche_floor.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "tuck_planche_floor.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "weighted_pull_up": {
+   "chain_id": "weighted_pull_up",
+   "location": "home",
+   "root": "ramp",
+   "nodes": {
+    "ramp": {
+     "exercise": "weighted_pull_up",
+     "metric": "heaviest_load_kg_for_5_reps",
+     "unit": "kg",
+     "attempts": 1,
+     "rest_s": 180,
+     "cap": 25,
+     "protocol": [
+      "Warm-up: 5 bodyweight pull-ups, then add +5 kg, +7.5, +10, +12.5, +15, +17.5, +20, +22.5 (backpack or dumbbell between the feet).",
+      "5 clean reps per load (chin over the bar, full hang), 3 min rest.",
+      "Stop at the first load that fails; record the heaviest load with 5 clean reps."
+     ],
+     "branches": [
+      {
+       "if_at_least": 22.5,
+       "start_step_id": "weighted_pull_up.9"
+      },
+      {
+       "if_at_least": 20,
+       "start_step_id": "weighted_pull_up.7"
+      },
+      {
+       "if_at_least": 17.5,
+       "start_step_id": "weighted_pull_up.5"
+      },
+      {
+       "if_at_least": 15,
+       "start_step_id": "weighted_pull_up.3"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "weighted_pull_up.1",
+       "note": "Start load is your best load minus 2.5 kg; the ladder starts at +10 kg."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "weighted_dip": {
+   "chain_id": "weighted_dip",
+   "location": "home",
+   "root": "ramp",
+   "nodes": {
+    "ramp": {
+     "exercise": "weighted_dip",
+     "metric": "heaviest_load_kg_for_5_reps",
+     "unit": "kg",
+     "attempts": 1,
+     "rest_s": 180,
+     "cap": 35,
+     "protocol": [
+      "On parallettes: 5 bodyweight dips, then +5 kg, +10, +15, +20, +25, +30.",
+      "5 clean reps per load to full lockout, 3 min rest.",
+      "Stop at the first load that fails; record the heaviest load with 5 clean reps."
+     ],
+     "branches": [
+      {
+       "if_at_least": 30,
+       "start_step_id": "weighted_dip.17"
+      },
+      {
+       "if_at_least": 27.5,
+       "start_step_id": "weighted_dip.13"
+      },
+      {
+       "if_at_least": 25,
+       "start_step_id": "weighted_dip.9"
+      },
+      {
+       "if_at_least": 22.5,
+       "start_step_id": "weighted_dip.5"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "weighted_dip.1",
+       "note": "Start load is your best load minus 5 kg; the ladder starts at +15 kg."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "dumbbell_row": {
+   "chain_id": "dumbbell_row",
+   "location": "home",
+   "root": "row",
+   "nodes": {
+    "row": {
+     "exercise": "dumbbell_row_single_arm",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 20,
+     "protocol": [
+      "Single-arm row with 20 kg, torso still, elbow to the hip.",
+      "1 set per arm (record the weaker), stop 1 rep before form breaks; cap 20.",
+      "If you cannot reach 13 reps, lower the weight until you can and record the weight."
+     ],
+     "branches": [
+      {
+       "if_at_least": 15,
+       "start_step_id": "dumbbell_row.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "dumbbell_row.1",
+       "note": "Use the weight that gave you 13 reps if 20 kg was too heavy."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "bulgarian": {
+   "chain_id": "bulgarian",
+   "location": "home",
+   "root": "bss",
+   "nodes": {
+    "bss": {
+     "exercise": "bulgarian_split_squat_dumbbell",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 15,
+     "protocol": [
+      "Bulgarian split squat with 2 x 20 kg, 3 s lowering, rear foot on a chair.",
+      "1 set per leg (record the weaker), stop 1 rep before form breaks; cap 15."
+     ],
+     "branches": [
+      {
+       "if_at_least": 13,
+       "start_step_id": "bulgarian.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "bulgarian.1",
+       "note": "Below 10 reps: drop the dumbbells to a lighter weight that gives 10."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "single_leg_calf": {
+   "chain_id": "single_leg_calf",
+   "location": "home",
+   "root": "calf",
+   "nodes": {
+    "calf": {
+     "exercise": "single_leg_calf_raise",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 35,
+     "protocol": [
+      "Single-leg calf raise, 2 s up, 2 s down, full range.",
+      "1 set per leg (record the weaker); cap 35."
+     ],
+     "branches": [
+      {
+       "if_at_least": 30,
+       "start_step_id": "single_leg_calf.3"
+      },
+      {
+       "if_at_least": 25,
+       "start_step_id": "single_leg_calf.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "single_leg_calf.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "nordic": {
+   "chain_id": "nordic",
+   "location": "home",
+   "root": "nordic",
+   "nodes": {
+    "nordic": {
+     "exercise": "nordic_curl",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 12,
+     "protocol": [
+      "Nordic curl with a slow lowering, hands catch you, then push back up.",
+      "1 set, stop 1 rep before form breaks; cap 12."
+     ],
+     "branches": [
+      {
+       "if_at_least": 12,
+       "start_step_id": "nordic.4"
+      },
+      {
+       "if_at_least": 10,
+       "start_step_id": "nordic.3"
+      },
+      {
+       "if_at_least": 8,
+       "start_step_id": "nordic.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "nordic.1",
+       "note": "Below 3 reps: use the assisted Nordic curl (2 x 8) until you reach 5 clean reps."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "single_leg_hip_thrust": {
+   "chain_id": "single_leg_hip_thrust",
+   "location": "home",
+   "root": "ht",
+   "nodes": {
+    "ht": {
+     "exercise": "single_leg_hip_thrust",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 25,
+     "protocol": [
+      "Single-leg hip thrust, upper back on a chair, full lockout.",
+      "1 set per leg (record the weaker); cap 25."
+     ],
+     "branches": [
+      {
+       "if_at_least": 20,
+       "start_step_id": "single_leg_hip_thrust.4"
+      },
+      {
+       "if_at_least": 15,
+       "start_step_id": "single_leg_hip_thrust.3"
+      },
+      {
+       "if_at_least": 13,
+       "start_step_id": "single_leg_hip_thrust.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "single_leg_hip_thrust.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "copenhagen": {
+   "chain_id": "copenhagen",
+   "location": "home",
+   "root": "cph",
+   "nodes": {
+    "cph": {
+     "exercise": "copenhagen_plank",
+     "metric": "best_hold_s",
+     "unit": "s",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 60,
+     "protocol": [
+      "Copenhagen plank, top leg on the chair, body straight.",
+      "1 attempt per side (record the weaker); cap 60 s."
+     ],
+     "branches": [
+      {
+       "if_at_least": 53,
+       "start_step_id": "copenhagen.3"
+      },
+      {
+       "if_at_least": 40,
+       "start_step_id": "copenhagen.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "copenhagen.1",
+       "note": "Below 15 s: use the short-lever Copenhagen plank first."
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "inverted_row": {
+   "chain_id": "inverted_row",
+   "location": "park",
+   "root": "row",
+   "nodes": {
+    "row": {
+     "exercise": "inverted_row",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 25,
+     "protocol": [
+      "Inverted row on a low bar, body straight, chest to the bar.",
+      "1 set, stop 1 rep before form breaks; cap 25."
+     ],
+     "branches": [
+      {
+       "if_at_least": 20,
+       "goto": "feet"
+      },
+      {
+       "if_at_least": 15,
+       "start_step_id": "inverted_row.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "inverted_row.1"
+      }
+     ]
+    },
+    "feet": {
+     "exercise": "inverted_row_feet_elevated",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 20,
+     "protocol": [
+      "Same row with the feet elevated.",
+      "1 set, cap 20."
+     ],
+     "branches": [
+      {
+       "if_at_least": 13,
+       "start_step_id": "inverted_row.4"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "inverted_row.3"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "pistol_park": {
+   "chain_id": "pistol_park",
+   "location": "park",
+   "root": "pistol",
+   "nodes": {
+    "pistol": {
+     "exercise": "pistol_squat",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 12,
+     "protocol": [
+      "Pistol squat, full depth, no support.",
+      "1 set per leg (record the weaker); cap 12."
+     ],
+     "branches": [
+      {
+       "if_at_least": 10,
+       "start_step_id": "pistol_park.3"
+      },
+      {
+       "if_at_least": 8,
+       "start_step_id": "pistol_park.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "pistol_park.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "glute_bridge": {
+   "chain_id": "glute_bridge",
+   "location": "park",
+   "root": "gb",
+   "nodes": {
+    "gb": {
+     "exercise": "single_leg_glute_bridge",
+     "metric": "max_reps",
+     "unit": "reps",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": 25,
+     "protocol": [
+      "Single-leg glute bridge, full lockout.",
+      "1 set per leg (record the weaker); cap 25."
+     ],
+     "branches": [
+      {
+       "if_at_least": 19,
+       "start_step_id": "glute_bridge.3"
+      },
+      {
+       "if_at_least": 15,
+       "start_step_id": "glute_bridge.2"
+      },
+      {
+       "if_at_least": 0,
+       "start_step_id": "glute_bridge.1"
+      }
+     ]
+    }
+   },
+   "record_only": false,
+   "note": null
+  },
+  "sprint": {
+   "chain_id": "sprint",
+   "location": "park",
+   "root": "s30",
+   "nodes": {
+    "s30": {
+     "exercise": "sprint_30m",
+     "metric": "best_time_s",
+     "unit": "s",
+     "attempts": 2,
+     "rest_s": 180,
+     "cap": null,
+     "protocol": [
+      "After a full warm-up with strides, one 30 m sprint, timed.",
+      "2 attempts, 3 min rest; record the best (lower is better)."
+     ],
+     "branches": [
+      {
+       "if_at_least": 0,
+       "start_step_id": "sprint.1"
+      }
+     ]
+    }
+   },
+   "record_only": true,
+   "note": "Record only: this is your baseline for the retest."
+  },
+  "broad_jump": {
+   "chain_id": "broad_jump",
+   "location": "park",
+   "root": "bj",
+   "nodes": {
+    "bj": {
+     "exercise": "broad_jump",
+     "metric": "best_distance_cm",
+     "unit": "cm",
+     "attempts": 3,
+     "rest_s": 120,
+     "cap": null,
+     "protocol": [
+      "Standing broad jump, land balanced.",
+      "3 attempts, 2 min rest; record the best distance."
+     ],
+     "branches": [
+      {
+       "if_at_least": 0,
+       "start_step_id": "broad_jump.1"
+      }
+     ]
+    }
+   },
+   "record_only": true,
+   "note": "Record only: baseline for the retest."
+  },
+  "threshold_run": {
+   "chain_id": "threshold_run",
+   "location": "any",
+   "root": "tt",
+   "nodes": {
+    "tt": {
+     "exercise": "threshold_run",
+     "metric": "best_time_s",
+     "unit": "s",
+     "attempts": 1,
+     "rest_s": null,
+     "cap": null,
+     "protocol": [
+      "3 km time trial on a flat route after a 10 min easy warm-up, even pacing.",
+      "Record the time (this is a baseline, not a race effort)."
+     ],
+     "branches": [
+      {
+       "if_at_least": 0,
+       "start_step_id": "threshold_run.1",
+       "note": "Threshold pace = estimated 5k pace + 15 s/km; the plan starts at 4:15/km. Adjust if the trial says otherwise."
+      }
+     ]
+    }
+   },
+   "record_only": true,
+   "note": null
+  }
+ },
+ "no_test_chains": {
+  "note": "Warm-up, prehab, flexibility and easy-run chains start at step 1 without a test.",
+  "start_steps": {
+   "planche_lean_warmup": "planche_lean_warmup.1",
+   "band_pull_apart": "band_pull_apart.1",
+   "band_external_rotation": "band_external_rotation.1",
+   "wrist_extensor_curl": "wrist_extensor_curl.1",
+   "scapular_pull_up": "scapular_pull_up.1",
+   "face_pull": "face_pull.1",
+   "easy_run": "easy_run.1",
+   "flex_pancake": "flex_pancake.1",
+   "flex_frog": "flex_frog.1",
+   "flex_shoulder": "flex_shoulder.1",
+   "flex_hip_flexor": "flex_hip_flexor.1",
+   "flex_wrist": "flex_wrist.1",
+   "flex_ankle": "flex_ankle.1",
+   "flex_pike": "flex_pike.1"
+  }
+ },
+ "placement_sessions": {
+  "skills_test_home": {
+   "name": "Skills test, home part",
+   "location": "home",
+   "duration_min": 45,
+   "day": "Day 1",
+   "warmup": [
+    "wrist_circles 2 min",
+    "band_pull_apart 2 x 15",
+    "band_external_rotation 2 x 12",
+    "planche lean 2 x 10 s (shoulders over the hands)"
+   ],
+   "tests": [
+    "planche_lean",
+    "tuck_planche",
+    "l_sit_parallettes",
+    "false_grip",
+    "pike_push_up",
+    "chest_to_bar",
+    "compression"
+   ],
+   "conditions": [
+    {
+     "test": "tuck_planche",
+     "node": "adv",
+     "only_if": {
+      "chain": "planche_lean",
+      "placed_step_index_at_least": 6
+     },
+     "else_start_step_id": "tuck_planche.2",
+     "note": "A lean below step 6 skips the advanced tuck test; the tuck planche stays at step 2 until the lean improves."
+    }
+   ],
+   "rest_between_tests_s": 180,
+   "note": "Highest-skill tests first while fresh; compression last."
+  },
+  "skills_test_park": {
+   "name": "Skills test, park part",
+   "location": "park",
+   "duration_min": 55,
+   "day": "At least 48 h after the home part",
+   "warmup": [
+    "wrist_circles 1 min",
+    "scapular_pull_up 2 x 8",
+    "3 easy kick-ups against the wall or free"
+   ],
+   "tests": [
+    "handstand",
+    "muscle_up",
+    "high_pull_up",
+    "straight_bar_dip",
+    "l_sit_floor_ladder",
+    "tuck_planche_floor"
+   ],
+   "conditions": [
+    {
+     "test": "tuck_planche_floor",
+     "only_if": {
+      "chain": "planche_lean",
+      "placed_step_index_at_least": 4
+     },
+     "else_start_step_id": "tuck_planche_floor.1",
+     "note": "Flat hands are harder than parallettes; skip the floor planche attempt if the lean is still below step 4."
+    }
+   ],
+   "rest_between_tests_s": 180,
+   "note": "Planche on the floor is last and 1 attempt only, to protect the wrists."
+  },
+  "test_home_a": {
+   "name": "Home A test",
+   "replaces_first_run_of": "home_a",
+   "location": "home",
+   "duration_min": 60,
+   "warmup": [
+    "wrist_circles 2 min",
+    "band_pull_apart 2 x 15",
+    "band_external_rotation 2 x 12",
+    "planche lean 2 x 10 s (shoulders over the hands)"
+   ],
+   "tests": [
+    "weighted_pull_up",
+    "weighted_dip",
+    "dumbbell_row",
+    "bulgarian",
+    "single_leg_calf"
+   ],
+   "skip_if_placed": [
+    "planche_lean",
+    "tuck_planche",
+    "l_sit_parallettes",
+    "compression"
+   ],
+   "note": "Heavy ramps first, legs last. Do not run it the day before MMA if your legs are sore."
+  },
+  "test_home_b": {
+   "name": "Home B test",
+   "replaces_first_run_of": "home_b",
+   "location": "home",
+   "duration_min": 50,
+   "warmup": [
+    "wrist_circles 2 min",
+    "band_pull_apart 2 x 15",
+    "band_external_rotation 2 x 12",
+    "planche lean 2 x 10 s (shoulders over the hands)"
+   ],
+   "tests": [
+    "dumbbell_row",
+    "nordic",
+    "single_leg_hip_thrust",
+    "copenhagen"
+   ],
+   "skip_if_placed": [
+    "planche_lean",
+    "tuck_planche",
+    "chest_to_bar",
+    "false_grip",
+    "l_sit_parallettes",
+    "compression",
+    "pike_push_up"
+   ]
+  },
+  "test_home_c": {
+   "name": "Home C test",
+   "replaces_first_run_of": "home_c",
+   "location": "home",
+   "duration_min": 40,
+   "warmup": [
+    "wrist_circles 2 min",
+    "band_pull_apart 2 x 15",
+    "planche lean 2 x 10 s (shoulders over the hands)"
+   ],
+   "tests": [
+    "dumbbell_row",
+    "nordic",
+    "single_leg_hip_thrust",
+    "copenhagen"
+   ],
+   "skip_if_placed": [
+    "planche_lean",
+    "tuck_planche",
+    "l_sit_parallettes",
+    "pike_push_up"
+   ]
+  },
+  "test_park_a": {
+   "name": "Park A test",
+   "replaces_first_run_of": "park_a",
+   "location": "park",
+   "duration_min": 50,
+   "warmup": [
+    "wrist_circles 1 min",
+    "scapular_pull_up 2 x 8",
+    "3 easy kick-ups against the wall or free"
+   ],
+   "tests": [
+    "sprint",
+    "broad_jump"
+   ],
+   "skip_if_placed": [
+    "handstand",
+    "high_pull_up",
+    "muscle_up",
+    "false_grip",
+    "straight_bar_dip",
+    "l_sit_floor_ladder",
+    "compression"
+   ],
+   "note": "Sprint and jump are recorded first after a full warm-up with strides."
+  },
+  "test_park_b": {
+   "name": "Park B test",
+   "replaces_first_run_of": "park_b",
+   "location": "park",
+   "duration_min": 50,
+   "warmup": [
+    "wrist_circles 1 min",
+    "scapular_pull_up 2 x 8",
+    "3 easy kick-ups against the wall or free"
+   ],
+   "tests": [
+    "inverted_row",
+    "pistol_park",
+    "glute_bridge"
+   ],
+   "skip_if_placed": [
+    "tuck_planche_floor",
+    "handstand",
+    "high_pull_up",
+    "muscle_up",
+    "false_grip",
+    "straight_bar_dip",
+    "l_sit_floor_ladder",
+    "compression"
+   ]
+  },
+  "test_saturday_run": {
+   "name": "Saturday run test",
+   "replaces_first_run_of": "saturday_run",
+   "location": "outdoors",
+   "duration_min": 35,
+   "warmup": [
+    "10 min easy jog",
+    "4 strides"
+   ],
+   "tests": [
+    "threshold_run"
+   ],
+   "skip_if_placed": []
+  },
+  "test_sunday_mobility": {
+   "name": "Sunday mobility test",
+   "replaces_first_run_of": "sunday_mobility",
+   "location": "home",
+   "duration_min": 20,
+   "warmup": [
+    "5 min easy movement"
+   ],
+   "tests": [],
+   "flexibility_measures": [
+    {
+     "measure": "straddle_chest_to_floor_cm",
+     "how": "Seated straddle, hinge forward with a flat back; measure chest to floor."
+    },
+    {
+     "measure": "pike_reach_cm",
+     "how": "Seated pike; measure how far the fingertips pass the toes (negative if short)."
+    },
+    {
+     "measure": "wall_overhead_arm_gap_cm",
+     "how": "Back and ribs against a wall, arms overhead; measure the gap between the wall and the wrists."
+    },
+    {
+     "measure": "deep_squat_hold_s",
+     "how": "Full-depth squat, heels flat, no support; time up to 120 s."
+    },
+    {
+     "measure": "frog_depth_cm",
+     "how": "Frog stretch on forearms; measure chest to floor."
+    }
+   ],
+   "note": "Record only; every flexibility chain starts at step 1."
+  }
+ }
+}
