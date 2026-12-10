@@ -140,8 +140,12 @@ let skillProgressStorageAvailable = true;
 let skillProgressStorageMessage = "";
 
 function revealApp() {
-  const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
-  window.setTimeout(() => document.body.classList.add("app-ready"), delay);
+  const isFirstOpen = document.documentElement.dataset.firstOpen === "true";
+  const delay = isFirstOpen ? Math.max(0, 550 - (performance.now() - appStartedAt)) : 0;
+  window.setTimeout(() => {
+    document.body.classList.add("app-ready");
+    document.documentElement.dataset.firstOpen = "false";
+  }, delay);
 }
 
 function localProgressDate() {

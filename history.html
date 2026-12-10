@@ -7,6 +7,7 @@
     <meta name="description" content="Ikusi eta iragazi zure kalistenia- eta korrika-saioen historia.">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <script src="./startup.js"></script>
     <link rel="stylesheet" href="./styles.css">
     <title>AZKEN SAIOAK — ENTRENAMENDU EGUNKARIA</title>
   </head>
@@ -33,7 +34,7 @@
             <p class="eyebrow">ZURE ENTRENAMENDUAK</p>
             <h1 id="page-title">Azken saioak.<br><span>Zure aurrerapena.</span></h1>
             <p class="hero-copy">Bilatu aurreko saioak, berrikusi xehetasunak eta ikusi noraino iritsi zaren.</p>
-            <a class="hero-cta" href="./index.html#workout-form">GORDE SAIO BERRIA <span aria-hidden="true">↗</span></a>
+            <a class="hero-cta" href="./log.html">GORDE SAIO BERRIA <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-art" aria-hidden="true">
             <span class="hero-art-ring"></span>
@@ -67,16 +68,20 @@
             <span class="empty-symbol" aria-hidden="true">✳</span>
             <h3>Zure lehen saioa hemen agertuko da.</h3>
             <p>Gorde entrenamendu bat, eta jarraitu zure saioak eta aurrerapena.</p>
-            <a class="empty-action" href="./index.html#workout-form">GEHITU LEHEN SAIOA <span aria-hidden="true">↑</span></a>
+            <a class="empty-action" href="./log.html">GEHITU LEHEN SAIOA <span aria-hidden="true">↑</span></a>
           </div>
           <ul id="workout-list" class="workout-list" aria-live="polite"></ul>
         </section>
       </main>
 
       <nav class="bottom-nav" aria-label="Nabigazio nagusia">
-        <a class="bottom-nav-link" href="./index.html#log-title">
+        <a class="bottom-nav-link" href="./index.html">
           <span class="bottom-nav-icon" aria-hidden="true">⌂</span>
-          <span>ENTRENAMENDUA</span>
+          <span>HASIERA</span>
+        </a>
+        <a class="bottom-nav-link" href="./log.html">
+          <span class="bottom-nav-icon" aria-hidden="true">+</span>
+          <span>SAIOA</span>
         </a>
         <a class="bottom-nav-link is-active" href="./history.html" aria-current="page">
           <span class="bottom-nav-icon" aria-hidden="true">◷</span>

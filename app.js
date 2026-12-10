@@ -36,11 +36,16 @@ let runningDistanceDraft = "";
 let expandedWorkoutId = null;
 const exerciseDrafts = new Map();
 const exerciseDoneDrafts = new Map();
+const exerciseSkippedDrafts = new Map();
 const exerciseLoadDrafts = new Map();
 
 function revealApp() {
-  const delay = Math.max(0, 550 - (performance.now() - appStartedAt));
-  window.setTimeout(() => document.body.classList.add("app-ready"), delay);
+  const isFirstOpen = document.documentElement.dataset.firstOpen === "true";
+  const delay = isFirstOpen ? Math.max(0, 550 - (performance.now() - appStartedAt)) : 0;
+  window.setTimeout(() => {
+    document.body.classList.add("app-ready");
+    document.documentElement.dataset.firstOpen = "false";
+  }, delay);
 }
 
 function localDateString(date = new Date()) {
@@ -207,13 +212,13 @@ function loadWorkouts() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.filter((workout) => workout?.type !== "mma")));
       } catch (error) {
         console.error("Could not remove legacy MMA sessions.", error);
-        storageError.hidden = false;
+        if (storageError) storageError.hidden = false;
       }
     }
     return validWorkouts;
   } catch (error) {
     console.error("Could not load training sessions.", error);
-    storageError.hidden = false;
+    if (storageError) storageError.hidden = false;
     return [];
   }
 }
@@ -223,11 +228,11 @@ let workouts = loadWorkouts();
 function saveWorkouts() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
-    storageError.hidden = true;
+    if (storageError) storageError.hidden = true;
     return true;
   } catch (error) {
     console.error("Could not save training sessions.", error);
-    storageError.hidden = false;
+    if (storageError) storageError.hidden = false;
     return false;
   }
 }
@@ -245,8 +250,10 @@ function getSeedProgressionState() {
 function showProgressionStorageError(error, message) {
   console.error("Could not access skill progression state.", error);
   progressionStateAvailable = false;
-  progressionStorageError.textContent = message;
-  progressionStorageError.hidden = false;
+  if (progressionStorageError) {
+    progressionStorageError.textContent = message;
+    progressionStorageError.hidden = false;
+  }
   if (progressionDialogError) {
     progressionDialogError.textContent = message;
     progressionDialogError.hidden = false;
@@ -293,7 +300,7 @@ function saveProgressionState(nextState) {
     }));
     progressionState = nextState;
     progressionStateLoadedFromStorage = true;
-    progressionStorageError.hidden = true;
+    if (progressionStorageError) progressionStorageError.hidden = true;
     return true;
   } catch (error) {
     showProgressionStorageError(
@@ -569,7 +576,7 @@ function updateRemainingTimeEstimate() {
   const display = detailContainer.querySelector("[data-remaining-time]");
   if (!display) return;
   const seconds = Array.from(detailContainer.querySelectorAll(".exercise-card"))
-    .filter((card) => card.dataset.done !== "true")
+    .filter((card) => card.dataset.done !== "true" && card.dataset.skipped !== "true")
     .reduce((total, card) => total + getExerciseEstimatedSeconds(card), 0);
   display.textContent = `GELDITZEN DEN DENBORA · ~${Math.ceil(seconds / 60)} min`;
 }
@@ -851,16 +858,19 @@ function orderExerciseCards(section) {
   cards.forEach((card) => section.append(card));
 }
 
-function updateExerciseCardPosition(card, originalSection, completedSection, done) {
-  const destination = done ? completedSection : originalSection;
+function updateExerciseCardPosition(card, originalSection, completedSection, skippedSection, done, skipped) {
+  const destination = done ? completedSection : (skipped ? skippedSection : originalSection);
   destination.append(card);
   card.dataset.done = String(done);
+  card.dataset.skipped = String(skipped);
+  for (const control of card.querySelectorAll("input, select")) control.disabled = skipped;
   orderExerciseCards(destination);
   completedSection.hidden = !completedSection.querySelector(".exercise-card");
+  skippedSection.hidden = !skippedSection.querySelector(".exercise-card");
   updateRemainingTimeEstimate();
 }
 
-function createExerciseCard(entry, sessionId, index, originalSection, completedSection) {
+function createExerciseCard(entry, sessionId, index, originalSection, completedSection, skippedSection) {
   const { block, exercise } = entry;
   const progression = resolveExerciseProgression(exercise);
   const trainingProgression = getExerciseTrainingProgression(exercise, progression);
@@ -985,9 +995,16 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
   const doneLabel = document.createElement("span");
   doneToggle.append(checkmark, doneLabel);
   const doneKey = `${sessionId}:${index}`;
-  const updateDoneToggle = () => {
-    const done = exerciseDoneDrafts.get(doneKey) === true;
+  const skipToggle = document.createElement("button");
+  skipToggle.className = "exercise-skip-toggle";
+  skipToggle.type = "button";
+  const skippedLabel = document.createElement("span");
+  skipToggle.append(skippedLabel);
+  const updateExerciseStatus = () => {
+    const skipped = exerciseSkippedDrafts.get(doneKey) === true;
+    const done = !skipped && exerciseDoneDrafts.get(doneKey) === true;
     card.dataset.done = String(done);
+    card.dataset.skipped = String(skipped);
     doneToggle.setAttribute("aria-pressed", String(done));
     doneToggle.classList.toggle("is-done", done);
     doneToggle.setAttribute(
@@ -995,18 +1012,29 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
       `${exercise.name}: ${done ? "desmarkatu eginda" : "markatu eginda"}`
     );
     doneLabel.textContent = done ? "EGINDA" : "EGIN DUT";
+    skipToggle.setAttribute("aria-pressed", String(skipped));
+    skipToggle.classList.toggle("is-skipped", skipped);
+    skipToggle.setAttribute("aria-label", `${exercise.name}: ${skipped ? "utzi baztertzea" : "baztertu ariketa"}`);
+    skippedLabel.textContent = skipped ? "BAZTERTUTA · DESEGIN" : "BAZTERTU";
     if (card.parentElement) {
-      updateExerciseCardPosition(card, originalSection, completedSection, done);
+      updateExerciseCardPosition(card, originalSection, completedSection, skippedSection, done, skipped);
     }
   };
-  updateDoneToggle();
+  updateExerciseStatus();
   doneToggle.addEventListener("click", () => {
-    if (doneToggle.getAttribute("aria-pressed") === "true") {
+    exerciseSkippedDrafts.delete(doneKey);
+    if (exerciseDoneDrafts.get(doneKey) === true) {
       exerciseDoneDrafts.delete(doneKey);
     } else {
       exerciseDoneDrafts.set(doneKey, true);
     }
-    updateDoneToggle();
+    updateExerciseStatus();
+  });
+  skipToggle.addEventListener("click", () => {
+    exerciseDoneDrafts.delete(doneKey);
+    if (exerciseSkippedDrafts.get(doneKey) === true) exerciseSkippedDrafts.delete(doneKey);
+    else exerciseSkippedDrafts.set(doneKey, true);
+    updateExerciseStatus();
   });
   if (variantSelect) {
     variantSelect.addEventListener("change", () => {
@@ -1014,7 +1042,10 @@ function createExerciseCard(entry, sessionId, index, originalSection, completedS
       updateRemainingTimeEstimate();
     });
   }
-  card.append(setContainer, doneToggle);
+  const actionRow = document.createElement("div");
+  actionRow.className = "exercise-actions";
+  actionRow.append(doneToggle, skipToggle);
+  card.append(setContainer, actionRow);
   return card;
 }
 
@@ -1051,6 +1082,13 @@ function renderCalisthenicsSession(sessionId) {
   completedHeading.textContent = "EGINDAKOAK";
   completedSection.append(completedHeading);
 
+  const skippedSection = document.createElement("section");
+  skippedSection.className = "exercise-block exercise-skipped-block";
+  skippedSection.hidden = true;
+  const skippedHeading = document.createElement("h3");
+  skippedHeading.textContent = "SALTATUTAKOAK";
+  skippedSection.append(skippedHeading);
+
   let exerciseIndex = 0;
   for (const block of getSessionBlocks(session)) {
     const section = document.createElement("section");
@@ -1060,16 +1098,17 @@ function renderCalisthenicsSession(sessionId) {
     section.append(heading);
     const entries = (block.exercises || []).map((exercise) => ({ block, exercise }));
     for (const entry of entries) {
-      const card = createExerciseCard(entry, sessionId, exerciseIndex, section, completedSection);
+      const card = createExerciseCard(entry, sessionId, exerciseIndex, section, completedSection, skippedSection);
       section.append(card);
-      if (card.dataset.done === "true") {
-        updateExerciseCardPosition(card, section, completedSection, true);
+      if (card.dataset.done === "true" || card.dataset.skipped === "true") {
+        updateExerciseCardPosition(card, section, completedSection, skippedSection, card.dataset.done === "true", card.dataset.skipped === "true");
       }
       exerciseIndex += 1;
     }
     detailContainer.append(section);
   }
   detailContainer.append(completedSection);
+  detailContainer.append(skippedSection);
   updateRemainingTimeEstimate();
   if (session.rules?.length) {
     const rules = document.createElement("p");
@@ -1115,6 +1154,8 @@ function renderTypeDetail() {
     select.id = "calisthenics-session";
     select.name = "sessionId";
     select.required = true;
+    select.className = "plan-session-select";
+    select.setAttribute("aria-label", "Aukeratu entrenamendu-plana");
     for (const [id, session] of sessions) {
       const option = document.createElement("option");
       option.value = id;
@@ -1129,7 +1170,13 @@ function renderTypeDetail() {
       selectedCalisthenicsSession = sessions[0]?.[0] || "";
     }
     select.value = selectedCalisthenicsSession;
-    detailContainer.append(createField("PLAN SAIOA", select));
+    const planField = createField("PLAN SAIOA", select);
+    planField.classList.add("plan-session-field");
+    detailContainer.append(planField);
+    const planHint = document.createElement("p");
+    planHint.className = "plan-session-hint";
+    planHint.textContent = "Aukeratu gaurko helburura ondoen egokitzen den saioa.";
+    detailContainer.append(planHint);
     if (selectedCalisthenicsSession === "custom") {
       const input = document.createElement("input");
       input.name = "movements";
@@ -1213,6 +1260,154 @@ function renderStats() {
   count.textContent = String(weekWorkouts.length);
   minutesDisplay.innerHTML = `${minutes}<span class="stat-unit">min</span>`;
   distanceDisplay.innerHTML = `${distance.toFixed(1).replace(".", ",")}<span class="stat-unit">km</span>`;
+}
+
+function isValidDashboardDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function getDashboardSkillAchievements() {
+  const saved = localStorage.getItem("training-log-skill-progress-v1");
+  if (saved === null) return [];
+  const parsed = JSON.parse(saved);
+  if (
+    parsed?.version !== 1 ||
+    !parsed.skills ||
+    typeof parsed.skills !== "object" ||
+    Array.isArray(parsed.skills) ||
+    !Object.values(parsed.skills).every((progress) => progress && typeof progress.canDo === "boolean")
+  ) {
+    throw new Error("Stored skill progress has an unsupported or invalid format.");
+  }
+  return Object.entries(parsed.skills)
+    .filter(([, progress]) => progress.canDo)
+    .map(([skillId, progress]) => ({
+      date: isValidDashboardDate(progress.achievedOn) ? progress.achievedOn : "",
+      title: skillsLibrary?.get(skillId)?.name || skillId.replace(/_/g, " "),
+      detail: "TREBETASUNA MENPERATUTA",
+    }));
+}
+
+function makeDashboardAchievement(achievement) {
+  const item = document.createElement("li");
+  item.className = "achievement-item";
+  const icon = document.createElement("span");
+  icon.className = "achievement-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "✓";
+  const content = document.createElement("span");
+  content.className = "achievement-content";
+  const title = document.createElement("strong");
+  title.textContent = achievement.title;
+  const detail = document.createElement("span");
+  detail.textContent = achievement.date
+    ? `${achievement.detail} · ${formatDate(achievement.date)}`
+    : achievement.detail;
+  content.append(title, detail);
+  item.append(icon, content);
+  return item;
+}
+
+function makeDashboardSkill(seed) {
+  const skill = skillsLibrary?.get(seed.skill_id);
+  if (!skill) return null;
+  const state = progressionState?.[seed.skill_id] || {
+    currentStepIndex: seed.current_step_index,
+    confirmed: seed.confirmed,
+  };
+  const stepIndex = Math.min(state.currentStepIndex, skill.progressions.length - 1);
+  const currentStep = skill.progressions[stepIndex];
+  const nextStep = skill.progressions[stepIndex + 1];
+  const item = document.createElement("article");
+  item.className = "dashboard-skill-card";
+  const heading = document.createElement("div");
+  heading.className = "dashboard-skill-heading";
+  const title = document.createElement("h3");
+  title.textContent = skill.name;
+  const step = document.createElement("span");
+  step.textContent = `${stepIndex + 1}/${skill.progressions.length}`;
+  heading.append(title, step);
+  const progress = document.createElement("div");
+  progress.className = "dashboard-skill-track";
+  progress.setAttribute("role", "progressbar");
+  progress.setAttribute("aria-label", `${skill.name} progresio-maila`);
+  progress.setAttribute("aria-valuemin", "1");
+  progress.setAttribute("aria-valuemax", String(skill.progressions.length));
+  progress.setAttribute("aria-valuenow", String(stepIndex + 1));
+  const fill = document.createElement("span");
+  fill.style.width = `${((stepIndex + 1) / skill.progressions.length) * 100}%`;
+  progress.append(fill);
+  const target = document.createElement("p");
+  target.className = "dashboard-skill-target";
+  target.textContent = currentStep.text;
+  const next = document.createElement("p");
+  next.className = "dashboard-skill-next";
+  if (nextStep) {
+    next.textContent = `HURRENGOA · ${nextStep.text}`;
+  } else {
+    next.textContent = "AZKEN URRATSA";
+  }
+  item.append(heading, progress, target, next);
+  if (!state.confirmed) {
+    const suggested = document.createElement("span");
+    suggested.className = "dashboard-skill-suggestion";
+    suggested.textContent = "IRADOKITAKO ABIAPUNTUA · BAIEZTATU SAIOA ERREGISTRATZEAN";
+    item.append(suggested);
+  }
+  return item;
+}
+
+function renderDashboard() {
+  const achievementCount = document.querySelector("#dashboard-achievement-count");
+  const achievementsList = document.querySelector("#dashboard-achievements");
+  const skillList = document.querySelector("#dashboard-skill-progress");
+  if (!achievementCount || !achievementsList || !skillList) return;
+
+  const workoutAchievements = workouts.flatMap((workout) =>
+    (workout.exercises || [])
+      .filter(isExerciseGoalMet)
+      .map((exercise) => ({
+        date: workout.date,
+        title: exercise.exerciseName,
+        detail: `${typeLabels[workout.type]} · HELBURUA BETETA`,
+      }))
+  );
+  let skillAchievements = [];
+  const achievementError = document.querySelector("#dashboard-achievement-error");
+  try {
+    skillAchievements = getDashboardSkillAchievements();
+    if (achievementError) achievementError.hidden = true;
+  } catch (error) {
+    console.error("Could not load skill achievements for the dashboard.", error);
+    if (achievementError) {
+      achievementError.textContent = "Ezin izan dira trebetasunen lorpenak kargatu. Zure erregistroak Trebetasunak orrian ikus ditzakezu.";
+      achievementError.hidden = false;
+    }
+  }
+  const achievements = [...workoutAchievements, ...skillAchievements]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6);
+  achievementCount.textContent = String(workoutAchievements.length + skillAchievements.length);
+  if (achievements.length) {
+    achievementsList.replaceChildren(...achievements.map(makeDashboardAchievement));
+  } else {
+    const empty = document.createElement("li");
+    empty.className = "dashboard-empty";
+    empty.textContent = "Oraindik ez dago lorpenik. Gorde saio bat zure lehen urratsa markatzeko.";
+    achievementsList.replaceChildren(empty);
+  }
+
+  if (!progressionSeed || !skillsLibrary) {
+    skillList.textContent = "Ezin izan dira progresio-mailak kargatu.";
+    return;
+  }
+  const skillCards = progressionSeed.skills
+    .map(makeDashboardSkill)
+    .filter(Boolean);
+  skillList.replaceChildren(...skillCards);
 }
 
 function formatLoggedSet(set) {
@@ -1391,6 +1586,7 @@ function renderHistory() {
 function render() {
   renderStats();
   renderHistory();
+  renderDashboard();
 }
 
 function collectExerciseLogs(sessionId) {
@@ -1439,6 +1635,7 @@ function collectExerciseLogs(sessionId) {
   };
 
   for (const input of detailContainer.querySelectorAll(".exercise-set-input")) {
+    if (input.closest(".exercise-card")?.dataset.skipped === "true") continue;
     if (
       input.value === "" ||
       (input.tagName === "SELECT" && input.dataset.exerciseTouched !== "true")
@@ -1548,6 +1745,7 @@ if (form) {
       form.elements.type.value = type;
       exerciseDrafts.clear();
       exerciseDoneDrafts.clear();
+      exerciseSkippedDrafts.clear();
       exerciseLoadDrafts.clear();
       runningDistanceDraft = "";
       const dateInput = document.querySelector("#workout-date");
