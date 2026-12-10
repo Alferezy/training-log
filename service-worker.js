@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "training-log-v59";
+const CACHE_NAME = "training-log-v60";
 const APP_FILES = [
   "./",
   "./index.html",

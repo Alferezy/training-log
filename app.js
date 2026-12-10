@@ -1347,6 +1347,30 @@ function exerciseKey(name, index) {
   return `${slug}-${index + 1}`;
 }
 
+function updateExerciseSetDelta(input) {
+  const difference = input.closest(".exercise-set-control-row")?.querySelector(".exercise-set-delta");
+  if (!difference) return;
+  const previousValue = Number(difference.dataset.previousValue);
+  const goalValue = Number(difference.dataset.goalValue);
+  const currentValue = Number(input.value);
+  if (input.value === "" || !Number.isFinite(currentValue)) {
+    difference.textContent = "—";
+    difference.className = "exercise-set-delta is-even";
+    return;
+  }
+  const hasPrevious = difference.dataset.hasPrevious === "true";
+  const isEdited = input.dataset.deltaEdited === "true";
+  if (!isEdited && !hasPrevious) {
+    difference.hidden = true;
+    return;
+  }
+  difference.hidden = false;
+  const delta = Number(((isEdited ? currentValue - goalValue : goalValue - previousValue)).toFixed(1));
+  difference.textContent = `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${Math.abs(delta)}`;
+  difference.className = `exercise-set-delta ${delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}`;
+  difference.setAttribute("aria-label", `Previous session difference ${delta}`);
+}
+
 function renderExerciseSetInputs(container, sessionId, exercise, index, variantSelect, prescriptionOverride) {
   const variants = getExerciseVariants(exercise);
   const variantIndex = variantSelect ? Number(variantSelect.value) : 0;
@@ -1405,6 +1429,7 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
     }
     input.dataset.exerciseDraftKey = draftKey;
     input.dataset.exerciseTouched = String(draftValue !== undefined);
+    input.dataset.deltaEdited = String(draftValue !== undefined);
     input.dataset.exerciseIndex = String(index);
     input.dataset.variantIndex = String(variantIndex);
     input.dataset.setIndex = String(setIndex + 1);
@@ -1417,28 +1442,17 @@ function renderExerciseSetInputs(container, sessionId, exercise, index, variantS
     const controlRow = document.createElement("div");
     controlRow.className = "exercise-set-control-row";
     controlRow.append(input);
-    const previousValue = previousExercise?.sets
-      ?.find((set) => set.setIndex === setIndex + 1)?.[metric];
-    if (Number.isFinite(previousValue)) {
+    const previousValue = previousExercise?.sets?.find((set) => set.setIndex === setIndex + 1)?.[metric];
+    const goalValue = getTargetValue(target);
+    if (Number.isFinite(previousValue) || Number.isFinite(goalValue)) {
       const difference = document.createElement("strong");
       difference.className = "exercise-set-delta is-even";
       difference.setAttribute("aria-live", "polite");
-      const updateDifference = () => {
-        const currentValue = Number(input.value);
-        if (input.value === "" || !Number.isFinite(currentValue)) {
-          difference.textContent = "—";
-          difference.className = "exercise-set-delta is-even";
-          return;
-        }
-        const delta = Number((currentValue - previousValue).toFixed(1));
-        difference.textContent = `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${Math.abs(delta)}`;
-        difference.className = `exercise-set-delta ${delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}`;
-        difference.setAttribute("aria-label", `Previous session difference ${delta}`);
-      };
-      input.addEventListener("input", updateDifference);
-      input.addEventListener("change", updateDifference);
-      updateDifference();
+      difference.dataset.previousValue = String(previousValue ?? 0);
+      difference.dataset.goalValue = String(goalValue ?? 0);
+      difference.dataset.hasPrevious = String(Number.isFinite(previousValue));
       controlRow.append(difference);
+      updateExerciseSetDelta(input);
     }
     field.append(caption, controlRow);
     grid.append(field);
@@ -2921,6 +2935,8 @@ function openPrerequisiteReview(resumeSubmission = true) {
 if (form) {
   form.addEventListener("input", (event) => {
     if (event.target.matches(".exercise-set-input")) {
+      event.target.dataset.deltaEdited = "true";
+      updateExerciseSetDelta(event.target);
       exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
       event.target.dataset.exerciseTouched = "true";
     } else if (event.target.matches("[data-exercise-load]")) {
@@ -2936,6 +2952,8 @@ if (form) {
 
   form.addEventListener("change", (event) => {
     if (event.target.matches(".exercise-set-input")) {
+      event.target.dataset.deltaEdited = "true";
+      updateExerciseSetDelta(event.target);
       exerciseDrafts.set(event.target.dataset.exerciseDraftKey, event.target.value);
       event.target.dataset.exerciseTouched = "true";
     } else if (event.target.name === "type") {
