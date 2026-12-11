@@ -771,7 +771,7 @@ function loadWorkouts() {
   }
 }
 
-let workouts = loadWorkouts();
+let workouts = [];
 
 function saveWorkouts() {
   try {
@@ -3171,6 +3171,8 @@ progressionDialogForm?.addEventListener("submit", (event) => {
 });
 
 async function initializeApp() {
+  await (window.TRAINING_CLOUD_READY || Promise.resolve());
+  workouts = loadWorkouts();
   try {
     const savedLoads = JSON.parse(localStorage.getItem(LOAD_PROGRESSION_KEY) || "{}");
     if (savedLoads && typeof savedLoads === "object" && !Array.isArray(savedLoads)) loadProgressState = savedLoads;

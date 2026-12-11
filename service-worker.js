@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "training-log-v64";
+const CACHE_NAME = "training-log-v65";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const APP_FILES = [
   "./styles.css",
   "./placement-test.css",
   "./startup.js",
+  "./supabase-config.js",
+  "./supabase-sync.js",
   "./live-reload.js",
   "./skills.html",
   "./skills.css",

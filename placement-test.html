@@ -8,11 +8,14 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <script src="./startup.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="./supabase-config.js" defer></script>
+    <script src="./supabase-sync.js" defer></script>
     <link rel="stylesheet" href="./styles.css">
     <link rel="stylesheet" href="./placement-test.css">
     <title>MAILA PROBATU — ENTRENAMENDU EGUNKARIA</title>
   </head>
-  <body>
+  <body class="auth-required">
     <div class="loading-screen" role="status" aria-label="Aplikazioa kargatzen">
       <div class="loading-content"><span class="loading-mark" aria-hidden="true">E</span><span class="loading-label">INDARRA ERAIKITZEN</span><span class="loading-copy">AURRERAPENA EGUNERO · PROBA PRESTATZEN</span><span class="loading-bar" aria-hidden="true"><span></span></span></div>
     </div>

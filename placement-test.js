@@ -34,6 +34,7 @@ const dateToday = () => new Date().toISOString().slice(0, 10);
 const stateRows = () => tracking?.seed?.chain_progress || [];
 
 async function loadData() {
+  await (window.TRAINING_CLOUD_READY || Promise.resolve());
   if (!buildSummary || !confirmPlacement || !runChainTest) {
     throw new Error("Kokapen-proben logika ezin izan da kargatu.");
   }

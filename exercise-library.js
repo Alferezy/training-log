@@ -139,6 +139,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
+    await (window.TRAINING_CLOUD_READY || Promise.resolve());
     const [planResponse, progressionResponse, libraryResponse] = await Promise.all([
       fetch("./training_plan.json"),
       fetch("./progressions.json"),

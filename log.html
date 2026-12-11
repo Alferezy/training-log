@@ -8,10 +8,13 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <script src="./startup.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="./supabase-config.js" defer></script>
+    <script src="./supabase-sync.js" defer></script>
     <link rel="stylesheet" href="./styles.css">
     <title>ENTRENAMENDUEN ERREGISTROA — ENTRENAMENDU EGUNKARIA</title>
   </head>
-  <body>
+  <body class="auth-required">
     <div class="loading-screen" role="status" aria-label="Aplikazioa kargatzen">
       <div class="loading-content">
         <span class="loading-mark" aria-hidden="true">E</span>
@@ -26,7 +29,7 @@
           <span class="brand-mark" aria-hidden="true">E</span>
           <span>ENTRENAMENDU</span>
         </a>
-        <span class="privacy-badge"><span aria-hidden="true"></span> SAIOAK LOKALAK DIRA</span>
+        <span class="privacy-badge"><span aria-hidden="true"></span> SAIOAK ZURE KONTUAN GORDETZEN DIRA</span>
       </header>
 
       <main>
@@ -127,7 +130,7 @@
 
       <footer class="footer">
         <span>LUZAROKO HELBURUAK, EGUNEZ EGUN.</span>
-        <span>ENTRENAMENDU-SAIOAK GAILU HONETAN GORDETZEN DIRA.</span>
+        <span>ENTRENAMENDU-SAIOAK ZURE KONTU PRIBATUAN GORDETZEN DIRA.</span>
       </footer>
     </div>
     <dialog id="progression-confirmation-dialog" class="progression-confirmation-dialog" aria-labelledby="progression-confirmation-title" aria-describedby="progression-confirmation-description">

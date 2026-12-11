@@ -238,7 +238,7 @@ function loadSkillProgress() {
   }
 }
 
-let skillProgress = loadSkillProgress();
+let skillProgress = {};
 
 function getPose(skillId) {
   if (skillId.includes("flag")) return "flag";
@@ -848,6 +848,8 @@ function setTier(tier) {
 
 async function loadSkills() {
   try {
+    await (window.TRAINING_CLOUD_READY || Promise.resolve());
+    skillProgress = loadSkillProgress();
     const response = await fetch("./skills-data.json");
     if (!response.ok) throw new Error(`Could not load skills data (${response.status}).`);
     const data = await response.json();

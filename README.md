@@ -1,6 +1,6 @@
 # Training Log
 
-A mobile-first, installable PWA for logging workouts and exploring calisthenics skill progressions. It stores workouts and skill progress locally in this browser; there is no account, server-side database, or cross-device sync.
+A mobile-first, installable PWA for logging workouts and exploring calisthenics skill progressions. Supabase Auth provides email/password and Google sign-in; private workouts and training progress sync to the signed-in account. IndexedDB keeps an account-scoped offline copy and syncs it when connectivity returns.
 
 The app focuses on calisthenics and running. The home page summarizes weekly training, recorded achievements, the last six weeks of training time, and the next steps in tracked skills. Use the bottom navigation to open the workout logger, recent training history, skill progressions, or exercise library.
 
@@ -12,7 +12,7 @@ The **Skill Progressions** page is based on `skills-data.json`, a copy of the su
 
 The **Exercise Library** uses the 334-entry `exercise_library.json` catalog plus `training_plan.json` and `progressions.json`. It includes target muscles, equipment, tendon stress and progression steps, with filters for difficulty, muscle group, location and equipment. The visual 1–10 scale runs from easier movements to the hardest ones. The first workout asks you to review mapped skill prerequisites. After saving a planned session, the recap shows estimated target muscle volume and progression suggestions. Suggested steps are applied only after explicit approval; choosing “stay here” leaves the current step in place. Workout and progression records are stored in this browser using `progress_tracking.json` as the initial data shape.
 
-Workout plans can be customized locally: change exercise targets, reorder or remove movements, or add an exercise from the catalog. In-progress workout drafts recover after reopening the logger. Saved sessions can be edited in history, including their recorded sets. The home page plots weekly training minutes across the last six weeks.
+Workout plans can be customized locally: change exercise targets, reorder or remove movements, or add an exercise from the catalog. In-progress workout drafts recover after reopening the logger. Saved sessions can be edited in history, including their recorded sets. The home page plots weekly training minutes across the last six weeks. The first signed-in account on a device imports existing local workout and progress data; subsequent accounts use separate local caches.
 
 The skill cards use the supplied photos where they show the skill or a related progression. The uploaded files are stored locally, optimized for the web, and precached for offline use; unmatched skills retain their original vector illustration.
 
@@ -32,7 +32,7 @@ Open `http://localhost:8002/?dev=1` for live preview. The page reloads when a pr
 
 Deploy these files to a static host over HTTPS, then open the site in the phone's browser and use its **Add to Home Screen** / **Install** action. The service worker caches the app shell for offline use after the first visit.
 
-Workouts and skill progress are private to the browser profile and device where they were entered. Clearing browser site data removes them.
+Signed-in workouts and skill progress are protected by Supabase Row Level Security. The static app files and bundled exercise catalogs remain publicly accessible; only account records are private. Clearing browser site data removes the offline copy, while synced records remain in Supabase.
 
 ## Publish with GitHub Pages
 
@@ -44,4 +44,10 @@ The `.github/workflows/deploy.yml` workflow deploys the site over HTTPS whenever
 4. When the workflow finishes successfully, GitHub shows the site URL in the workflow run and in **Settings → Pages**.
 5. Open that HTTPS URL on your phone and choose **Add to Home Screen** / **Install**.
 
-The app and its bundled images will be publicly accessible. Workout entries and skill progress remain in each browser's local storage; hosting does not sync them between devices.
+## Supabase setup
+
+The public project URL and publishable key are configured in `supabase-config.js`; never put a `service_role` key in this static app. The app expects the existing `workouts` and `user_training_state` tables, with owner-only RLS policies. Run `supabase/migrations/20261211000000_training_log_uniqueness.sql` once in the Supabase SQL Editor to enable conflict-safe upserts on `(user_id, client_id)` and `user_id`. If the index creation reports duplicate rows, inspect and resolve those duplicates before rerunning it.
+
+In Supabase Authentication settings, allow the production Pages URL and local URLs such as `http://localhost:8002/*` as redirect URLs. Configure Google as an enabled OAuth provider. Email verification and password recovery links return to the current app page.
+
+The app and its bundled catalogs/images are public. Workout records and progress sync only through the signed-in Supabase account, subject to your table's RLS policies.
