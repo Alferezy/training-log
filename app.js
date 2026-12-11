@@ -825,12 +825,27 @@ function loadProgressionState() {
     }
 
     const parsed = JSON.parse(saved);
-    if (!isValidProgressionState(parsed) || !validateProgressionIndexes(parsed.skills)) {
-      throw new Error("Stored skill progression state has an unsupported or invalid format.");
+    const storedSkills = parsed?.skills && typeof parsed.skills === "object" && !Array.isArray(parsed.skills)
+      ? parsed.skills
+      : {};
+    const validSkills = Object.fromEntries(Object.entries(storedSkills).filter(([skillId, entry]) => {
+      const skill = skillsLibrary.get(skillId);
+      return skill && entry && Number.isInteger(entry.currentStepIndex) &&
+        entry.currentStepIndex >= 0 && entry.currentStepIndex < skill.progressions.length &&
+        typeof entry.confirmed === "boolean";
+    }));
+    const normalized = { version: 1, skills: validSkills };
+    if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
+      localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(normalized));
     }
-    progressionState = { ...seedState, ...parsed.skills };
+    progressionState = { ...seedState, ...validSkills };
     progressionStateLoadedFromStorage = true;
   } catch (error) {
+    if (error instanceof SyntaxError) {
+      try { localStorage.removeItem(PROGRESSION_STORAGE_KEY); } catch { /* use the bundled seed */ }
+      progressionState = seedState;
+      return;
+    }
     progressionState = seedState;
     showProgressionStorageError(
       error,
@@ -2058,18 +2073,11 @@ function isValidDashboardDate(value) {
 function getDashboardSkillAchievements() {
   const saved = localStorage.getItem("training-log-skill-progress-v1");
   if (saved === null) return [];
-  const parsed = JSON.parse(saved);
-  if (
-    parsed?.version !== 1 ||
-    !parsed.skills ||
-    typeof parsed.skills !== "object" ||
-    Array.isArray(parsed.skills) ||
-    !Object.values(parsed.skills).every((progress) => progress && typeof progress.canDo === "boolean")
-  ) {
-    throw new Error("Stored skill progress has an unsupported or invalid format.");
-  }
+  let parsed;
+  try { parsed = JSON.parse(saved); } catch { return []; }
+  if (parsed?.version !== 1 || !parsed.skills || typeof parsed.skills !== "object" || Array.isArray(parsed.skills)) return [];
   return Object.entries(parsed.skills)
-    .filter(([, progress]) => progress.canDo)
+    .filter(([, progress]) => progress && progress.canDo === true)
     .map(([skillId, progress]) => ({
       date: isValidDashboardDate(progress.achievedOn) ? progress.achievedOn : "",
       title: skillsLibrary?.get(skillId)?.name || skillId.replace(/_/g, " "),
