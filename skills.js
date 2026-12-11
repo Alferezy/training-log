@@ -206,6 +206,27 @@ function isValidSkillProgressRecord(record) {
   );
 }
 
+function normalizeSkillProgressRecord(record) {
+  if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+  const prerequisites = record.prerequisites && typeof record.prerequisites === "object" && !Array.isArray(record.prerequisites)
+    ? Object.fromEntries(Object.entries(record.prerequisites).filter(([, value]) => typeof value === "boolean"))
+    : {};
+  const progressions = record.progressions && typeof record.progressions === "object" && !Array.isArray(record.progressions)
+    ? Object.fromEntries(Object.entries(record.progressions).filter(([, value]) => typeof value === "boolean"))
+    : {};
+  const entries = Array.isArray(record.entries) ? record.entries.filter((entry) =>
+    entry && typeof entry.id === "string" && isValidProgressDate(entry.date) &&
+    Number.isSafeInteger(entry.value) && entry.value > 0 && ["seconds", "reps"].includes(entry.unit)
+  ) : [];
+  return {
+    canDo: typeof record.canDo === "boolean" ? record.canDo : false,
+    achievedOn: record.achievedOn === "" || isValidProgressDate(record.achievedOn) ? record.achievedOn : "",
+    prerequisites,
+    progressions,
+    entries,
+  };
+}
+
 function reportSkillProgressStorageError(error, message) {
   console.error(message, error);
   skillProgressStorageAvailable = false;
@@ -220,18 +241,20 @@ function loadSkillProgress() {
   try {
     const saved = localStorage.getItem(skillProgressStorageKey);
     if (saved === null) return {};
-    const parsed = JSON.parse(saved);
-    if (
-      !parsed ||
-      parsed.version !== 1 ||
-      !parsed.skills ||
-      typeof parsed.skills !== "object" ||
-      Array.isArray(parsed.skills) ||
-      !Object.values(parsed.skills).every(isValidSkillProgressRecord)
-    ) {
-      throw new Error("Stored skill progress has an unsupported or invalid format.");
+    let parsed;
+    try { parsed = JSON.parse(saved); } catch { parsed = null; }
+    const storedSkills = parsed?.skills && typeof parsed.skills === "object" && !Array.isArray(parsed.skills)
+      ? parsed.skills
+      : {};
+    const normalizedSkills = Object.fromEntries(Object.entries(storedSkills)
+      .map(([id, record]) => [id, normalizeSkillProgressRecord(record)])
+      .filter(([, record]) => record !== null));
+    const normalizedStore = { version: 1, skills: normalizedSkills };
+    if (JSON.stringify(parsed) !== JSON.stringify(normalizedStore)) {
+      localStorage.setItem(skillProgressStorageKey, JSON.stringify(normalizedStore));
+      console.warn("Repaired incomplete saved skill progress records.");
     }
-    return parsed.skills;
+    return normalizedSkills;
   } catch (error) {
     reportSkillProgressStorageError(error, "Could not load skill progress.");
     return {};
