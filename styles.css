@@ -801,7 +801,31 @@ input[type="date"] { color-scheme: dark; }
 .account-actions { display:grid; gap:.6rem; }
 .account-actions .submit-button { width:100%; }
 .account-link { border:0; background:transparent; justify-self:start; padding:.2rem 0; color:#ff858a; }
+.auth-required { min-height:100vh; background:radial-gradient(ellipse at 76% 38%,#521d263d,transparent 34rem),#101311; }
 .auth-required .app-shell > :not(.topbar) { display:none !important; }
-.auth-required .app-shell > .topbar { min-height:5rem; }
-.auth-required .app-shell > .topbar::after { content:"Entrenamendu-datu pribatuak ikusteko, hasi saioa."; position:fixed; inset:5rem 1rem auto; padding:1.1rem; border:1px solid #653039; border-radius:1rem; background:#1b1718; color:#f1f3eb; text-align:center; }
+.auth-required .app-shell > .topbar { min-height:5rem; border-bottom:1px solid #292321; }
+.auth-required .app-shell > .topbar .privacy-badge { display:none; }
+.account-landing { display:none; }
+.auth-required .account-landing { display:grid; grid-template-columns:minmax(15rem,.9fr) minmax(20rem,1.1fr); align-items:center; gap:clamp(2rem,8vw,8rem); width:min(66rem,calc(100% - 3rem)); min-height:calc(100vh - 5rem); margin:0 auto; padding:3rem 0 5rem; }
+.account-landing-visual { position:relative; display:grid; place-items:center; min-height:24rem; }
+.account-landing-mark { position:relative; z-index:1; display:grid; place-items:center; width:12rem; aspect-ratio:1; border:1px solid #ee515b80; border-radius:3rem; background:linear-gradient(145deg,#32191e,#171718 72%); color:#ff5b64; font-size:8rem; font-weight:900; line-height:1; box-shadow:0 0 6rem #c42f3c30,inset 0 0 3rem #ad29351f; transform:rotate(-7deg); }
+.account-orbit { position:absolute; width:22rem; aspect-ratio:1; border:1px solid #a93c453a; border-radius:50%; transform:rotate(-25deg) scaleY(.5); }
+.orbit-two { width:27rem; transform:rotate(35deg) scaleY(.35); border-color:#a93c4529; }
+.account-landing-spark { position:absolute; z-index:2; top:19%; right:17%; display:grid; place-items:center; width:3.2rem; aspect-ratio:1; border:1px solid #ff6a70; border-radius:50%; background:#231518; color:#ff7178; font-size:1.5rem; box-shadow:0 0 2rem #f0444c54; }
+.account-landing-copy { max-width:32rem; }
+.account-landing-copy h1 { margin:.6rem 0 1rem; font-size:clamp(2.4rem,5vw,4.2rem); line-height:1.04; letter-spacing:-.055em; }
+.account-landing-copy h1 span { color:#fb626a; }
+.account-landing-copy > p:not(.eyebrow) { max-width:28rem; color:#aeb5ad; font-size:1rem; line-height:1.7; }
+.account-benefits { display:grid; gap:.7rem; margin:1.8rem 0; padding:1.1rem 0; border-top:1px solid #34312f; border-bottom:1px solid #34312f; }
+.account-benefits span { color:#c7ccc5; font: .69rem var(--mono); letter-spacing:.08em; }
+.account-benefits b { display:inline-block; width:2.5rem; color:#f0646c; }
+.account-landing-cta,.account-landing-google { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:3.5rem; margin-top:.7rem; padding:.9rem 1.1rem; border-radius:.8rem; font:700 .76rem var(--sans); letter-spacing:.08em; cursor:pointer; }
+.account-landing-cta { border:1px solid #f0636c; background:linear-gradient(115deg,#c8323d,#81232d); color:white; box-shadow:0 9px 28px #bc303b3d; }
+.account-landing-cta:hover { filter:brightness(1.13); transform:translateY(-1px); }
+.account-landing-google { justify-content:center; gap:.75rem; border:1px solid #3a3e3a; background:#1a1e1b; color:#f1f3eb; }
+.account-landing-google:hover { border-color:#747b74; background:#202521; }
+.google-mini { display:grid; place-items:center; width:1.45rem; aspect-ratio:1; border-radius:50%; background:white; color:#4285f4; font:bold 1rem Arial,sans-serif; text-transform:none; }
+.account-landing-note { display:flex; align-items:center; gap:.5rem; margin-top:1.1rem; color:#8d978d !important; font-size:.72rem !important; }
+.account-landing-note span { color:#ee515b; font-size:.55rem; }
+@media(max-width:720px) { .auth-required .account-landing { grid-template-columns:1fr; gap:.5rem; width:min(32rem,calc(100% - 2rem)); min-height:calc(100vh - 5rem); padding:1.2rem 0 3rem; } .account-landing-visual { min-height:12rem; } .account-landing-mark { width:7rem; border-radius:1.8rem; font-size:4.7rem; } .account-orbit { width:14rem; } .orbit-two { width:18rem; } .account-landing-spark { top:10%; right:19%; width:2.5rem; } .account-landing-copy h1 { font-size:2.5rem; } }
 @media(max-width:600px) { .account-status { display:none; } .account-controls { gap:.3rem; } .account-button,.account-signout { padding:.55rem .7rem; font-size:.62rem; } .account-signout { gap:.3rem; } }

@@ -16,7 +16,9 @@
   let syncing = false;
   let pending = false;
   let syncTimer = 0;
+  let pullTimer = 0;
   let hydrating = false;
+  let needsRefresh = false;
   let accountControls = null;
   let hydrated = false;
   const readiness = new Promise((resolve) => { window.__resolveTrainingCloud = resolve; });
@@ -42,6 +44,11 @@
   const localGet = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const localSet = (key, value) => { try { localStorage.setItem(key, value); } catch (error) { console.warn("Local cache unavailable", error); } };
   const privateKey = (uid, key) => `${uid}:${key}`;
+  const canonicalJson = (value) => {
+    if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+    if (value && typeof value === "object") return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}`;
+    return JSON.stringify(value);
+  };
   const getRecord = async (key) => requestResult(db.transaction("records").objectStore("records").get(key));
   const putRecord = async (record) => { const tx = db.transaction("records", "readwrite"); tx.objectStore("records").put(record); await txDone(tx); };
   const enqueue = async (operation) => { const tx = db.transaction("queue", "readwrite"); tx.objectStore("queue").add(operation); await txDone(tx); };
@@ -54,6 +61,12 @@
     wrap.className = "account-controls";
     wrap.innerHTML = '<span class="account-status" id="account-status">Saioa hasi gabe</span><button type="button" class="account-button" id="account-open">SAIOA HASI</button><button type="button" class="account-signout" id="account-signout" hidden><span aria-hidden="true">↪</span><span>SAIOA AMAITU</span></button>';
     topbar.append(wrap);
+    const landing = document.createElement("section");
+    landing.id = "account-landing";
+    landing.className = "account-landing";
+    landing.setAttribute("aria-labelledby", "account-landing-title");
+    landing.innerHTML = '<div class="account-landing-visual" aria-hidden="true"><span class="account-orbit orbit-one"></span><span class="account-orbit orbit-two"></span><span class="account-landing-mark">E</span><span class="account-landing-spark">↗</span></div><div class="account-landing-copy"><p class="eyebrow">ZURE ENTRENAMENDU-BIDEA</p><h1 id="account-landing-title">Indarra eraiki.<br><span>Jarraitu zure bidea.</span></h1><p>Saioa hasi zure entrenamenduak eta trebetasunen aurrerapena kontu guztietan ikusteko.</p><div class="account-benefits"><span><b>01</b> SAIOAK GORDE</span><span><b>02</b> AURRERAPENA JARRAITU</span><span><b>03</b> GAILUETAN SINKRONIZATU</span></div><button class="account-landing-cta" type="button">SAIOA HASI <span aria-hidden="true">↗</span></button><button class="account-landing-google" type="button"><span class="google-mini">G</span> JARRAITU GOOGLE-REKIN</button><p class="account-landing-note"><span aria-hidden="true">●</span> Zure entrenamendu-erregistroak zure kontu pribatuan gordetzen dira.</p></div>';
+    document.querySelector(".app-shell")?.after(landing);
     const dialog = document.createElement("dialog");
     dialog.id = "account-dialog";
     dialog.className = "account-dialog";
@@ -79,6 +92,8 @@
       byId("account-form").elements.password.autocomplete = recovery ? "new-password" : "current-password";
     };
     byId("account-open").onclick = () => { setMode("login"); say(""); dialog.showModal(); };
+    landing.querySelector(".account-landing-cta").onclick = () => { setMode("login"); say(""); dialog.showModal(); };
+    landing.querySelector(".account-landing-google").onclick = () => byId("account-google").click();
     byId("account-mode").onclick = () => { setMode(mode === "login" ? "signup" : "login"); say(""); };
     byId("account-register").onclick = async () => {
       try {
@@ -201,6 +216,7 @@
           applyPrivateState(row.data?.state);
         } else if (!cachedWorkout && !cachedState) {
           // First account on this device: retain existing local data for one-time import.
+          await saveLocalWorkouts();
         }
         await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: JSON.parse(localGet(WORKOUTS_KEY) || "[]") });
         await saveLocalState();
@@ -233,8 +249,18 @@
     if (!db || !user) return;
     let workouts;
     try { workouts = JSON.parse(localGet(WORKOUTS_KEY) || "[]"); } catch { return; }
+    const previousRecord = await getRecord(privateKey(user.id, WORKOUTS_KEY));
+    const previous = new Map((previousRecord?.value || []).map((workout) => [String(workout.id), workout]));
+    const currentIds = new Set(workouts.map((workout) => String(workout.id)));
+    for (const workout of workouts) {
+      const id = String(workout.id);
+      if (!previous.has(id) || canonicalJson(previous.get(id)) !== canonicalJson(workout)) {
+        await enqueue({ user_id: user.id, kind: "workout-upsert", client_id: id, value: workout, created_at: Date.now() });
+      }
+    }
+    const removed = [...previous.keys()].filter((id) => !currentIds.has(id));
+    if (removed.length) await enqueue({ user_id: user.id, kind: "workout-delete", client_ids: removed, created_at: Date.now() });
     await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: workouts });
-    await enqueue({ user_id: user.id, kind: "workouts", value: workouts, created_at: Date.now() });
   }
 
   async function synchronize() {
@@ -242,9 +268,22 @@
     syncing = true;
     pending = false;
     try {
-      const workoutRecord = await getRecord(privateKey(user.id, WORKOUTS_KEY));
-      if (workoutRecord) {
-        const records = (workoutRecord.value || []).map((workout) => ({
+      const queued = await requestResult(db.transaction("queue").objectStore("queue").getAll());
+      const userQueue = queued.filter((entry) => entry.user_id === user.id);
+      const workoutUpserts = new Map();
+      for (const entry of userQueue) if (entry.kind === "workout-upsert") workoutUpserts.set(String(entry.client_id), entry);
+      if (workoutUpserts.size) {
+        const records = [...workoutUpserts.values()].map((entry) => ({
+          user_id: user.id,
+          client_id: String(entry.client_id),
+          workout_data: entry.value,
+          updated_at: new Date().toISOString(),
+        }));
+        const { error } = await client.from("workouts").upsert(records, { onConflict: "user_id,client_id" });
+        if (error) throw error;
+      }
+      for (const legacy of userQueue.filter((entry) => entry.kind === "workouts" && Array.isArray(entry.value))) {
+        const records = legacy.value.map((workout) => ({
           user_id: user.id,
           client_id: String(workout.id),
           workout_data: workout,
@@ -254,24 +293,28 @@
           const { error } = await client.from("workouts").upsert(records, { onConflict: "user_id,client_id" });
           if (error) throw error;
         }
-        const ids = records.map((r) => r.client_id);
-        const { data: existing, error } = await client.from("workouts").select("client_id").eq("user_id", user.id);
+      }
+      const deletedIds = [...new Set(userQueue.filter((entry) => entry.kind === "workout-delete").flatMap((entry) => entry.client_ids || []))];
+      if (deletedIds.length) {
+        const { error } = await client.from("workouts").delete().eq("user_id", user.id).in("client_id", deletedIds);
         if (error) throw error;
-        const stale = (existing || []).filter((r) => !ids.includes(r.client_id)).map((r) => r.client_id);
-        if (stale.length) { const result = await client.from("workouts").delete().eq("user_id", user.id).in("client_id", stale); if (result.error) throw result.error; }
       }
       const stateRecord = await getRecord(privateKey(user.id, "state"));
       if (stateRecord) {
         const { error } = await client.from("user_training_state").upsert({ user_id: user.id, state: stateRecord.value, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
         if (error) throw error;
       }
-      const queued = await requestResult(db.transaction("queue").objectStore("queue").getAll());
       const tx = db.transaction("queue", "readwrite");
       for (const entry of queued) if (entry.user_id === user.id) tx.objectStore("queue").delete(entry.id);
       await txDone(tx);
       window.dispatchEvent(new CustomEvent("training-sync", { detail: { synced: true } }));
+      if (controlsStatus()) controlsStatus().textContent = user.email || "Sinkronizat";
     } catch (error) {
       if (navigator.onLine) { pending = true; window.setTimeout(() => scheduleSync(0), 10000); }
+      if (controlsStatus()) {
+        controlsStatus().textContent = `Sinkronizazio errorea: ${error.message}`;
+        controlsStatus().title = error.message;
+      }
       throw error;
     } finally {
       syncing = false;
@@ -283,6 +326,62 @@
     if (!user || !navigator.onLine) { pending = true; return; }
     clearTimeout(syncTimer);
     syncTimer = window.setTimeout(() => synchronize().catch((error) => console.warn("Sync will retry", error)), delay);
+  }
+
+  function canRefreshPage() {
+    const active = document.activeElement;
+    return !document.querySelector("dialog[open]") &&
+      !(active && (active.matches("input, textarea, select") || active.isContentEditable));
+  }
+
+  function refreshIfSafe() {
+    if (needsRefresh && canRefreshPage()) location.reload();
+  }
+
+  async function pullLatest() {
+    if (!user || !client || !navigator.onLine || !hydrated || syncing || hydrating) return;
+    const queued = await requestResult(db.transaction("queue").objectStore("queue").getAll());
+    if (queued.some((entry) => entry.user_id === user.id)) {
+      await synchronize();
+      return;
+    }
+    try {
+      const [row, workoutsResult] = await Promise.all([
+        client.from("user_training_state").select("state").eq("user_id", user.id).maybeSingle(),
+        client.from("workouts").select("client_id,workout_data").eq("user_id", user.id),
+      ]);
+      if (row.error) throw row.error;
+      if (workoutsResult.error) throw workoutsResult.error;
+      const remote = (workoutsResult.data || [])
+        .map((record) => ({ ...record.workout_data, id: record.workout_data?.id || record.client_id }))
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const localRecord = await getRecord(privateKey(user.id, WORKOUTS_KEY));
+      const local = [...(localRecord?.value || [])].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const hasCloudState = Boolean(row.data);
+      const workoutsChanged = (remote.length || hasCloudState) && canonicalJson(remote) !== canonicalJson(local);
+      const stateRecord = await getRecord(privateKey(user.id, "state"));
+      const stateChanged = hasCloudState && canonicalJson(row.data.state || {}) !== canonicalJson(stateRecord?.value || {});
+      if (!workoutsChanged && !stateChanged) return;
+
+      hydrating = true;
+      try {
+        if (workoutsChanged) {
+          localSet(WORKOUTS_KEY, JSON.stringify(remote));
+          await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: remote });
+        }
+        if (stateChanged) {
+          applyPrivateState(row.data.state || {});
+          await putRecord({ key: privateKey(user.id, "state"), value: row.data.state || {} });
+        }
+      } finally { hydrating = false; }
+      needsRefresh = true;
+      window.dispatchEvent(new CustomEvent("training-cloud-updated"));
+      refreshIfSafe();
+      if (controlsStatus()) controlsStatus().textContent = `${user.email || "Saioa hasita"} · eguneratua`;
+    } catch (error) {
+      console.warn("Could not pull latest account data.", error);
+      if (controlsStatus()) controlsStatus().textContent = `Sinkronizazio errorea: ${error.message}`;
+    }
   }
 
   function updateAccountUI(controls, currentUser) {
@@ -376,6 +475,15 @@
   };
   window.addEventListener("online", () => { pending = true; synchronize().catch((error) => console.warn("Sync will retry", error)); });
   window.addEventListener("offline", () => { pending = true; });
+  window.addEventListener("focus", () => { refreshIfSafe(); pullLatest(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { refreshIfSafe(); pullLatest(); }
+  });
+  document.addEventListener("focusout", () => window.setTimeout(refreshIfSafe, 0));
+  window.addEventListener("online", pullLatest);
+  pullTimer = window.setInterval(() => {
+    if (document.visibilityState === "visible") pullLatest();
+  }, 30000);
   window.addEventListener("storage", (event) => { if (event.key === WORKOUTS_KEY || CLOUD_KEYS.includes(event.key)) event.key === WORKOUTS_KEY ? saveLocalWorkouts() : saveLocalState(); });
   window.TRAINING_SYNC_NOW = synchronize;
   start();
