@@ -38,6 +38,7 @@ let updatedExerciseNames = {};
 let progressTrackingTemplate = null;
 let progressTrackingState = null;
 let skillsLibrary = null;
+let dashboardSkillsCatalog = [];
 let progressionSeed = null;
 let progressionState = null;
 let progressionStateAvailable = true;
@@ -2105,16 +2106,39 @@ function makeDashboardAchievement(achievement) {
   return item;
 }
 
-function makeDashboardSkill(seed) {
-  const skill = skillsLibrary?.get(seed.skill_id);
-  if (!skill) return null;
-  const state = progressionState?.[seed.skill_id] || {
-    currentStepIndex: seed.current_step_index,
-    confirmed: seed.confirmed,
-  };
-  const stepIndex = Math.min(state.currentStepIndex, skill.progressions.length - 1);
-  const currentStep = skill.progressions[stepIndex];
-  const nextStep = skill.progressions[stepIndex + 1];
+function getDashboardSkillSteps() {
+  let saved = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem("training-log-skill-progress-v1") || "null");
+    if (parsed?.version === 1 && parsed.skills && typeof parsed.skills === "object" && !Array.isArray(parsed.skills)) {
+      saved = parsed.skills;
+    }
+  } catch (error) {
+    console.warn("Could not read skill-page progress for the dashboard.", error);
+  }
+
+  const rows = dashboardSkillsCatalog.map((skill, index) => {
+    const progress = saved[skill.id] || {};
+    const progression = Array.isArray(skill.progressions) ? skill.progressions : [];
+    const completed = progression.filter((step) => progress.progressions?.[step] === true).length;
+    const active = progress.canDo === true || completed > 0 ||
+      Object.values(progress.prerequisites || {}).some((value) => value === true) ||
+      (Array.isArray(progress.entries) && progress.entries.length > 0);
+    const next = progression.find((step) => progress.progressions?.[step] !== true);
+    const latestEntry = (progress.entries || []).map((entry) => entry?.date).filter(isValidDashboardDate).sort().at(-1) || "";
+    return { skill, index, completed, total: progression.length, next, active, latestEntry, canDo: progress.canDo === true };
+  }).filter((row) => !row.canDo && row.total > 0);
+
+  const seededIds = new Set((progressionSeed?.skills || []).map((item) => item.skill_id));
+  rows.sort((a, b) => Number(b.active) - Number(a.active) ||
+    b.latestEntry.localeCompare(a.latestEntry) ||
+    Number(seededIds.has(b.skill.id)) - Number(seededIds.has(a.skill.id)) ||
+    a.index - b.index);
+  return rows.slice(0, 6);
+}
+
+function makeDashboardSkillStep(row) {
+  const { skill, completed, total, next } = row;
   const item = document.createElement("article");
   item.className = "dashboard-skill-card";
   const heading = document.createElement("div");
@@ -2122,35 +2146,26 @@ function makeDashboardSkill(seed) {
   const title = document.createElement("h3");
   title.textContent = skill.name;
   const step = document.createElement("span");
-  step.textContent = `${stepIndex + 1}/${skill.progressions.length}`;
+  step.textContent = `${completed}/${total}`;
   heading.append(title, step);
   const progress = document.createElement("div");
   progress.className = "dashboard-skill-track";
   progress.setAttribute("role", "progressbar");
-  progress.setAttribute("aria-label", `${skill.name} progresio-maila`);
-  progress.setAttribute("aria-valuemin", "1");
-  progress.setAttribute("aria-valuemax", String(skill.progressions.length));
-  progress.setAttribute("aria-valuenow", String(stepIndex + 1));
+  progress.setAttribute("aria-label", `${skill.name} trebetasunaren progresioa`);
+  progress.setAttribute("aria-valuemin", "0");
+  progress.setAttribute("aria-valuemax", String(total));
+  progress.setAttribute("aria-valuenow", String(completed));
   const fill = document.createElement("span");
-  fill.style.width = `${((stepIndex + 1) / skill.progressions.length) * 100}%`;
+  fill.style.width = `${Math.round((completed / total) * 100)}%`;
   progress.append(fill);
   const target = document.createElement("p");
   target.className = "dashboard-skill-target";
-  target.textContent = currentStep.text;
-  const next = document.createElement("p");
-  next.className = "dashboard-skill-next";
-  if (nextStep) {
-    next.textContent = `HURRENGOA · ${nextStep.text}`;
-  } else {
-    next.textContent = "AZKEN URRATSA";
-  }
-  item.append(heading, progress, target, next);
-  if (!state.confirmed) {
-    const suggested = document.createElement("span");
-    suggested.className = "dashboard-skill-suggestion";
-    suggested.textContent = "IRADOKITAKO ABIAPUNTUA · BAIEZTATU SAIOA ERREGISTRATZEAN";
-    item.append(suggested);
-  }
+  target.textContent = next || "Progresio guztiak markatuta · baieztatu trebetasuna";
+  const link = document.createElement("a");
+  link.className = "dashboard-skill-next";
+  link.href = "./skills.html";
+  link.textContent = "TREBETASUNA IREKI ↗";
+  item.append(heading, progress, target, link);
   return item;
 }
 
@@ -2160,15 +2175,6 @@ function renderDashboard() {
   const skillList = document.querySelector("#dashboard-skill-progress");
   if (!achievementCount || !achievementsList || !skillList) return;
 
-  const workoutAchievements = workouts.flatMap((workout) =>
-    (workout.exercises || [])
-      .filter(isExerciseGoalMet)
-      .map((exercise) => ({
-        date: workout.date,
-        title: exercise.exerciseName,
-        detail: `${typeLabels[workout.type]} · HELBURUA BETETA`,
-      }))
-  );
   let skillAchievements = [];
   const achievementError = document.querySelector("#dashboard-achievement-error");
   try {
@@ -2181,16 +2187,16 @@ function renderDashboard() {
       achievementError.hidden = false;
     }
   }
-  const achievements = [...workoutAchievements, ...skillAchievements]
+  const achievements = skillAchievements
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 6);
-  achievementCount.textContent = String(workoutAchievements.length + skillAchievements.length);
+  achievementCount.textContent = String(skillAchievements.length);
   if (achievements.length) {
     achievementsList.replaceChildren(...achievements.map(makeDashboardAchievement));
   } else {
     const empty = document.createElement("li");
     empty.className = "dashboard-empty";
-    empty.textContent = "Oraindik ez dago lorpenik. Gorde saio bat zure lehen urratsa markatzeko.";
+    empty.textContent = "Oraindik ez dago lortutako trebetasunik. Markatu trebetasun bat lortuta Trebetasunak orrian.";
     achievementsList.replaceChildren(empty);
   }
 
@@ -2198,9 +2204,14 @@ function renderDashboard() {
     skillList.textContent = "Ezin izan dira progresio-mailak kargatu.";
     return;
   }
-  const skillCards = progressionSeed.skills
-    .map(makeDashboardSkill)
-    .filter(Boolean);
+  const skillCards = getDashboardSkillSteps().map(makeDashboardSkillStep);
+  if (!skillCards.length) {
+    const empty = document.createElement("p");
+    empty.className = "dashboard-empty";
+    empty.textContent = "Markatu trebetasun baten progresioa Trebetasunak orrian, hurrengo urratsa hemen ikusteko.";
+    skillList.replaceChildren(empty);
+    return;
+  }
   skillList.replaceChildren(...skillCards);
 }
 
@@ -3216,6 +3227,14 @@ async function initializeApp() {
     const notice = document.querySelector("#progression-data-error");
     notice.textContent = "Ezin izan dira skill fitxategiko progresioak kargatu. Planeko progresio esplizituak erabilgarri daude.";
     notice.hidden = false;
+  }
+  try {
+    const response = await fetch("./skills-data.json");
+    if (!response.ok) throw new Error(`Could not load skills data (${response.status}).`);
+    const data = await response.json();
+    dashboardSkillsCatalog = Array.isArray(data.skills) ? data.skills : [];
+  } catch (error) {
+    console.warn("Could not load skill-page entries for the dashboard.", error);
   }
   const dateInput = document.querySelector("#workout-date");
   if (dateInput) dateInput.value = localDateString();
