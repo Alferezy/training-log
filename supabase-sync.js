@@ -145,6 +145,25 @@
 
   function controlsStatus() { return accountControls?.status || null; }
 
+  function applyPrivateState(state) {
+    for (const key of CLOUD_KEYS) {
+      const value = state?.[key];
+      if (value == null) {
+        localStorage.removeItem(key);
+        continue;
+      }
+      if (key === "training-log-progression-steps-v1" && (value.version !== 1 || !value.skills || typeof value.skills !== "object" || Array.isArray(value.skills))) {
+        localStorage.removeItem(key);
+        continue;
+      }
+      if (key === "training-log-skill-progress-v1" && (value.version !== 1 || !value.skills || typeof value.skills !== "object" || Array.isArray(value.skills))) {
+        localStorage.removeItem(key);
+        continue;
+      }
+      localSet(key, JSON.stringify(value));
+    }
+  }
+
   async function hydrateUser(nextUser) {
     user = nextUser;
     if (!user) {
@@ -164,7 +183,7 @@
     try {
       if (hasPendingChanges && cachedWorkout) localSet(WORKOUTS_KEY, JSON.stringify(cachedWorkout.value || []));
       else if (cachedWorkout) localSet(WORKOUTS_KEY, JSON.stringify(cachedWorkout.value || []));
-      if (cachedState) for (const key of CLOUD_KEYS) localSet(key, JSON.stringify(cachedState.value?.[key] ?? {}));
+      if (cachedState) applyPrivateState(cachedState.value);
 
       try {
         const [row, workoutsResult] = await Promise.all([
@@ -179,10 +198,9 @@
           // Keep the queued local snapshot; sync will upsert it after connectivity settles.
         } else if (hasCloud) {
           localSet(WORKOUTS_KEY, JSON.stringify(cloudWorkouts));
-          for (const key of CLOUD_KEYS) localSet(key, JSON.stringify(row.data?.state?.[key] ?? {}));
+          applyPrivateState(row.data?.state);
         } else if (!cachedWorkout && !cachedState) {
           // First account on this device: retain existing local data for one-time import.
-          for (const key of CLOUD_KEYS) if (localGet(key) === null) localSet(key, "{}");
         }
         await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: JSON.parse(localGet(WORKOUTS_KEY) || "[]") });
         await saveLocalState();
