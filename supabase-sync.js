@@ -16,6 +16,8 @@
   let syncing = false;
   let pending = false;
   let syncTimer = 0;
+  let hydrating = false;
+  let accountControls = null;
   let hydrated = false;
   const readiness = new Promise((resolve) => { window.__resolveTrainingCloud = resolve; });
   window.TRAINING_CLOUD_READY = readiness;
@@ -115,10 +117,33 @@
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("?")[0] });
       say(error ? error.message : "Pasahitza berrezartzeko esteka bidali dizugu.", Boolean(error));
     };
-    byId("account-signout").onclick = async () => { await client.auth.signOut(); };
+    byId("account-signout").onclick = async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.querySelector("span:last-child").textContent = "SAIOA IXTEN…";
+      try {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        user = null;
+        hydrated = false;
+        localSet("training-log-active-user-v1", "");
+        localSet(WORKOUTS_KEY, "[]");
+        for (const key of CLOUD_KEYS) localSet(key, "{}");
+        updateAccountUI(accountControls, null);
+        window.location.reload();
+      } catch (error) {
+        button.disabled = false;
+        button.querySelector("span:last-child").textContent = "SAIOA AMAITU";
+        const status = controlsStatus();
+        if (status) status.textContent = `Ezin izan da saioa amaitu: ${error.message}`;
+        console.error("Could not sign out.", error);
+      }
+    };
     dialog.querySelector(".account-close").onclick = () => dialog.close();
     return { status: byId("account-status"), open: byId("account-open"), signout: byId("account-signout") };
   }
+
+  function controlsStatus() { return accountControls?.status || null; }
 
   async function hydrateUser(nextUser) {
     user = nextUser;
@@ -131,34 +156,47 @@
       return;
     }
     document.body.classList.add("auth-required");
-    const row = await client.from("user_training_state").select("state").eq("user_id", user.id).maybeSingle();
-    if (row.error) throw row.error;
-    const workoutsResult = await client.from("workouts").select("client_id,workout_data").eq("user_id", user.id);
-    if (workoutsResult.error) throw workoutsResult.error;
-    const cloudWorkouts = (workoutsResult.data || []).map((r) => ({ ...r.workout_data, id: r.workout_data?.id || r.client_id }));
-    const state = row.data?.state;
     const cachedWorkout = await getRecord(privateKey(user.id, WORKOUTS_KEY));
     const cachedState = await getRecord(privateKey(user.id, "state"));
     const queued = await requestResult(db.transaction("queue").objectStore("queue").getAll());
     const hasPendingChanges = queued.some((entry) => entry.user_id === user.id);
-    const hasCloud = row.data || (workoutsResult.data || []).length;
-    if (!hasCloud && !cachedWorkout && !cachedState) {
-      // One-time import of existing anonymous device data into this first account.
-      const oldWorkouts = JSON.parse(localGet(WORKOUTS_KEY) || "[]");
-      const oldState = Object.fromEntries(CLOUD_KEYS.map((key) => [key, localGet(key)]).filter(([, value]) => value !== null));
-      localSet(WORKOUTS_KEY, JSON.stringify(oldWorkouts));
-      for (const [key, value] of Object.entries(oldState)) localSet(key, value);
-    } else {
-      const workoutData = hasPendingChanges && cachedWorkout ? cachedWorkout.value : cloudWorkouts;
-      localSet(WORKOUTS_KEY, JSON.stringify(workoutData));
-      const mergedState = hasPendingChanges && cachedState ? cachedState.value : (state || {});
-      for (const key of CLOUD_KEYS) if (mergedState[key] != null) localSet(key, JSON.stringify(mergedState[key])); else localSet(key, "{}");
+    hydrating = true;
+    try {
+      if (hasPendingChanges && cachedWorkout) localSet(WORKOUTS_KEY, JSON.stringify(cachedWorkout.value || []));
+      else if (cachedWorkout) localSet(WORKOUTS_KEY, JSON.stringify(cachedWorkout.value || []));
+      if (cachedState) for (const key of CLOUD_KEYS) localSet(key, JSON.stringify(cachedState.value?.[key] ?? {}));
+
+      try {
+        const [row, workoutsResult] = await Promise.all([
+          client.from("user_training_state").select("state").eq("user_id", user.id).maybeSingle(),
+          client.from("workouts").select("client_id,workout_data").eq("user_id", user.id),
+        ]);
+        if (row.error) throw row.error;
+        if (workoutsResult.error) throw workoutsResult.error;
+        const cloudWorkouts = (workoutsResult.data || []).map((r) => ({ ...r.workout_data, id: r.workout_data?.id || r.client_id }));
+        const hasCloud = row.data || cloudWorkouts.length;
+        if (hasPendingChanges && cachedWorkout) {
+          // Keep the queued local snapshot; sync will upsert it after connectivity settles.
+        } else if (hasCloud) {
+          localSet(WORKOUTS_KEY, JSON.stringify(cloudWorkouts));
+          for (const key of CLOUD_KEYS) localSet(key, JSON.stringify(row.data?.state?.[key] ?? {}));
+        } else if (!cachedWorkout && !cachedState) {
+          // First account on this device: retain existing local data for one-time import.
+          for (const key of CLOUD_KEYS) if (localGet(key) === null) localSet(key, "{}");
+        }
+        await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: JSON.parse(localGet(WORKOUTS_KEY) || "[]") });
+        await saveLocalState();
+        if (controlsStatus()) controlsStatus().textContent = user.email || "Saioa hasita";
+      } catch (error) {
+        console.error("Cloud records could not be loaded; showing this account's local copy.", error);
+        if (controlsStatus()) controlsStatus().textContent = `${user.email || "Saioa hasita"} · sinkronizazio errorea`;
+      }
+    } finally {
+      hydrating = false;
+      hydrated = true;
+      document.body.classList.remove("auth-required");
+      window.__resolveTrainingCloud();
     }
-    await putRecord({ key: privateKey(user.id, WORKOUTS_KEY), value: JSON.parse(localGet(WORKOUTS_KEY) || "[]") });
-    await saveLocalState();
-    hydrated = true;
-    document.body.classList.remove("auth-required");
-    window.__resolveTrainingCloud();
     if (navigator.onLine) synchronize().catch((error) => console.warn("Sync deferred", error));
   }
 
@@ -239,6 +277,7 @@
 
   async function start() {
     const controls = authPanel();
+    accountControls = controls;
     try {
       db = await openDb();
       if (!window.supabase?.createClient) throw new Error("Supabase SDK unavailable");
@@ -310,12 +349,12 @@
   const nativeRemove = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (key, value) {
     nativeSet.call(this, key, value);
-    if (this === localStorage && CLOUD_KEYS.includes(key)) saveLocalState().then(() => scheduleSync()).catch((e) => console.warn("State sync queued", e));
-    if (this === localStorage && key === WORKOUTS_KEY) saveLocalWorkouts().then(() => scheduleSync()).catch((e) => console.warn("Workout sync queued", e));
+    if (!hydrating && this === localStorage && CLOUD_KEYS.includes(key)) saveLocalState().then(() => scheduleSync()).catch((e) => console.warn("State sync queued", e));
+    if (!hydrating && this === localStorage && key === WORKOUTS_KEY) saveLocalWorkouts().then(() => scheduleSync()).catch((e) => console.warn("Workout sync queued", e));
   };
   Storage.prototype.removeItem = function (key) {
     nativeRemove.call(this, key);
-    if (this === localStorage && CLOUD_KEYS.includes(key)) saveLocalState().then(() => scheduleSync()).catch((e) => console.warn("State sync queued", e));
+    if (!hydrating && this === localStorage && CLOUD_KEYS.includes(key)) saveLocalState().then(() => scheduleSync()).catch((e) => console.warn("State sync queued", e));
   };
   window.addEventListener("online", () => { pending = true; synchronize().catch((error) => console.warn("Sync will retry", error)); });
   window.addEventListener("offline", () => { pending = true; });
