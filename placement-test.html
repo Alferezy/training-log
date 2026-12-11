@@ -31,6 +31,7 @@
           <div class="placement-hero-mark" aria-hidden="true"><span>01</span><b>↗</b><span>HURRENGO URRATSA</span></div>
         </section>
         <div id="placement-error" class="notice notice-error" role="alert" hidden></div>
+        <div id="placement-loading" class="placement-panel placement-loading" role="status">Kokapen-probak kargatzen…</div>
         <div id="placement-success" class="notice notice-success" role="status" hidden></div>
         <section id="placement-session-picker" class="placement-panel" aria-labelledby="placement-session-title">
           <div class="placement-section-heading"><div><p class="eyebrow">AUKERATU SAIOA</p><h2 id="placement-session-title">Zer probatu nahi duzu?</h2></div><span class="placement-session-count" id="placement-session-count"></span></div>
@@ -49,6 +50,21 @@
       </nav>
       <footer class="footer"><span>MAILAZ MAILA, ZURE ERRITMOAN.</span><span>PROGRESIOA GAILU HONETAN GORDETZEN DA.</span></footer>
     </div>
-    <script type="module" src="./placement-test.js"></script>
+    <script>
+      window.addEventListener("error", function (event) {
+        if ((event.target && event.target.tagName === "SCRIPT" && /placement-test(?:\.js)?$/.test(event.target.src || ""))
+            || (event.filename && /placement-test\.js$/.test(event.filename))) {
+          var loading = document.querySelector("#placement-loading");
+          var error = document.querySelector("#placement-error");
+          if (loading) loading.hidden = true;
+          if (error) {
+            error.textContent = "Kokapen-probak kargatzean errorea gertatu da. Kargatu orria berriro, edo egiaztatu konexioa.";
+            error.hidden = false;
+          }
+        }
+      }, true);
+    </script>
+    <script src="./placement_logic.browser.js" defer></script>
+    <script src="./placement-test.js" defer></script>
   </body>
 </html>

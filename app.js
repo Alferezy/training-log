@@ -28,9 +28,6 @@ const progressionDialog = document.querySelector("#progression-confirmation-dial
 const progressionDialogForm = document.querySelector("#progression-confirmation-form");
 const progressionDialogFields = document.querySelector("#progression-confirmation-fields");
 const progressionDialogError = document.querySelector("#progression-dialog-error");
-const prerequisiteReviewDialog = document.querySelector("#prerequisite-review-dialog");
-const prerequisiteReviewForm = document.querySelector("#prerequisite-review-form");
-const prerequisiteReviewFields = document.querySelector("#prerequisite-review-fields");
 const workoutEditDialog = document.querySelector("#workout-edit-dialog");
 const workoutEditForm = document.querySelector("#workout-edit-form");
 const workoutEditFields = document.querySelector("#workout-edit-fields");
@@ -40,8 +37,6 @@ let chainProgressState = {};
 let updatedExerciseNames = {};
 let progressTrackingTemplate = null;
 let progressTrackingState = null;
-let prerequisiteSkillCatalog = new Map();
-let awaitingPrerequisiteReview = false;
 let skillsLibrary = null;
 let progressionSeed = null;
 let progressionState = null;
@@ -2854,84 +2849,6 @@ function collectExerciseLogs(sessionId) {
   }));
 }
 
-function renderPrerequisiteReview() {
-  if (!prerequisiteReviewFields || !progressTrackingState) return;
-  const data = new FormData(form);
-  let entries = [];
-  let selectedSessionId = String(data.get("sessionId") || "");
-  if (selectedType() === "running") {
-    const optionId = String(data.get("runOptionId") || "");
-    const option = trainingPlan?.sessions?.saturday_run?.options.find((item) => item.id === optionId);
-    entries = option?.rawEntries || [];
-    selectedSessionId = optionId === "easy" ? "saturday_run_easy" : "saturday_run_threshold";
-  } else {
-    entries = trainingPlan?.sessions?.[selectedSessionId]?.rawEntries || [];
-  }
-  const catalogMap = progressTrackingTemplate?.meta?.skill_catalog_map || {};
-  const skillIds = [...new Set(entries.flatMap((entry) => {
-    const mapped = catalogMap[entry.chain] || catalogMap[entry.exercise] || entry.chain || entry.exercise;
-    const aliases = {
-      l_sit_floor_ladder: "l_sit_floor",
-      straddle_v_sit: "straddle_lsit",
-      handstand: "freestanding_handstand",
-    };
-    const skillId = aliases[mapped] || mapped;
-    return prerequisiteSkillCatalog.has(skillId) ? [skillId] : [];
-  }))];
-  const fieldset = document.createElement("section");
-  fieldset.className = "prerequisite-review-list";
-  if (skillIds.length) {
-    for (const skillId of skillIds) {
-      const skill = prerequisiteSkillCatalog.get(skillId);
-      const group = document.createElement("div");
-      group.className = "prerequisite-review-group";
-      const title = document.createElement("h3");
-      title.textContent = skill.name;
-      group.append(title);
-      for (const [index, prerequisite] of (skill.prerequisites || []).entries()) {
-        const label = document.createElement("label");
-        label.className = "prerequisite-review-option";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.dataset.skillId = skillId;
-        checkbox.dataset.prerequisiteIndex = String(index);
-        const text = document.createElement("span");
-        text.textContent = prerequisite;
-        label.append(checkbox, text);
-        group.append(label);
-      }
-      fieldset.append(group);
-    }
-  } else {
-    const note = document.createElement("p");
-    note.className = "summary-empty";
-    note.textContent = "No prerequisite list is linked to this session. Use your judgment and adapt movements to your current ability.";
-    fieldset.append(note);
-    const label = document.createElement("label");
-    label.className = "prerequisite-review-option";
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.required = true;
-    checkbox.dataset.sessionReadiness = "true";
-    const text = document.createElement("span");
-    text.textContent = "I have reviewed the session and will adjust it to my current level.";
-    label.append(checkbox, text);
-    fieldset.append(label);
-  }
-  prerequisiteReviewFields.replaceChildren(fieldset);
-  prerequisiteReviewFields.dataset.sessionId = selectedSessionId;
-  prerequisiteReviewFields.dataset.skillIds = JSON.stringify(skillIds);
-}
-
-function openPrerequisiteReview(resumeSubmission = true) {
-  if (!prerequisiteReviewDialog || !prerequisiteReviewForm) return false;
-  renderPrerequisiteReview();
-  awaitingPrerequisiteReview = resumeSubmission;
-  if (typeof prerequisiteReviewDialog.showModal === "function") prerequisiteReviewDialog.showModal();
-  else prerequisiteReviewDialog.setAttribute("open", "");
-  return true;
-}
-
 if (form) {
   form.addEventListener("input", (event) => {
     if (event.target.matches(".exercise-set-input")) {
@@ -2971,8 +2888,6 @@ if (form) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-
-    if (!progressTrackingState?.seed?.prerequisite_review && !awaitingPrerequisiteReview && openPrerequisiteReview()) return;
 
     const data = new FormData(form);
     const type = String(data.get("type"));
@@ -3213,34 +3128,6 @@ workoutEditForm?.addEventListener("submit", (event) => {
   }
 });
 
-document.querySelector("#prerequisite-review-cancel")?.addEventListener("click", () => {
-  awaitingPrerequisiteReview = false;
-  prerequisiteReviewDialog?.close();
-});
-
-prerequisiteReviewForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const answers = [...prerequisiteReviewFields.querySelectorAll("input[type=checkbox]")].map((input) => ({
-    skill_id: input.dataset.skillId || null,
-    prerequisite_index: input.dataset.prerequisiteIndex === undefined ? null : Number(input.dataset.prerequisiteIndex),
-    prerequisite: input.dataset.skillId
-      ? prerequisiteSkillCatalog.get(input.dataset.skillId)?.prerequisites?.[Number(input.dataset.prerequisiteIndex)] || ""
-      : "session_readiness",
-    met: input.checked,
-  }));
-  progressTrackingState.seed.prerequisite_review = {
-    completed_at: localDateString(),
-    session_id: prerequisiteReviewFields.dataset.sessionId || "unknown",
-    answers,
-  };
-  persistProgressTracking();
-  const resumeSubmission = awaitingPrerequisiteReview;
-  awaitingPrerequisiteReview = false;
-  if (typeof prerequisiteReviewDialog.close === "function") prerequisiteReviewDialog.close();
-  else prerequisiteReviewDialog.removeAttribute("open");
-  if (resumeSubmission) form.requestSubmit();
-});
-
 document.querySelector("#post-workout-close")?.addEventListener("click", () => {
   const dialog = document.querySelector("#post-workout-dialog");
   if (typeof dialog?.close === "function") dialog.close();
@@ -3291,22 +3178,20 @@ async function initializeApp() {
     console.warn("Could not load approved load progressions.", error);
   }
   try {
-    const [planResponse, progressionResponse, trackingResponse, prerequisiteResponse, libraryResponse] = await Promise.all([
+    const [planResponse, progressionResponse, trackingResponse, libraryResponse] = await Promise.all([
       fetch("./training_plan.json"),
       fetch("./progressions.json"),
       fetch("./progress_tracking.json"),
-      fetch("./skills-data.json"),
       fetch("./exercise_library.json"),
     ]);
     if (!planResponse.ok) throw new Error(`Could not load training plan (${planResponse.status}).`);
     if (!progressionResponse.ok) throw new Error(`Could not load progression chains (${progressionResponse.status}).`);
     if (!trackingResponse.ok) throw new Error(`Could not load progress tracking (${trackingResponse.status}).`);
     if (!libraryResponse.ok) throw new Error(`Could not load the exercise library (${libraryResponse.status}).`);
-    const [sourcePlan, progressions, tracking, prerequisiteData, library] = await Promise.all([
-      planResponse.json(), progressionResponse.json(), trackingResponse.json(), prerequisiteResponse.json(), libraryResponse.json(),
+    const [sourcePlan, progressions, tracking, library] = await Promise.all([
+      planResponse.json(), progressionResponse.json(), trackingResponse.json(), libraryResponse.json(),
     ]);
     exerciseCatalog = library.exercises || [];
-    prerequisiteSkillCatalog = new Map((prerequisiteData.skills || []).map((skill) => [skill.id, skill]));
     loadChainProgressState(progressions, tracking);
     const plan = normalizeUpdatedTrainingPlan(sourcePlan);
     if (!isValidTrainingPlan(plan)) throw new Error("Training plan data has an invalid shape.");
@@ -3339,13 +3224,6 @@ async function initializeApp() {
     }
   } catch (error) {
     console.warn("Could not reopen the saved workout recap.", error);
-  }
-  if (!progressTrackingState?.seed?.prerequisite_review) {
-    const showPrerequisites = () => openPrerequisiteReview(false);
-    if (progressionDialog?.open) progressionDialog.addEventListener("close", showPrerequisites, { once: true });
-    else if (document.querySelector("#post-workout-dialog")?.open) {
-      document.querySelector("#post-workout-dialog").addEventListener("close", showPrerequisites, { once: true });
-    } else showPrerequisites();
   }
   revealApp();
 }

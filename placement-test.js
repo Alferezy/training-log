@@ -1,13 +1,12 @@
-import {
+const {
   buildSummary,
   confirmPlacement,
-  describeStep,
   libraryById,
   nextPlacementSession,
   placeNoTestChains,
   runChainTest,
   stepIndex,
-} from "./placement_logic.mjs";
+} = globalThis.PlacementLogic || {};
 
 const TRACKING_KEY = "training-log-progress-tracking-v2";
 const LEGACY_PROGRESS_KEY = "training-log-chain-progress-v1";
@@ -18,6 +17,7 @@ const sessionCount = document.querySelector("#placement-session-count");
 const workspace = document.querySelector("#placement-workspace");
 const errorBox = document.querySelector("#placement-error");
 const successBox = document.querySelector("#placement-success");
+const loadingBox = document.querySelector("#placement-loading");
 let placement;
 let progressions;
 let library;
@@ -34,6 +34,9 @@ const dateToday = () => new Date().toISOString().slice(0, 10);
 const stateRows = () => tracking?.seed?.chain_progress || [];
 
 async function loadData() {
+  if (!buildSummary || !confirmPlacement || !runChainTest) {
+    throw new Error("Kokapen-proben logika ezin izan da kargatu.");
+  }
   const [p, g, l, t] = await Promise.all(DATA_FILES.map(async (file) => {
     const response = await fetch(file, { cache: "no-store" });
     if (!response.ok) throw new Error(`Ezin izan da ${file} fitxategia irakurri.`);
@@ -45,16 +48,17 @@ async function loadData() {
   libById = libraryById(library);
   try {
     const saved = JSON.parse(localStorage.getItem(TRACKING_KEY) || "null");
-    tracking = saved?.seed ? saved : structuredClone(t);
+    tracking = saved?.seed ? saved : JSON.parse(JSON.stringify(t));
   } catch (error) {
     console.warn("Could not load stored progress; using the included seed.", error);
-    tracking = structuredClone(t);
+    tracking = JSON.parse(JSON.stringify(t));
   }
   tracking.seed.placement_log ||= [];
   tracking.seed.flexibility_log ||= [];
   tracking.seed.retest ||= [];
   tracking.seed.chain_progress ||= [];
   sessionCount.textContent = `${Object.keys(placement.placement_sessions).length} SAIO`;
+  loadingBox.hidden = true;
   renderSessions();
 }
 
@@ -82,7 +86,7 @@ function renderSessions() {
     const countLabel = session.flexibility_measures?.length ? `${session.flexibility_measures.length} NEURKETA` : `${measuredCount} PROGRESIO`;
     return `<button type="button" class="placement-session-card ${id === recommended ? "is-recommended" : ""}" data-session="${escapeHTML(id)}">
       <span class="placement-session-card-top"><span>${String(index + 1).padStart(2, "0")} / ${escapeHTML(location)}</span><span>${tested ? "ERREPIKATU ↻" : id === recommended ? "HURRENGOA" : escapeHTML(session.duration_min ? `${session.duration_min} MIN` : "")}</span></span>
-      <strong>${escapeHTML(session.name)}</strong><small>${escapeHTML(countLabel)}${session.replaces_first_run_of ? ` · ${escapeHTML(session.replaces_first_run_of.replaceAll("_", " "))` : ""}</small>
+      <strong>${escapeHTML(session.name)}</strong><small>${escapeHTML(countLabel)}${session.replaces_first_run_of ? ` · ${escapeHTML(session.replaces_first_run_of.replaceAll("_", " "))}` : ""}</small>
       <span class="placement-session-card-arrow" aria-hidden="true">↗</span>
     </button>`;
   }).join("");
@@ -326,6 +330,9 @@ function backToSessions() {
 
 function showError(error) {
   console.error(error);
+  loadingBox.hidden = true;
+  picker.hidden = false;
+  sessionGrid.innerHTML = "";
   errorBox.textContent = error?.message || "Ezin izan dira kokapen-emaitzak gorde.";
   errorBox.hidden = false;
 }

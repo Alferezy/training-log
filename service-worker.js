@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "training-log-v61";
+const CACHE_NAME = "training-log-v64";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_FILES = [
   "./placement-test.html",
   "./history.html",
   "./styles.css",
+  "./placement-test.css",
   "./startup.js",
   "./live-reload.js",
   "./skills.html",
@@ -19,6 +20,7 @@ const APP_FILES = [
   "./training_plan.json",
   "./progressions.json",
   "./progress_tracking.json",
+  "./placement_tests.json",
   "./exercise_library.json",
   "./calisthenics_skills.json",
   "./skill-progression-seed.json",
@@ -28,6 +30,7 @@ const APP_FILES = [
   "./app.js",
   "./exercise-library.js",
   "./placement-test.js",
+  "./placement_logic.browser.js",
   "./placement_logic.mjs",
   "./manifest.webmanifest",
   "./icon.svg",
